@@ -57,27 +57,43 @@ def config_bytes(config):
 
 
 def refresh_latam_sources(panel, sources):
-    """Update old default European pools, preserving explicitly customized sources."""
+    """Upgrade recognizable Latin defaults; preserve custom reference selections."""
     cleaned=deepcopy(sources)
+    defaults={s['label']:s for s in panel.models['América Latina']}
     mainland=set(european_sources(panel.catalog)[0]['populations'])
-    legacy_broad={p['id'] for p in panel.catalog if p['region']=='Europeu'
-        and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_'))
+    old_broad95={'English_Cornwall.HO','English_Kent.HO','French.HO',
+                 'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO'}
+    old_pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
+        and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO']}
     old_ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
-            and set(s['populations'])==mainland]
+            and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
     old_broad=[s for s in cleaned if s['label']=='Broadly European'
-               and set(s['populations'])==legacy_broad]
+               and set(s['populations']) in (old_pan,old_broad95)]
     if not (old_ib and old_broad):
         return cleaned
-    defaults={s['label']:s for s in panel.models['América Latina']}
+    mediterranean=defaults['Mediterrâneo']
+    # Never silently move Mediterranean populations out of a custom source.
+    if any(set(s['populations']) & set(mediterranean['populations'])
+           for s in cleaned if s not in old_broad):
+        return cleaned
+    old_west={'Kongo.DG','Semo2019_Umbundu'}
+    old_jew={'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'}
     updated=[]
     for src in cleaned:
         if src in old_ib:
             src=deepcopy(defaults['Ibérico'])
         elif src in old_broad:
-            src=deepcopy(defaults['Broadly European'])
+            updated.extend([deepcopy(defaults['Broadly European']),deepcopy(mediterranean)])
+            continue
         elif src['label']=='Ibérico — Atlântico' and all(
                 p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in src['populations']):
             continue
+        elif ((src['label']=='Bantos Ocidentais' and set(src['populations'])==old_west)
+              or (src['label']=='Judeu sefardita — proxy judaico amplo' and set(src['populations'])==old_jew)):
+            candidate=defaults[src['label']]
+            added=set(candidate['populations'])-set(src['populations'])
+            if not any(added & set(other['populations']) for other in cleaned if other is not src):
+                src=deepcopy(candidate)
         updated.append(src)
     return updated

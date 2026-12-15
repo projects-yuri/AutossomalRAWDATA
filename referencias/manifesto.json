@@ -1,14 +1,14 @@
 {
-  "version": "1.4.2",
+  "version": "1.5.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 e Semo 2019. Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2389,
-  "n_populations": 175,
+  "n_individuals": 2445,
+  "n_populations": 179,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "89abbd3c9b039f61adfcd1b1c7eda016e7881165f9107f8d3a888f234c44353d",
+  "panel_sha256": "d9b2f83a8548a4b5e7eb251eb5944a6436747a206fca7133afca53f57d3a3aac",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -20,7 +20,9 @@
   ],
   "missing_requested_populations": [
     "Açores",
-    "Ghana"
+    "Ghana",
+    "Irish",
+    "German"
   ],
   "added_populations": [
     {
@@ -155,5 +157,44 @@
     ],
     "individuals_added": 32,
     "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
+  },
+  "english_extension": {
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "groups": [
+      {
+        "id": "EnglishV66_English",
+        "original_population": "English.DG",
+        "n": 2,
+        "original_family_n": 2,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "bc8c5b230b4f3bd8d6b265f155b69ce8084a418648e14b1a49a7b565fc823e02"
+      },
+      {
+        "id": "EnglishV66_Cornwall",
+        "original_population": "English_Cornwall.DG",
+        "n": 26,
+        "original_family_n": 31,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "0647dd06ae1374ba77ae0c4996c644eb38438c2954b916ce2864f295852e974b"
+      },
+      {
+        "id": "EnglishV66_Kent",
+        "original_population": "English_Kent.DG",
+        "n": 27,
+        "original_family_n": 32,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "cafab96ea870de1b91ead3d8c88134a3eeccfc7e090e92216de93c85979bcbbf"
+      },
+      {
+        "id": "EnglishV66_Cornwall_Devon",
+        "original_population": "English_Cornwall_Devon.DG",
+        "n": 1,
+        "original_family_n": 1,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "d5b0c945a5031a2659497c46957da9c692b55632f0de595f99df2f1ddd546a6e"
+      }
+    ],
+    "individuals_added": 56,
+    "note": "56 unique modern English profiles added to the 10 HO English references. HO/DG suffixes normalized before deduplication; ten duplicates excluded. No Irish or modern German samples are present."
   }
 }

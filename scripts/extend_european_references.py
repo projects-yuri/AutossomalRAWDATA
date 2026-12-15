@@ -42,15 +42,15 @@ def unique_groups(fam, existing, requested=REQUESTED):
     return groups
 
 
-def extend(prefix):
+def extend(prefix, requested=REQUESTED, version='1.4.2', metadata_key='european_extension'):
     prefix = Path(prefix)
     folder = ROOT / 'referencias'
     path = folder / 'painel_contagens.npz'
     catalog = json.loads((folder / 'populacoes.json').read_text())
     existing = {p['id'] for p in catalog}
-    if all(p in existing for p, _, _ in REQUESTED):
+    if all(p in existing for p, _, _ in requested):
         return
-    if any(p in existing for p, _, _ in REQUESTED):
+    if any(p in existing for p, _, _ in requested):
         raise ValueError('Partially imported extension; restore the prior panel first')
     manifest = json.loads((folder / 'manifesto.json').read_text())
     if hashlib.sha256(prefix.with_suffix('.bed').read_bytes()).hexdigest() != manifest['bed_sha256']:
@@ -71,7 +71,7 @@ def extend(prefix):
     bed = np.memmap(prefix.with_suffix('.bed'), dtype=np.uint8, offset=3,
                     mode='r', shape=(len(bim), stride))
     audit = []
-    for pop, family, label, ids, dedup in unique_groups(fam, existing):
+    for pop, family, label, ids, dedup in unique_groups(fam, existing, requested):
         ids = np.array(ids)
         bits = (bed[np.ix_(rows, ids // 4)] >> (2 * (ids % 4))) & 3
         ac = np.array([2, 0, 1, 0], dtype=np.uint16)[bits].sum(1, dtype=np.uint16)
@@ -87,16 +87,16 @@ def extend(prefix):
     catalog.sort(key=lambda p: p['id'])
     (folder / 'populacoes.json').write_text(json.dumps(catalog, ensure_ascii=False, indent=2))
     pd.DataFrame(catalog).drop(columns=['deduplication'], errors='ignore').to_csv(folder / 'populacoes.csv', index=False)
-    manifest.update(version='1.4.2', n_populations=len(catalog),
+    manifest.update(version=version, n_populations=len(catalog),
                     n_individuals=sum(p['n'] for p in catalog),
                     panel_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
-    manifest['european_extension'] = dict(source_bed_sha256=manifest['bed_sha256'],
+    manifest[metadata_key] = dict(source_bed_sha256=manifest['bed_sha256'],
         groups=audit, individuals_added=sum(g['n'] for g in audit),
         note='HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available.')
     manifest['notes'] = [n for n in manifest['notes'] if not n.startswith('Sem portugueses modernos')]
     manifest['notes'].append('Sem portugueses modernos, Açores, Madeira ou Romani próprios; Angola e Moçambique estão disponíveis em Semo 2019.')
     (folder / 'manifesto.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2))
-    print(json.dumps(manifest['european_extension'], ensure_ascii=False, indent=2))
+    print(json.dumps(manifest[metadata_key], ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

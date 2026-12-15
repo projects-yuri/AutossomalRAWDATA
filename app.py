@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import LATAM_REFERENCE_NOTE, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, DISPLAY_THRESHOLD, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from i18n import LANGUAGES, translate, html_translation
@@ -221,10 +221,11 @@ def app():
             c2.download_button(t('Baixar relatório HTML'), downloads['relatorio.html'], 'relatorio.html', 'text/html', width='stretch')
             c3.download_button(t('Baixar todos os arquivos'), downloads['analise.zip'], 'ancestralidade_resultados.zip', 'application/zip', width='stretch')
             st.iframe(render_html(result, language=lang), height='content')
+            st.caption(t(DISPLAY_NOTE))
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                 for warning in result['warnings']:
                     st.warning(t(warning))
-                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in result['rows']]), hide_index=True, width='stretch')
+                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): None if r['percent'] < DISPLAY_THRESHOLD else round(r['percent'], 4), t('Referências'): r['reference_n']} for r in result['rows']]), hide_index=True, width='stretch')
                 st.caption(t('{v0} SNPs usados · {v1} autossomos · otimização convergiu', v0=f"{result['qc']['n_snps']:,}", v1=f"{result['qc']['n_chromosomes']}"))
                 c1, c2 = st.columns(2)
                 c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')

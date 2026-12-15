@@ -5,7 +5,7 @@
     "n": 416,
     "archive": "https://www.iter.es/wp-content/uploads/2018/09/AffyCEU1_data_from_Canary_Islanders_MBE-Guillen-Guio-et-al.2018.zip",
     "compatible_snps": 4291,
-    "note": "Seven modern island groups. Not ancient Guanche; not Azorean. Admixed population, not exclusively European. Old two HO samples excluded from default Atlantic pool."
+    "note": "Seven modern island groups remain in the catalog for manual selection. Default Iberian uses only the two original HO samples, not these 416. Unknown cross-cohort overlap; do not pool both."
   },
   "angola_mozambique_2019": {
     "status": "integrated",
@@ -37,5 +37,14 @@
       "https://doi.org/10.3390/cimb47080625"
     ],
     "note": "Located HLA, 15-STR and 19 disease-SNP studies. None is a verified dense genome-wide SNP reference for this HMM. This is a search result, not proof that no such study exists."
+  },
+  "irish_german": {
+    "status": "not_integrated",
+    "local_catalog": "No modern Irish or German samples in the authorized original PLINK subset. Ancient populations and other nationalities are not substituted.",
+    "sources": [
+      "https://www.nature.com/articles/s41598-017-17124-4",
+      "https://www.nature.com/articles/s41562-024-01888-7"
+    ],
+    "note": "Irish DNA Atlas requires contacting the corresponding author; the WTCCC present-day Irish and other European cohorts cited by the 2024 study require access via EGA. These are examples found, not proof that every possible source is controlled. Only English references are currently included in Broadly European."
   }
 }

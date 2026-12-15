@@ -25,15 +25,15 @@ class StreamlitTests(unittest.TestCase):
 
     def test_initial_view_and_missing_raw(self):
         at=self.app()
-        self.assertEqual(len(at.session_state.sources),10)
+        self.assertEqual(len(at.session_state.sources),11)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),175)
+        self.assertEqual(len(at.dataframe[0].value),179)
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),10)
+        self.assertEqual(len(at.session_state.sources),11)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result
@@ -65,7 +65,7 @@ class StreamlitTests(unittest.TestCase):
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),10)
+        self.assertEqual(len(at.session_state.sources),11)
         self.assertEqual(at.session_state.spacing_cm,.05)
         self.assertEqual(at.session_state.build,'37')
         at.selectbox(key='known_pop').select('Japanese.HO')
@@ -77,10 +77,13 @@ class StreamlitTests(unittest.TestCase):
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
         old=deepcopy(current)
+        del old[2]  # No Mediterranean source before 1.5.0
+        next(s for s in old if s['label']=='Bantos Ocidentais')['populations']=['Kongo.DG','Semo2019_Umbundu']
+        next(s for s in old if 'proxy judaico' in s['label'])['populations']=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO']
         old[0]=european_sources(self.panel.catalog)[0]
         old[0]['label']='Ibérico — Peninsular'
         old[1]['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu'
-            and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_'))
+            and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
             and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO'])
         old.insert(1,dict(label='Ibérico — Atlântico',section='Europeu',
             populations=[p['id'] for p in self.panel.catalog if p['id'].startswith('Canary2018_')]))
@@ -91,6 +94,10 @@ class StreamlitTests(unittest.TestCase):
         del previous[1]
         previous[0]['label']='Ibérico'
         self.assertEqual(refresh_latam_sources(self.panel,previous),current)
+        v142=deepcopy(previous)
+        v142[0]=deepcopy(current[0])
+        v142[1]['populations']=['English_Cornwall.HO','English_Kent.HO','French.HO','French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO']
+        self.assertEqual(refresh_latam_sources(self.panel,v142),current)
         custom=deepcopy(old)
         custom[0]['populations']=['Spanish_Galicia.HO']
         self.assertEqual(refresh_latam_sources(self.panel,custom),custom)

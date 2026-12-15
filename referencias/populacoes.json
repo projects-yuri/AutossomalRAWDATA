@@ -218,6 +218,58 @@
     "n": 8
   },
   {
+    "id": "EnglishV66_Cornwall",
+    "label": "English Cornwall — adicionais",
+    "region": "Europeu",
+    "n": 26,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English_Cornwall.DG",
+    "deduplication": {
+      "original_family_n": 31,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "0647dd06ae1374ba77ae0c4996c644eb38438c2954b916ce2864f295852e974b"
+    }
+  },
+  {
+    "id": "EnglishV66_Cornwall_Devon",
+    "label": "English Cornwall/Devon — adicionais",
+    "region": "Europeu",
+    "n": 1,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English_Cornwall_Devon.DG",
+    "deduplication": {
+      "original_family_n": 1,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "d5b0c945a5031a2659497c46957da9c692b55632f0de595f99df2f1ddd546a6e"
+    }
+  },
+  {
+    "id": "EnglishV66_English",
+    "label": "English — adicionais",
+    "region": "Europeu",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English.DG",
+    "deduplication": {
+      "original_family_n": 2,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "bc8c5b230b4f3bd8d6b265f155b69ce8084a418648e14b1a49a7b565fc823e02"
+    }
+  },
+  {
+    "id": "EnglishV66_Kent",
+    "label": "English Kent — adicionais",
+    "region": "Europeu",
+    "n": 27,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English_Kent.DG",
+    "deduplication": {
+      "original_family_n": 32,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "cafab96ea870de1b91ead3d8c88134a3eeccfc7e090e92216de93c85979bcbbf"
+    }
+  },
+  {
     "id": "English_Cornwall.HO",
     "label": "English Cornwall",
     "region": "Europeu",

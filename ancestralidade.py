@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.4.2: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.5.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.4.2'
+VERSION = '1.5.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -46,7 +46,7 @@ def jewish_source():
     # A user-selected heterogeneous Jewish pool, explicitly not a validated
     # Sephardic reference. No Lebanese Jewish group exists in this panel.
     return source('Judeu sefardita — proxy judaico amplo',
-        ['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'],
+        ['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'],
         'Ásia Ocidental e Norte da África')
 
 
@@ -58,9 +58,14 @@ def demonstration_sources(catalog):
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
     'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO']
-LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','French.HO',
-    'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO']
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO, sem subdivisão atlântica. Broadly European: 95 referências do norte/oeste europeu; não reúne mais Bálcãs, leste europeu ou Mediterrâneo. Os 416 canários de 2018 ficam disponíveis apenas para seleção manual. Faltam portugueses modernos, Açores, Madeira e alemães modernos. Bantos Ocidentais: Kongo (n=1) e Umbundu (n=20). Bantos Orientais: Quênia (n=14) e Moçambique (n=161). Ghana continua ausente.'
+LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','EnglishV66_English',
+    'EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO',
+    'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
+LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
+DISPLAY_THRESHOLD = 0.01
+DISPLAY_NOTE = 'Valores abaixo de 0,01% aparecem em branco; os valores integrais permanecem no JSON de auditoria, sem renormalização.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: Grécia e Itália (n=73). Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Proxy judaico amplo: inclui também judeus marroquinos e tunisianos (n=48), sem validação como referência sefardita. Faltam portugueses modernos, Açores, Madeira e Ghana.'
 
 
 
@@ -72,8 +77,9 @@ def presets(catalog):
     latin=[
         source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Broadly European',broad,'Europeu'),
+        source('Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
         source('Costa da Mina',['Yoruba.HO','Igbo.DG'],'Subsaariano'),
-        source('Bantos Ocidentais',['Kongo.DG','Semo2019_Umbundu'],'Subsaariano'),
+        source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',['BantuKenya.HO','LWK.HO','Luhya.HO']+sorted(p['id'] for p in catalog if p['id'].startswith('Semo2019_') and p['id'] not in ['Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']),'Subsaariano'),
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
@@ -427,7 +433,9 @@ def reference_description(row, result,language='pt'):
     return f"{detail['n']} referências · {text}"
 
 def percent(value,language='pt'):
-    value_string= '<0,01%' if value<.01 else f'{value:.2f}%'.replace('.',',')
+    if value < DISPLAY_THRESHOLD:
+        return ''
+    value_string=f'{value:.2f}%'.replace('.',',')
     return value_string.replace(',','.') if language=='en' else value_string
 
 def _render_html_pt(result,language='pt'):
@@ -456,7 +464,7 @@ def _render_html_pt(result,language='pt'):
 <h1>{esc(result['name'])}</h1><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
 {warning_box}{''.join(cards)}<footer class="aa-foot"><strong>As proporções dependem do painel e do modelo selecionado.</strong><p>{esc(result['interpretation'])}</p>
-<p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
+<p>{esc(DISPLAY_NOTE)}</p><p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
 
 def render_html(result, language='pt'):
     from copy import deepcopy
@@ -506,6 +514,7 @@ def save_png(result,path,language='pt'):
             ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
     ax.add_patch(Rectangle((0,y+.1),10,height-y,color='#f1f4f8'))
     footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.'
+    footer+='\n'+DISPLAY_NOTE
     if result['warnings']:
         footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
     ax.text(.45,y+.42,'\n'.join(textwrap.fill(t(line),width=115) for line in footer.splitlines()),fontsize=9,color=gray,va='top',linespacing=1.8)
@@ -517,7 +526,8 @@ def export_result(result, folder,language='pt'):
     (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(result['rows']);frame['populations']=frame['populations'].map(';'.join)
-    frame.to_csv(folder/'percentuais.csv',index=False)
+    frame.loc[frame['percent'] < DISPLAY_THRESHOLD, 'percent'] = np.nan
+    frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language)
     archive=folder.parent/(folder.name+'.zip')

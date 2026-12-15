@@ -27,29 +27,30 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **175 populações**, provenientes de **2.389 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
+- **179 populações**, provenientes de **2.445 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European do norte/oeste europeu; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European apenas com ingleses disponíveis; Mediterrâneo (Grécia/Itália); Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
 Os modelos antigos Brasil/Global foram substituídos por estas três opções. Modelos JSON antigos continuam importáveis se usarem referências disponíveis e fontes válidas.
 
-**Proxy judaico amplo:** reúne `Jew_Ashkenazi.HO`, `Turkish_Jew.HO`, `Libyan_Jew.HO`, `Georgian_Jew.HO` e `Iranian_Jew.HO`. O rótulo de apresentação é “Judeu sefardita — proxy judaico amplo”, conforme a hipótese solicitada. Este agrupamento heterogêneo **não é uma referência sefardita validada** e não transforma qualquer peso MENA em sefardita. Não há judeus libaneses identificados neste painel; amostras libanesas gerais permanecem apenas na fonte levantina do modelo Oriente Médio.
+**Proxy judaico amplo (n=48):** reúne `Jew_Ashkenazi.HO`, `Turkish_Jew.HO`, `Libyan_Jew.HO`, `Georgian_Jew.HO`, `Iranian_Jew.HO`, `Moroccan_Jew.HO` e `Tunisian_Jew.HO`. A ampliação adiciona 11 referências marroquinas/tunisianas ao grupo anterior de 37; não adiciona populações árabes gerais a uma fonte judaica. O rótulo de apresentação é “Judeu sefardita — proxy judaico amplo”, conforme a hipótese solicitada. Este agrupamento heterogêneo **não é uma referência sefardita validada** e não transforma qualquer peso MENA em sefardita. Não há judeus libaneses identificados neste painel; amostras libanesas gerais permanecem apenas na fonte levantina do modelo Oriente Médio.
 
 **América Latina — referências efetivas e lacunas:**
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
 | Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
-| Broadly European | Inglaterra (Cornwall/Kent), França, Bretanha, Orcadian, Noruega e Islândia; **n=95** | Sem alemães modernos próprios; proxy do norte/oeste, não uma estimativa nacional |
+| Broadly European | Apenas ingleses modernos: English, Cornwall, Kent e Cornwall/Devon; **n=66** | Irlandeses e alemães modernos solicitados ainda ausentes; sem substituição por franceses, nórdicos, antigos ou CEU |
+| Mediterrâneo | Greek, Greek Central Macedonia, Greek WGA, Italian North, Italian Calabria e Sicilian; **n=73** | Não é uma estimativa nacional; outros italianos disponíveis para seleção manual |
 | Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
-| Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu Semo 2019 n=20, **n=21** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
+| Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
 | Bantos Orientais | BantuKenya, LWK e Luhya (n=14) + doze grupos de Moçambique (n=161), **n=175** | — |
 | Caçadores-coletores da África Central | Biaka + Mbuti | — |
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
@@ -57,16 +58,20 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Norte da África | Moroccan | — |
 | Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
 
-As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. A versão 1.4.2 usa apenas duas referências canárias HO dentro de “Ibérico”, sem fonte atlântica separada. Os 416 canários de 2018 continuam no catálogo para seleção manual; não são combinados com as duas HO porque a sobreposição entre as coortes é desconhecida. O conjunto ibérico continental foi ampliado de 150 para 172 indivíduos com genótipos modernos já disponíveis no arquivo original (Spanish 9, Galicia 3, Castilla y León 7 e Extremadura 3). Quinze duplicatas HO/DG foram excluídas antes de importar, normalizando os sufixos dos IDs. “Broadly European” passa de um agregado pan-europeu de 358 pessoas para 95 referências do norte/oeste, incluindo dez ingleses de Cornwall/Kent. Essa composição segue o propósito do modelo; não foi escolhida para atingir um percentual pessoal. Nenhum percentual foi fixado ou transferido entre fontes. A mudança exige nova análise e não garante que Broadly European diminua. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+As referências ausentes não são substituídas ou renomeadas silenciosamente. Na versão 1.5.0, “Broadly European” usa somente ingleses: 10 HO e 56 indivíduos modernos adicionais do arquivo original, após excluir dez duplicatas HO/DG. Irlanda e Alemanha permanecem como lacunas explícitas. O terceiro componente europeu, “Mediterrâneo”, reúne Grécia e Itália sem compartilhar populações com as outras fontes. Os bantos ocidentais incluem agora também Nyaneka e Ganguela; Kongo permanece com somente um indivíduo. O proxy judaico foi ampliado com judeus marroquinos e tunisianos nos três modelos. Nenhum percentual foi fixado, transferido ou calibrado para uma pessoa.
 
-`scripts/extend_european_references.py` reproduz a ampliação europeia a partir do subconjunto PLINK autorizado, verificando o hash do BED e a identidade de todos os marcadores e alelos. O manifesto registra a deduplicação e hashes dos IDs normalizados, sem publicar os IDs. A referência canária HO é pequena (n=2); a reinclusão não constitui validação de ascendência atlântica.
+Valores **estritamente abaixo de 0,01%** ficam com o campo percentual vazio no relatório HTML/PNG, na tabela da interface e em `percentuais.csv`. As linhas permanecem presentes. Nenhum valor é zerado ou redistribuído: totais continuam calculados com os valores originais. `resultado.json` e `cromossomos.csv` preservam os valores numéricos integrais para auditoria.
+
+O rótulo “Ibérico” reúne 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Os 416 canários de 2018 continuam disponíveis para escolha manual e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
+
+As fontes modernas irlandesas e alemãs não constam do subconjunto autorizado do projeto. O [Irish DNA Atlas](https://www.nature.com/articles/s41598-017-17124-4) requer contato com o autor para acesso; exemplos de coortes europeias modernas em [Gretzinger et al. 2024](https://www.nature.com/articles/s41562-024-01888-7) são disponibilizados mediante acesso via EGA. Nenhum pedido foi enviado em seu nome. Essa busca não demonstra que todo conjunto possível seja fechado. O aplicativo informa a ausência e continua com as referências realmente disponíveis.
 
 O painel original foi preservado e ampliado com genótipos reais de fontes científicas públicas. Todos os novos registros passam por correspondência exata de rsID/cromossomo/posição e harmonização dos alelos. Loci não tipados permanecem com contagem de chamadas igual a zero, sem imputação. Os filtros de cobertura são aplicados depois, a cada análise. `scripts/import_plink_reference.py` implementa a importação; testes cobrem troca de alelos, complementação de fita, genótipos ausentes e preservação das contagens existentes.
 
 ### Fontes públicas adicionadas na versão 1.4
 
 - **Canárias modernas:** Guillen-Guio et al. (2018), DOI [10.1093/molbev/msy190](https://doi.org/10.1093/molbev/msy190). 416 pessoas de sete ilhas; 4.291 SNPs compatíveis. [PLINK público dos autores](https://www.iter.es/wp-content/uploads/2018/09/AffyCEU1_data_from_Canary_Islanders_MBE-Guillen-Guio-et-al.2018.zip).
-- **Angola e Moçambique:** Semo et al. (publicação online 2019; volume 2020), DOI [10.1093/molbev/msz224](https://doi.org/10.1093/molbev/msz224), [E-MTAB-8450](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-8450). O arquivo público contém 200 indivíduos e 2.612.357 marcadores antes dos filtros deste app; 18.229 marcadores coincidem com o painel-base. Os 200 indivíduos são divididos em 15 grupos; 20 Umbundu entram no grupo ocidental e 161 moçambicanos entram no oriental. Nyaneka (13) e Ganguela (6) ficam disponíveis para seleção manual. [PLINK processado público](https://www.ebi.ac.uk/biostudies/files/E-MTAB-8450/plinkformat.gzip). O estudo disponibiliza os dados para pesquisa acadêmica; preservar os termos originais, inclusive para qualquer uso comercial.
+- **Angola e Moçambique:** Semo et al. (publicação online 2019; volume 2020), DOI [10.1093/molbev/msz224](https://doi.org/10.1093/molbev/msz224), [E-MTAB-8450](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-8450). O arquivo público contém 200 indivíduos e 2.612.357 marcadores antes dos filtros deste app; 18.229 marcadores coincidem com o painel-base. Os 200 indivíduos são divididos em 15 grupos; 20 Umbundu entram no grupo ocidental e 161 moçambicanos entram no oriental. Nyaneka (13) e Ganguela (6) passam a integrar o padrão ocidental na versão 1.5.0. [PLINK processado público](https://www.ebi.ac.uk/biostudies/files/E-MTAB-8450/plinkformat.gzip). O estudo disponibiliza os dados para pesquisa acadêmica; preservar os termos originais, inclusive para qualquer uso comercial.
 
 Os hashes dos arquivos, a orientação dos alelos e as contagens adicionadas estão em `referencias/manifesto.json`. O repositório inclui apenas contagens agregadas, não os arquivos com genótipos individuais.
 
