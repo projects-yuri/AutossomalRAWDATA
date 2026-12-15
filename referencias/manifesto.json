@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
+  "description": "Subconjunto PLINK HO atribuído ao AADR v66; não é o AADR completo.",
+  "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
+  "map_units": "Morgans, conforme painel e análise anterior",
+  "n_snps": 28228,
+  "n_individuals": 1736,
+  "n_populations": 144,
+  "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+  "panel_sha256": "3ab3df02baa0d44c9aa5b9019d5cc8e79219e6e7650f82269e4b3b18d7baa0f4",
+  "doi": "https://doi.org/10.7910/DVN/FFIDCW",
+  "paper": "https://doi.org/10.1038/s41597-024-03031-7",
+  "notes": [
+    "Contagens por população; sem IDs amostrais.",
+    "Sem portugueses modernos, Açores, Madeira, Angola/Congo ou Romani próprios neste catálogo.",
+    "Grupos pequenos aparecem com seus tamanhos reais; sem garantia de representatividade.",
+    "Dados de terceiros: consultar termos e atribuições das fontes originais. A licença do código não relicencia o painel."
+  ]
+}

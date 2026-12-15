@@ -1,0 +1,260 @@
+"""Streamlit entrypoint: streamlit run app.py."""
+from pathlib import Path
+from copy import deepcopy
+import json
+import pandas as pd
+import streamlit as st
+from ancestralidade import Panel, SECTIONS, VERSION, simulated_raw, render_html
+from modelos import configure_population, validate_config, config_bytes
+from servico import run_analysis, fingerprint
+
+ROOT=Path(__file__).resolve().parent
+st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade',page_icon='🧬',layout='wide')
+
+
+@st.cache_resource(show_spinner='Carregando referências…')
+def load_panel():
+    panel=Panel(ROOT/'referencias')
+    for array in panel.z.values():
+        array.setflags(write=False)
+    return panel
+
+
+def replace_sources(sources):
+    st.session_state.sources=deepcopy(sources)
+    st.session_state.editor_epoch+=1
+
+
+def initialize(panel):
+    if 'sources' not in st.session_state:
+        st.session_state.sources=deepcopy(next(iter(panel.models.values())))
+    for key,value in dict(editor_epoch=0,upload_epoch=0,result=None,downloads=None,
+                          result_fingerprint=None,demo_raw=None,input_mode='Meu RAW',
+                          sample_name='Minha análise',spacing_cm=.02,generations=8,
+                          coverage=.8,build='37').items():
+        if key not in st.session_state:
+            st.session_state[key]=value
+
+
+def select_uploaded():
+    st.session_state.input_mode='Meu RAW'
+
+
+def load_demo(panel):
+    st.session_state.demo_raw=simulated_raw(panel)
+    st.session_state.input_mode='Demonstração'
+    st.session_state.sample_name='Demonstração simulada'
+    st.session_state.preset='Brasil — três fontes amplas'
+    replace_sources(panel.models['Brasil — três fontes amplas'])
+
+
+def clear_session():
+    for key in list(st.session_state):
+        if key.startswith('raw_upload_'):
+            del st.session_state[key]
+    st.session_state.upload_epoch+=1
+    st.session_state.result=None;st.session_state.downloads=None
+    st.session_state.result_fingerprint=None;st.session_state.demo_raw=None
+    st.session_state.input_mode='Meu RAW';st.session_state.sample_name='Minha análise'
+
+
+def app():
+    panel=load_panel();initialize(panel)
+    if 'pending_build' in st.session_state:
+        st.session_state.build=st.session_state.pop('pending_build')
+    st.markdown('''<style>
+    .block-container{padding-top:2rem;max-width:1280px}
+    h1,h2,h3{color:#18283f;letter-spacing:-.6px}
+    div[data-testid="stSidebar"]{background:#f1f4f8}
+    .raw-brand{font-size:12px;font-weight:700;letter-spacing:2px;color:#096d93}
+    .raw-hero{color:#59677c;font-size:17px;max-width:800px;margin-bottom:22px}
+    div[data-testid="stExpander"]{border-color:#e1e5eb;border-radius:12px}
+    div.stButton>button,div.stDownloadButton>button{border-radius:9px}
+    .raw-note{background:#edf5f8;border-radius:12px;padding:16px 20px;color:#34546b;font-size:14px}
+    </style>''',unsafe_allow_html=True)
+    with st.sidebar:
+        st.markdown('<div class="raw-brand">AUTOSSOMAL RAWDATA</div>',unsafe_allow_html=True)
+        st.subheader('Seu arquivo de DNA')
+        uploaded=st.file_uploader('Enviar RAW',type=['txt','csv','tsv','gz','zip'],
+            key=f'raw_upload_{st.session_state.upload_epoch}',on_change=select_uploaded,
+            help='Ancestry, 23andMe ou MyHeritage, até 40 MB. ZIP: um único RAW.')
+        st.caption('O arquivo é processado no servidor durante esta sessão. Não é gravado no GitHub nem incluído nos downloads de resultado.')
+        st.button('Carregar demonstração',on_click=load_demo,args=(panel,),width='stretch')
+        st.radio('Dados para analisar',['Meu RAW','Demonstração'],key='input_mode')
+        st.selectbox('Versão do genoma',['37','38'],key='build',
+            format_func=lambda x:'GRCh37 / build 37' if x=='37' else 'GRCh38 / build 38 — converter antes',
+            help='As posições do RAW precisam estar em build 37; este aplicativo não converte coordenadas.')
+        st.divider()
+        st.caption(f"{len(panel.catalog)} populações · {panel.manifest['n_snps']:,} SNPs disponíveis")
+        st.button('Limpar esta análise',on_click=clear_session,width='stretch')
+        st.caption(f'v{VERSION} · Modelo exploratório independente')
+
+    st.markdown('<div class="raw-brand">ANCESTRALIDADE ABERTA</div>',unsafe_allow_html=True)
+    st.title('Seu DNA, suas referências')
+    st.markdown('<div class="raw-hero">Explore sua composição autossômica com modelos prontos ou escolha as populações que fazem sentido para a sua investigação.</div>',unsafe_allow_html=True)
+    analyze_tab,refs_tab,about_tab=st.tabs(['Analisar DNA','Populações de referência','Como funciona'])
+    with analyze_tab:
+        st.text_input('Nome no relatório',max_chars=100,key='sample_name')
+        is_demo=st.session_state.input_mode=='Demonstração'
+        raw=None;filename='raw.txt'
+        if is_demo:
+            if st.session_state.demo_raw is None:
+                st.session_state.demo_raw=simulated_raw(panel)
+            raw=st.session_state.demo_raw;filename='DEMONSTRACAO_SIMULADA.txt'
+            st.info('Demonstração com genótipos simulados. Os valores não pertencem a uma pessoa.')
+        elif uploaded is not None:
+            raw=uploaded.getvalue();filename=uploaded.name
+            st.caption(f'Arquivo carregado: {filename} · {len(raw)/1e6:.2f} MB')
+        else:
+            st.markdown('<div class="raw-note">Envie seu RAW na barra lateral ou carregue a demonstração para experimentar.</div>',unsafe_allow_html=True)
+        if st.session_state.build!='37':
+            st.warning('Este painel usa build 37. Converta o RAW de build 38 antes de analisar.')
+
+        st.subheader('1. Escolha o modelo')
+        col_model,col_load=st.columns([4,1],vertical_alignment='bottom')
+        with col_model:
+            st.selectbox('Modelo pronto',list(panel.models),key='preset')
+        with col_load:
+            if st.button('Carregar modelo',width='stretch'):
+                replace_sources(panel.models[st.session_state.preset]);st.rerun()
+        st.caption('Carregar substitui as fontes abaixo. Você pode editá-las antes de analisar.')
+
+        with st.expander('Escolher uma população conhecida · opcional'):
+            st.write('Se você conhece uma origem familiar, pode escolher uma referência correspondente. Isso muda as fontes da comparação, sem fixar percentuais.')
+            with st.form('known_population'):
+                pop=st.selectbox('População conhecida',[p['id'] for p in panel.catalog],
+                    format_func=lambda p:f"{panel.catalog_by_id[p]['label']} · n={panel.catalog_by_id[p]['n']}",key='known_pop')
+                action=st.radio('Como usar',['Substituir uma fonte','Adicionar fonte separada'],horizontal=True,key='known_action')
+                labels=tuple(s['label'] for s in st.session_state.sources)
+                target=st.selectbox('Fonte para substituir',range(len(labels)),
+                    format_func=lambda i, labels=labels:labels[i],key='known_target',
+                    help='Usada apenas quando a ação for substituir uma fonte.') if st.session_state.sources else None
+                apply_known=st.form_submit_button('Aplicar população')
+            if apply_known:
+                try:
+                    sources=configure_population(panel,st.session_state.sources,pop,
+                        'replace' if action=='Substituir uma fonte' else 'add',target)
+                    replace_sources(sources);st.rerun()
+                except ValueError as e:
+                    st.error(str(e))
+
+        st.subheader('2. Revise as fontes')
+        epoch=st.session_state.editor_epoch
+        sources=st.session_state.sources
+        for i,s in enumerate(sources):
+            total=sum(panel.catalog_by_id[p]['n'] for p in s['populations'])
+            with st.expander(f"{i+1:02d} · {s['label']} · {total} referências"):
+                c1,c2=st.columns([3,2])
+                s['label']=c1.text_input('Nome da fonte',value=s['label'],max_chars=100,key=f'e{epoch}_s{i}_label')
+                s['section']=c2.selectbox('Categoria do relatório',list(SECTIONS),
+                    index=list(SECTIONS).index(s['section']),key=f'e{epoch}_s{i}_section')
+                s['populations']=st.multiselect('Populações desta fonte',options=[p['id'] for p in panel.catalog],
+                    default=s['populations'],key=f'e{epoch}_s{i}_pops',
+                    format_func=lambda p:f"{panel.catalog_by_id[p]['label']} · n={panel.catalog_by_id[p]['n']} [{panel.catalog_by_id[p]['region']}]",
+                    help='Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.')
+                st.caption(f"{len(s['populations'])} populações · {sum(panel.catalog_by_id[p]['n'] for p in s['populations'])} referências")
+                if st.button('Remover fonte',key=f'e{epoch}_s{i}_remove'):
+                    replace_sources(sources[:i]+sources[i+1:]);st.rerun()
+        if st.button('＋ Adicionar fonte',disabled=len(sources)>=16):
+            replace_sources(sources+[dict(label=f'Nova fonte {len(sources)+1}',section='Outras referências',populations=[])])
+            st.rerun()
+
+        with st.expander('Guardar ou importar um modelo'):
+            st.caption('O JSON contém apenas a escolha de fontes e os parâmetros, sem genótipos.')
+            imported=st.file_uploader('Importar modelo JSON',type=['json'],key='model_upload')
+            if st.button('Aplicar modelo importado',disabled=imported is None):
+                try:
+                    if imported.size>1_000_000:
+                        raise ValueError('O modelo JSON deve ter até 1 MB.')
+                    config=validate_config(panel,json.loads(imported.getvalue()))
+                    replace_sources(config['sources'])
+                    st.session_state.pending_build='37'
+                    for src,dest in [('build','build'),('spacing_cm','spacing_cm'),('generations','generations'),('reference_min_coverage','coverage')]:
+                        # build's sidebar widget already exists: importing can only keep build 37.
+                        if src!='build':st.session_state[dest]=config[src]
+                    st.rerun()
+                except (ValueError,KeyError,TypeError) as e:
+                    st.error('Modelo inválido: '+str(e))
+
+        with st.expander('Parâmetros avançados'):
+            st.caption('O espaçamento reduz redundância entre SNPs. A transição controla a suavização; não data sua mistura.')
+            c1,c2,c3=st.columns(3)
+            c1.number_input('Espaçamento (cM)',min_value=.005,max_value=.1,step=.005,format='%.3f',key='spacing_cm')
+            c2.number_input('Transição do HMM',min_value=1,max_value=30,step=1,key='generations')
+            c3.number_input('Cobertura mínima',min_value=.5,max_value=1.,step=.05,key='coverage')
+
+        config=dict(version=VERSION,sources=deepcopy(sources),build=st.session_state.build,
+                    spacing_cm=st.session_state.spacing_cm,generations=st.session_state.generations,
+                    reference_min_coverage=st.session_state.coverage)
+        config_error=None
+        try:
+            validate_config(panel,config)
+        except (ValueError,KeyError,TypeError) as e:
+            config_error=str(e)
+        st.download_button('Baixar meu modelo JSON',data=config_bytes(config),file_name='meu_modelo.json',
+                           mime='application/json',disabled=config_error is not None)
+        if config_error:
+            st.warning(config_error)
+        st.subheader('3. Gere seu relatório')
+        st.caption('A escolha das referências muda o ajuste. Referências sefarditas e MENA são fontes separadas.')
+        if st.button('Analisar DNA',type='primary',width='stretch',
+                     disabled=raw is None or config_error is not None):
+            st.session_state.result=None;st.session_state.downloads=None;st.session_state.result_fingerprint=None
+            with st.status('Preparando análise…',expanded=True) as status:
+                message=st.empty()
+                try:
+                    result,downloads=run_analysis(panel,raw,filename,st.session_state.sample_name,
+                        config,simulation=is_demo,progress=message.write)
+                    st.session_state.result=result;st.session_state.downloads=downloads
+                    st.session_state.result_fingerprint=fingerprint(raw,config,st.session_state.sample_name,is_demo)
+                    status.update(label='Análise concluída',state='complete',expanded=False)
+                except (ValueError,RuntimeError) as e:
+                    status.update(label='Não foi possível concluir',state='error',expanded=True)
+                    st.error(str(e))
+                except Exception:
+                    status.update(label='Erro ao analisar',state='error',expanded=True)
+                    st.error('O cálculo encontrou um erro inesperado. Revise o formato do RAW e tente com menos fontes.')
+
+        result=st.session_state.result;downloads=st.session_state.downloads
+        if result is not None and downloads is not None:
+            st.divider();st.subheader('Seu relatório')
+            current=fingerprint(raw,config,st.session_state.sample_name,is_demo) if raw is not None else None
+            if current!=st.session_state.result_fingerprint:
+                st.warning('Os dados ou o modelo mudaram. Este relatório é da análise anterior; clique em Analisar DNA para atualizar.')
+            if result.get('simulation'):
+                st.info('Resultado de demonstração com genótipos simulados.')
+            c1,c2,c3=st.columns(3)
+            c1.download_button('Baixar imagem PNG',downloads['ancestralidade.png'],'ancestralidade.png','image/png',width='stretch')
+            c2.download_button('Baixar relatório HTML',downloads['relatorio.html'],'relatorio.html','text/html',width='stretch')
+            c3.download_button('Baixar todos os arquivos',downloads['analise.zip'],'ancestralidade_resultados.zip','application/zip',width='stretch')
+            st.iframe(render_html(result),height='content')
+            with st.expander('Valores, qualidade e arquivos de auditoria'):
+                for warning in result['warnings']:st.warning(warning)
+                st.dataframe(pd.DataFrame([dict(Fonte=r['source'],Categoria=r['section'],Percentual=round(r['percent'],4),Referências=r['reference_n']) for r in result['rows']]),hide_index=True,width='stretch')
+                st.caption(f"{result['qc']['n_snps']:,} SNPs usados · {result['qc']['n_chromosomes']} autossomos · otimização convergiu")
+                c1,c2=st.columns(2)
+                c1.download_button('Baixar percentuais CSV',downloads['percentuais.csv'],'percentuais.csv','text/csv')
+                c2.download_button('Baixar resultado JSON',downloads['resultado.json'],'resultado.json','application/json')
+
+    with refs_tab:
+        st.subheader('Referências já salvas')
+        st.write(f"O catálogo contém {len(panel.catalog)} populações de {panel.manifest['n_individuals']:,} indivíduos. Você envia apenas seu RAW; as referências acompanham o aplicativo.")
+        region=st.selectbox('Filtrar categoria',['Todas']+list(SECTIONS),key='catalog_region')
+        query=st.text_input('Pesquisar população',key='catalog_search')
+        frame=pd.DataFrame(panel.catalog)
+        if region!='Todas':frame=frame[frame.region==region]
+        if query:frame=frame[frame.label.str.contains(query,case=False,regex=False)|frame.id.str.contains(query,case=False,regex=False)]
+        st.dataframe(frame.rename(columns={'label':'População','id':'ID do painel','region':'Categoria','n':'Amostras'}),hide_index=True,width='stretch')
+        st.caption('Não há portugueses modernos, Açores, Madeira, Romani ou referências regionais adequadas de Angola/Congo neste catálogo. As populações disponíveis são aproximações específicas, com tamanhos amostrais visíveis.')
+    with about_tab:
+        st.subheader('Uma comparação exploratória')
+        st.write('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.')
+        st.write('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.')
+        st.write('O painel é um subconjunto HO atribuído ao AADR v66, com 28.228 marcadores autossômicos antes dos filtros. Build 37 e unidade do mapa foram herdados dos metadados da análise anterior.')
+        st.write('Suruí e Karitiana são referências disponíveis para o componente indígena; não identificam o povo ancestral da pessoa. MENA e a referência sefardita da Turquia permanecem separados.')
+        st.caption('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.')
+        st.markdown('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)')
+
+
+if __name__=='__main__':
+    app()

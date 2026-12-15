@@ -1,0 +1,866 @@
+[
+  {
+    "id": "Albanian.HO",
+    "label": "Albanian",
+    "region": "Europeu",
+    "n": 6
+  },
+  {
+    "id": "Ami.HO",
+    "label": "Ami",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Armenian.HO",
+    "label": "Armenian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 10
+  },
+  {
+    "id": "Atayal.HO",
+    "label": "Atayal",
+    "region": "Ásia Oriental",
+    "n": 9
+  },
+  {
+    "id": "Balochi.HO",
+    "label": "Balochi",
+    "region": "Ásia Central e Sul",
+    "n": 20
+  },
+  {
+    "id": "BantuKenya.HO",
+    "label": "Bantu do Quênia",
+    "region": "Subsaariano",
+    "n": 6
+  },
+  {
+    "id": "BantuSA.HO",
+    "label": "Bantu da África austral",
+    "region": "Subsaariano",
+    "n": 5
+  },
+  {
+    "id": "BantuSA_Herero.HO",
+    "label": "BantuSA Herero",
+    "region": "Subsaariano",
+    "n": 2
+  },
+  {
+    "id": "BantuSA_Ovambo.HO",
+    "label": "BantuSA Ovambo",
+    "region": "Subsaariano",
+    "n": 1
+  },
+  {
+    "id": "Basque.HO",
+    "label": "Basque",
+    "region": "Europeu",
+    "n": 26
+  },
+  {
+    "id": "Basque_Spanish.HO",
+    "label": "Basque Spanish",
+    "region": "Europeu",
+    "n": 9
+  },
+  {
+    "id": "BedouinA.HO",
+    "label": "BedouinA",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 25
+  },
+  {
+    "id": "BedouinB.HO",
+    "label": "BedouinB",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 19
+  },
+  {
+    "id": "Belarusian.HO",
+    "label": "Belarusian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Biaka.HO",
+    "label": "Biaka",
+    "region": "Subsaariano",
+    "n": 20
+  },
+  {
+    "id": "Brahui.HO",
+    "label": "Brahui",
+    "region": "Ásia Central e Sul",
+    "n": 21
+  },
+  {
+    "id": "Bulgarian.HO",
+    "label": "Bulgarian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Burmese.HO",
+    "label": "Burmese",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Burusho.HO",
+    "label": "Burusho",
+    "region": "Ásia Central e Sul",
+    "n": 23
+  },
+  {
+    "id": "Cambodian.HO",
+    "label": "Cambodian",
+    "region": "Ásia Oriental",
+    "n": 8
+  },
+  {
+    "id": "Chukchi.HO",
+    "label": "Chukchi",
+    "region": "Ásia Oriental",
+    "n": 20
+  },
+  {
+    "id": "Croatian.HO",
+    "label": "Croatian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Czech.HO",
+    "label": "Czech",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Dai.HO",
+    "label": "Dai",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Druze.HO",
+    "label": "Druze",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 39
+  },
+  {
+    "id": "ESN.HO",
+    "label": "ESN",
+    "region": "Subsaariano",
+    "n": 8
+  },
+  {
+    "id": "Egyptian.HO",
+    "label": "Egyptian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 8
+  },
+  {
+    "id": "Estonian.HO",
+    "label": "Estonian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "French.HO",
+    "label": "French",
+    "region": "Europeu",
+    "n": 40
+  },
+  {
+    "id": "French_Brittany.HO",
+    "label": "French Brittany",
+    "region": "Europeu",
+    "n": 9
+  },
+  {
+    "id": "Georgian.HO",
+    "label": "Georgian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 13
+  },
+  {
+    "id": "Georgian_Jew.HO",
+    "label": "Georgian Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 7
+  },
+  {
+    "id": "Greek.HO",
+    "label": "Greek",
+    "region": "Europeu",
+    "n": 7
+  },
+  {
+    "id": "Greek_Central_Macedonia.HO",
+    "label": "Greek Central Macedonia",
+    "region": "Europeu",
+    "n": 13
+  },
+  {
+    "id": "Greek_WGA.HO",
+    "label": "Greek WGA",
+    "region": "Europeu",
+    "n": 16
+  },
+  {
+    "id": "Gujarati.HO",
+    "label": "Gujarati",
+    "region": "Ásia Central e Sul",
+    "n": 16
+  },
+  {
+    "id": "Hadza.HO",
+    "label": "Hadza",
+    "region": "Subsaariano",
+    "n": 5
+  },
+  {
+    "id": "Han.HO",
+    "label": "Han",
+    "region": "Ásia Oriental",
+    "n": 44
+  },
+  {
+    "id": "Han_Fujian.HO",
+    "label": "Han Fujian",
+    "region": "Ásia Oriental",
+    "n": 5
+  },
+  {
+    "id": "Han_Guangdong.HO",
+    "label": "Han Guangdong",
+    "region": "Ásia Oriental",
+    "n": 7
+  },
+  {
+    "id": "Han_Shandong.HO",
+    "label": "Han Shandong",
+    "region": "Ásia Oriental",
+    "n": 9
+  },
+  {
+    "id": "Hazara.HO",
+    "label": "Hazara",
+    "region": "Ásia Central e Sul",
+    "n": 14
+  },
+  {
+    "id": "Hungarian.HO",
+    "label": "Hungarian",
+    "region": "Europeu",
+    "n": 20
+  },
+  {
+    "id": "Icelandic.HO",
+    "label": "Icelandic",
+    "region": "Europeu",
+    "n": 12
+  },
+  {
+    "id": "Iranian.HO",
+    "label": "Iranian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 9
+  },
+  {
+    "id": "Iranian_Jew.HO",
+    "label": "Iranian Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 9
+  },
+  {
+    "id": "Iranian_Persian_Shiraz.HO",
+    "label": "Iranian Persian Shiraz",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 10
+  },
+  {
+    "id": "Iraqi_Jew.HO",
+    "label": "Iraqi Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 6
+  },
+  {
+    "id": "Italian_Calabria.HO",
+    "label": "Italian Calabria",
+    "region": "Europeu",
+    "n": 6
+  },
+  {
+    "id": "Italian_North.HO",
+    "label": "Italian North",
+    "region": "Europeu",
+    "n": 20
+  },
+  {
+    "id": "Japanese.HO",
+    "label": "Japanese",
+    "region": "Ásia Oriental",
+    "n": 29
+  },
+  {
+    "id": "Jew_Ashkenazi.HO",
+    "label": "Jew Ashkenazi",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 8
+  },
+  {
+    "id": "Jordanian.HO",
+    "label": "Jordanian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 10
+  },
+  {
+    "id": "Ju_hoan_North.HO",
+    "label": "Ju hoan North",
+    "region": "Subsaariano",
+    "n": 5
+  },
+  {
+    "id": "Kalash.HO",
+    "label": "Kalash",
+    "region": "Ásia Central e Sul",
+    "n": 17
+  },
+  {
+    "id": "Kankanaey.HO",
+    "label": "Kankanaey",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Karitiana.HO",
+    "label": "Karitiana",
+    "region": "Indígena americano",
+    "n": 12
+  },
+  {
+    "id": "Kazakh.HO",
+    "label": "Kazakh",
+    "region": "Ásia Central e Sul",
+    "n": 18
+  },
+  {
+    "id": "Khmer.HO",
+    "label": "Khmer",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Khomani.HO",
+    "label": "Khomani",
+    "region": "Subsaariano",
+    "n": 11
+  },
+  {
+    "id": "Korean.HO",
+    "label": "Korean",
+    "region": "Ásia Oriental",
+    "n": 6
+  },
+  {
+    "id": "LWK.HO",
+    "label": "LWK",
+    "region": "Subsaariano",
+    "n": 7
+  },
+  {
+    "id": "Lebanese.HO",
+    "label": "Lebanese",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 8
+  },
+  {
+    "id": "Lebanese_Christian.HO",
+    "label": "Lebanese Christian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 9
+  },
+  {
+    "id": "Lebanese_Muslim.HO",
+    "label": "Lebanese Muslim",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 11
+  },
+  {
+    "id": "Libyan_Jew.HO",
+    "label": "Libyan Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 5
+  },
+  {
+    "id": "Lithuanian.HO",
+    "label": "Lithuanian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Luhya.HO",
+    "label": "Luhya",
+    "region": "Subsaariano",
+    "n": 1
+  },
+  {
+    "id": "Makrani.HO",
+    "label": "Makrani",
+    "region": "Ásia Central e Sul",
+    "n": 20
+  },
+  {
+    "id": "Malawi_Chewa.HO",
+    "label": "Malawi Chewa",
+    "region": "Subsaariano",
+    "n": 11
+  },
+  {
+    "id": "Malawi_Ngoni.HO",
+    "label": "Malawi Ngoni",
+    "region": "Subsaariano",
+    "n": 4
+  },
+  {
+    "id": "Malawi_Tumbuka.HO",
+    "label": "Malawi Tumbuka",
+    "region": "Subsaariano",
+    "n": 10
+  },
+  {
+    "id": "Malawi_Yao.HO",
+    "label": "Malawi Yao",
+    "region": "Subsaariano",
+    "n": 9
+  },
+  {
+    "id": "Malay.HO",
+    "label": "Malay",
+    "region": "Ásia Oriental",
+    "n": 9
+  },
+  {
+    "id": "Mandenka.HO",
+    "label": "Mandenka",
+    "region": "Subsaariano",
+    "n": 17
+  },
+  {
+    "id": "Masai.HO",
+    "label": "Masai",
+    "region": "Subsaariano",
+    "n": 12
+  },
+  {
+    "id": "Mayan.HO",
+    "label": "Mayan",
+    "region": "Indígena americano",
+    "n": 18
+  },
+  {
+    "id": "Mbuti.HO",
+    "label": "Mbuti",
+    "region": "Subsaariano",
+    "n": 10
+  },
+  {
+    "id": "Mende.HO",
+    "label": "Mende",
+    "region": "Subsaariano",
+    "n": 1
+  },
+  {
+    "id": "Micronesian.HO",
+    "label": "Micronesian",
+    "region": "Oceania",
+    "n": 10
+  },
+  {
+    "id": "Mixe.HO",
+    "label": "Mixe",
+    "region": "Indígena americano",
+    "n": 10
+  },
+  {
+    "id": "Mixtec.HO",
+    "label": "Mixtec",
+    "region": "Indígena americano",
+    "n": 10
+  },
+  {
+    "id": "Mongol.HO",
+    "label": "Mongol",
+    "region": "Ásia Oriental",
+    "n": 34
+  },
+  {
+    "id": "Moroccan.HO",
+    "label": "Moroccan",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 10
+  },
+  {
+    "id": "Moroccan_Jew.HO",
+    "label": "Moroccan Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 4
+  },
+  {
+    "id": "Mozabite.HO",
+    "label": "Mozabite",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 21
+  },
+  {
+    "id": "Nasioi.HO",
+    "label": "Nasioi",
+    "region": "Oceania",
+    "n": 10
+  },
+  {
+    "id": "Nganasan.HO",
+    "label": "Nganasan",
+    "region": "Ásia Oriental",
+    "n": 33
+  },
+  {
+    "id": "Norwegian.HO",
+    "label": "Norwegian",
+    "region": "Europeu",
+    "n": 11
+  },
+  {
+    "id": "Orcadian.HO",
+    "label": "Orcadian",
+    "region": "Europeu",
+    "n": 13
+  },
+  {
+    "id": "Palestinian.HO",
+    "label": "Palestinian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 34
+  },
+  {
+    "id": "Papuan.HO",
+    "label": "Papuan",
+    "region": "Oceania",
+    "n": 14
+  },
+  {
+    "id": "Pathan.HO",
+    "label": "Pathan",
+    "region": "Ásia Central e Sul",
+    "n": 17
+  },
+  {
+    "id": "Piapoco.HO",
+    "label": "Piapoco",
+    "region": "Indígena americano",
+    "n": 4
+  },
+  {
+    "id": "Pima.HO",
+    "label": "Pima",
+    "region": "Indígena americano",
+    "n": 14
+  },
+  {
+    "id": "Romanian.HO",
+    "label": "Romanian",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Russian_Ryazan.HO",
+    "label": "Russian Ryazan",
+    "region": "Europeu",
+    "n": 12
+  },
+  {
+    "id": "Russian_Vologda.HO",
+    "label": "Russian Vologda",
+    "region": "Europeu",
+    "n": 22
+  },
+  {
+    "id": "Saharawi.HO",
+    "label": "Saharawi",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 6
+  },
+  {
+    "id": "Sardinian.HO",
+    "label": "Sardinian",
+    "region": "Europeu",
+    "n": 25
+  },
+  {
+    "id": "Serbian.HO",
+    "label": "Serbian",
+    "region": "Europeu",
+    "n": 37
+  },
+  {
+    "id": "Sicilian.HO",
+    "label": "Sicilian",
+    "region": "Europeu",
+    "n": 11
+  },
+  {
+    "id": "Sindhi_Pakistan.HO",
+    "label": "Sindhi Pakistan",
+    "region": "Ásia Central e Sul",
+    "n": 14
+  },
+  {
+    "id": "Somali.HO",
+    "label": "Somali",
+    "region": "Subsaariano",
+    "n": 3
+  },
+  {
+    "id": "Somali_Kenya.HO",
+    "label": "Somali Kenya",
+    "region": "Subsaariano",
+    "n": 10
+  },
+  {
+    "id": "Spanish_Alacant.HO",
+    "label": "Spanish Alacant",
+    "region": "Europeu",
+    "n": 6
+  },
+  {
+    "id": "Spanish_Andalucia.HO",
+    "label": "Andalusian (Andaluzia)",
+    "region": "Europeu",
+    "n": 4
+  },
+  {
+    "id": "Spanish_Aragon.HO",
+    "label": "Spanish Aragon",
+    "region": "Europeu",
+    "n": 6
+  },
+  {
+    "id": "Spanish_Barcelones.HO",
+    "label": "Spanish Barcelones",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Camp_de_Tarragona.HO",
+    "label": "Spanish Camp de Tarragona",
+    "region": "Europeu",
+    "n": 8
+  },
+  {
+    "id": "Spanish_Cantabria.HO",
+    "label": "Spanish Cantabria",
+    "region": "Europeu",
+    "n": 4
+  },
+  {
+    "id": "Spanish_Castello.HO",
+    "label": "Spanish Castello",
+    "region": "Europeu",
+    "n": 7
+  },
+  {
+    "id": "Spanish_Castilla_la_Mancha.HO",
+    "label": "Spanish Castilla la Mancha",
+    "region": "Europeu",
+    "n": 3
+  },
+  {
+    "id": "Spanish_Castilla_y_Leon.HO",
+    "label": "Spanish Castilla y Leon",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Catalonia.HO",
+    "label": "Spanish Catalonia",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Catalunya_Central.HO",
+    "label": "Spanish Catalunya Central",
+    "region": "Europeu",
+    "n": 8
+  },
+  {
+    "id": "Spanish_Extremadura.HO",
+    "label": "Spanish Extremadura",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Galicia.HO",
+    "label": "Galician (Galícia)",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Girona.HO",
+    "label": "Spanish Girona",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Spanish_Lleida.HO",
+    "label": "Spanish Lleida",
+    "region": "Europeu",
+    "n": 9
+  },
+  {
+    "id": "Spanish_Murcia.HO",
+    "label": "Spanish Murcia",
+    "region": "Europeu",
+    "n": 4
+  },
+  {
+    "id": "Spanish_Penedes.HO",
+    "label": "Spanish Penedes",
+    "region": "Europeu",
+    "n": 11
+  },
+  {
+    "id": "Spanish_Peri-Barcelona.HO",
+    "label": "Spanish Peri-Barcelona",
+    "region": "Europeu",
+    "n": 10
+  },
+  {
+    "id": "Spanish_Pirineu.HO",
+    "label": "Spanish Pirineu",
+    "region": "Europeu",
+    "n": 6
+  },
+  {
+    "id": "Spanish_Terres_de_l'Ebre.HO",
+    "label": "Spanish Terres de l'Ebre",
+    "region": "Europeu",
+    "n": 5
+  },
+  {
+    "id": "Spanish_Valencia.HO",
+    "label": "Spanish Valencia",
+    "region": "Europeu",
+    "n": 15
+  },
+  {
+    "id": "Surui.HO",
+    "label": "Suruí",
+    "region": "Indígena americano",
+    "n": 8
+  },
+  {
+    "id": "Syrian.HO",
+    "label": "Syrian",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 8
+  },
+  {
+    "id": "Thai.HO",
+    "label": "Thai",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "Tibetan_Lhasa.HO",
+    "label": "Tibetan Lhasa",
+    "region": "Ásia Oriental",
+    "n": 9
+  },
+  {
+    "id": "Tlingit.HO",
+    "label": "Tlingit",
+    "region": "Indígena americano",
+    "n": 4
+  },
+  {
+    "id": "Tunisian_Jew.HO",
+    "label": "Tunisian Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 7
+  },
+  {
+    "id": "Turkish_Jew.HO",
+    "label": "Judeus da Turquia — referência sefardita aproximada",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 8
+  },
+  {
+    "id": "Turkish_Kayseri.HO",
+    "label": "Turkish Kayseri",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 10
+  },
+  {
+    "id": "Turkish_West.HO",
+    "label": "Turkish West",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 11
+  },
+  {
+    "id": "Ukrainian.HO",
+    "label": "Ukrainian",
+    "region": "Europeu",
+    "n": 8
+  },
+  {
+    "id": "Uyghur.HO",
+    "label": "Uyghur",
+    "region": "Ásia Central e Sul",
+    "n": 10
+  },
+  {
+    "id": "Uzbek.HO",
+    "label": "Uzbek",
+    "region": "Ásia Central e Sul",
+    "n": 17
+  },
+  {
+    "id": "Vietnamese.HO",
+    "label": "Vietnamese",
+    "region": "Ásia Oriental",
+    "n": 10
+  },
+  {
+    "id": "YRI.HO",
+    "label": "YRI",
+    "region": "Subsaariano",
+    "n": 48
+  },
+  {
+    "id": "Yakut.HO",
+    "label": "Yakut",
+    "region": "Ásia Oriental",
+    "n": 20
+  },
+  {
+    "id": "Yemenite_Jew.HO",
+    "label": "Yemenite Jew",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 7
+  },
+  {
+    "id": "Yoruba.HO",
+    "label": "Yoruba",
+    "region": "Subsaariano",
+    "n": 21
+  },
+  {
+    "id": "Zapotec.HO",
+    "label": "Zapotec",
+    "region": "Indígena americano",
+    "n": 10
+  }
+]

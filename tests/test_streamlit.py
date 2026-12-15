@@ -1,0 +1,89 @@
+from pathlib import Path
+import json, unittest
+from streamlit.testing.v1 import AppTest
+from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES
+from modelos import configure_population, validate_config
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+class StreamlitTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.panel=Panel(ROOT/'referencias')
+        cls.raw=simulated_raw(cls.panel)
+
+    def app(self):
+        at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=60).run()
+        self.assertFalse(at.exception)
+        return at
+
+    @staticmethod
+    def click(at,label):
+        next(b for b in at.button if b.label==label).click().run(timeout=60)
+
+    def test_initial_view_and_missing_raw(self):
+        at=self.app()
+        self.assertEqual(len(at.session_state.sources),10)
+        self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
+        self.assertIsNone(at.session_state.result)
+        self.assertEqual(len(at.dataframe[0].value),144)
+
+    def test_demo_full_analysis_and_stale_result(self):
+        at=self.app();self.click(at,'Carregar demonstração')
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.session_state.sources),3)
+        self.click(at,'Analisar DNA')
+        self.assertFalse(at.exception)
+        result=at.session_state.result
+        self.assertTrue(result['simulation'])
+        self.assertAlmostEqual(sum(r['percent'] for r in result['rows']),100,places=6)
+        self.assertTrue(at.session_state.downloads['ancestralidade.png'].startswith(b'\x89PNG'))
+        next(t for t in at.text_input if t.label=='Nome no relatório').set_value('Nome alterado').run()
+        self.assertTrue(any('análise anterior' in w.value for w in at.warning))
+        self.click(at,'Limpar esta análise')
+        self.assertIsNone(at.session_state.result)
+        self.assertIsNone(at.session_state.demo_raw)
+
+    def test_raw_upload_and_separate_session(self):
+        at=self.app()
+        at.file_uploader(key='raw_upload_0').set_value(('meu_raw.txt',self.raw,'text/plain')).run()
+        next(s for s in at.selectbox if s.label=='Modelo pronto').select('Brasil — três fontes amplas').run()
+        self.click(at,'Carregar modelo');self.click(at,'Analisar DNA')
+        self.assertFalse(at.exception)
+        self.assertIsNotNone(at.session_state.result)
+        self.assertFalse(at.session_state.result.get('simulation',False))
+        other=self.app()
+        self.assertIsNone(other.session_state.result)
+        self.assertIsNone(other.session_state.downloads)
+
+    def test_model_import_and_population_choice(self):
+        at=self.app()
+        next(s for s in at.selectbox if s.label=='Versão do genoma').select('38').run()
+        payload=validate_config(self.panel,dict(sources=self.panel.models['Brasil — três fontes amplas'],spacing_cm=.05))
+        at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
+        self.click(at,'Aplicar modelo importado')
+        self.assertFalse(at.exception)
+        self.assertEqual(len(at.session_state.sources),3)
+        self.assertEqual(at.session_state.spacing_cm,.05)
+        self.assertEqual(at.session_state.build,'37')
+        at.selectbox(key='known_pop').select('Japanese.HO')
+        at.selectbox(key='known_target').select(0)
+        self.click(at,'Aplicar população')
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state.sources[0]['populations'],['Japanese.HO'])
+
+    def test_group_editing_and_filters(self):
+        p=self.panel;sources=next(iter(p.models.values()))
+        result=configure_population(p,sources,'Surui.HO','add')
+        pops=[pop for source in result for pop in source['populations']]
+        self.assertEqual(pops.count('Surui.HO'),1)
+        with self.assertRaises(ValueError):
+            validate_config(p,dict(sources=result,build='38'))
+        raw=b'rs1 1 100 AG\nrs2 1 101 CC\n'
+        lookup,qc=read_raw(raw,allowed_loci={('rs1',1,100)})
+        self.assertEqual(len(lookup),1)
+        self.assertEqual(qc['outside_reference_panel'],1)
+
+
+if __name__=='__main__':unittest.main(verbosity=2)

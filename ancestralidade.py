@@ -1,0 +1,514 @@
+"""Ancestralidade Aberta 1.0: independent exploratory unphased diploid HMM.
+
+Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
+expected proportions enter estimation. The supplied panel is a small HO subset.
+"""
+from __future__ import annotations
+from pathlib import Path
+from collections import Counter
+import csv, gzip, hashlib, html, io, json, re, zipfile
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize
+from numba import njit
+
+VERSION = '1.1.0'
+MAX_RAW_BYTES = 40_000_000
+SECTIONS = {
+ 'Europeu':'#096d93', 'Subsaariano':'#a50f59',
+ 'Indígena americano':'#bf4b19', 'Ásia Ocidental e Norte da África':'#8060ab',
+ 'Ásia Oriental':'#278b7c', 'Ásia Central e Sul':'#b58a2c',
+ 'Oceania':'#5f72b4', 'Outras referências':'#5b6776',
+}
+
+def source(label, pops, section):
+    return dict(label=label, populations=list(pops), section=section)
+
+def presets(catalog):
+    available = {p['id'] for p in catalog}
+    iberia = sorted(p for p in available if p.startswith('Spanish_') or p=='Basque_Spanish.HO')
+    detailed = [
+        source('Ibérico',iberia,'Europeu'),
+        source('Mediterrâneo europeu',['Sicilian.HO','Italian_Calabria.HO'],'Europeu'),
+        source('Sefardita — referência da Turquia',['Turkish_Jew.HO'],'Ásia Ocidental e Norte da África'),
+        source('África ocidental',['Yoruba.HO','ESN.HO','Mandenka.HO','Mende.HO'],'Subsaariano'),
+        source('Bantu — Malawi e África austral',[
+            'Malawi_Chewa.HO','Malawi_Tumbuka.HO','Malawi_Yao.HO','Malawi_Ngoni.HO',
+            'BantuSA.HO','BantuSA_Herero.HO','BantuSA_Ovambo.HO'],'Subsaariano'),
+        source('Bantu — África oriental',['BantuKenya.HO','LWK.HO','Luhya.HO'],'Subsaariano'),
+        source('Florestas centro-africanas',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
+        source('Indígena brasileiro',['Surui.HO','Karitiana.HO'],'Indígena americano'),
+        source('Norte da África — referência marroquina',['Moroccan.HO'],'Ásia Ocidental e Norte da África'),
+        source('Levantino',['Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO'],
+               'Ásia Ocidental e Norte da África'),
+    ]
+    for s in detailed:
+        missing = set(s['populations'])-available
+        if missing:
+            raise ValueError(f'Referências ausentes: {missing}')
+    continental = [
+        source('Ibérico',iberia,'Europeu'),
+        source('Subsaariano',sum((s['populations'] for s in detailed if s['section']=='Subsaariano'),[]),'Subsaariano'),
+        source('Indígena brasileiro',['Surui.HO','Karitiana.HO'],'Indígena americano'),
+    ]
+    galician = json.loads(json.dumps(detailed))
+    galician[0]['populations']=['Spanish_Galicia.HO','Spanish_Andalucia.HO']
+    surui = json.loads(json.dumps(detailed))
+    surui[7]['populations']=['Surui.HO']
+    global_model = [
+        source('Europa ocidental e meridional',iberia+['French.HO','Sicilian.HO','Italian_Calabria.HO','Italian_North.HO'],'Europeu'),
+        source('Europa setentrional e oriental',['Orcadian.HO','Norwegian.HO','Russian_Vologda.HO','Lithuanian.HO'],'Europeu'),
+        source('África ocidental',['Yoruba.HO','ESN.HO','Mandenka.HO'],'Subsaariano'),
+        source('Bantu — aproximações disponíveis',detailed[4]['populations']+detailed[5]['populations'],'Subsaariano'),
+        source('Florestas centro-africanas',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
+        source('Indígena americano',['Surui.HO','Karitiana.HO','Mayan.HO','Pima.HO'],'Indígena americano'),
+        source('Ásia Ocidental e Norte da África',['Moroccan.HO','Druze.HO','Lebanese.HO'],'Ásia Ocidental e Norte da África'),
+        source('Ásia Oriental',['Han.HO','Japanese.HO','Korean.HO'],'Ásia Oriental'),
+        source('Ásia Central e Sul',['Gujarati.HO','Pathan.HO','Sindhi_Pakistan.HO'],'Ásia Central e Sul'),
+        source('Oceania — referência papua',['Papuan.HO'],'Oceania'),
+    ]
+    return {'Brasil — detalhado (análise anterior)':detailed,
+            'Brasil — três fontes amplas':continental,
+            'Brasil — Galician + Andalusian':galician,
+            'Brasil — indígena apenas Suruí':surui,
+            'Global — exploratório':global_model}
+
+class Panel:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.catalog = json.loads((self.folder/'populacoes.json').read_text())
+        self.manifest = json.loads((self.folder/'manifesto.json').read_text())
+        path = self.folder/'painel_contagens.npz'
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=self.manifest['panel_sha256']:
+            raise ValueError('O painel foi alterado ou está incompleto. Reextraia o pacote original.')
+        with np.load(path,allow_pickle=False) as z:
+            self.z = {k:z[k] for k in z.files}
+        self.index = {p:i for i,p in enumerate(self.z['populations'])}
+        self.catalog_by_id = {p['id']:p for p in self.catalog}
+        self.models = presets(self.catalog)
+
+    def validate_sources(self, sources):
+        if not 2<=len(sources)<=16:
+            raise ValueError('Escolha entre 2 e 16 fontes para comparar.')
+        seen,labels = set(),set()
+        for s in sources:
+            label = str(s.get('label','')).strip()
+            if not label or len(label)>100 or label in labels:
+                raise ValueError('Cada fonte precisa de um nome único, com até 100 caracteres.')
+            labels.add(label)
+            if s.get('section') not in SECTIONS:
+                raise ValueError('Categoria inválida para a fonte '+label)
+            pops = s.get('populations',[])
+            if not pops or len(pops)!=len(set(pops)):
+                raise ValueError('Selecione referências distintas para '+label)
+            missing = set(pops)-set(self.index)
+            if missing:
+                raise ValueError('Referências ausentes: '+', '.join(sorted(missing)))
+            overlap=seen.intersection(pops)
+            if overlap:
+                raise ValueError('Uma população está em duas fontes: '+', '.join(sorted(overlap)))
+            seen.update(pops)
+        return sources
+
+    def frequencies(self, sources):
+        self.validate_sources(sources)
+        p,cov,manifest=[],[],[]
+        for s in sources:
+            cols = [self.index[x] for x in s['populations']]
+            a = self.z['ac'][:,cols].sum(axis=1,dtype=np.float64)
+            n = self.z['called'][:,cols].sum(axis=1,dtype=np.float64)
+            total = sum(self.catalog_by_id[x]['n'] for x in s['populations'])
+            p.append((a+0.5)/(2*n+1))
+            cov.append(n/total)
+            manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']]))
+        return np.stack(p,1),np.stack(cov,1),manifest
+
+def unpack_raw(data: bytes, filename: str):
+    if len(data)>MAX_RAW_BYTES:
+        raise ValueError('O arquivo excede 40 MB. Envie somente o RAW de uma pessoa.')
+    bio=io.BytesIO(data)
+    if data[:2]==b'\x1f\x8b':
+        with gzip.GzipFile(fileobj=bio) as f:
+            data=f.read(MAX_RAW_BYTES+1)
+    elif zipfile.is_zipfile(bio):
+        with zipfile.ZipFile(bio) as z:
+            choices=[i for i in z.infolist() if not i.is_dir() and
+                     not i.filename.startswith('__MACOSX/') and
+                     i.filename.lower().endswith(('.txt','.csv','.tsv'))]
+            if len(choices)!=1:
+                raise ValueError('O ZIP deve conter exatamente um RAW .txt, .csv ou .tsv.')
+            if choices[0].file_size>MAX_RAW_BYTES:
+                raise ValueError('O RAW descompactado excede 40 MB.')
+            data=z.read(choices[0])
+    if len(data)>MAX_RAW_BYTES:
+        raise ValueError('O RAW descompactado excede 40 MB.')
+    for encoding in ['utf-8-sig','cp1252']:
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    raise ValueError('Não foi possível ler o texto do RAW.')
+
+def read_raw(data: bytes, filename='raw.txt', build='37', allowed_loci=None):
+    if str(build)!='37':
+        raise ValueError('Este painel aceita apenas GRCh37/b37. Converta as coordenadas antes de analisar.')
+    text=unpack_raw(data,filename)
+    comments='\n'.join(l for l in text.splitlines()[:100] if l.lstrip().startswith('#'))
+    if re.search(r'(?:GRCh|hg|build\s*[:=]?\s*|genome\s+build\s*)38\b',comments,re.I):
+        raise ValueError('O RAW declara build 38; o painel está em build 37.')
+    comp=str.maketrans('ACGT','TGCA')
+    lookup={}; blocked=set(); qc=Counter()
+    for line in text.splitlines():
+        line=line.strip()
+        if not line or line.startswith('#'):
+            continue
+        if '\t' in line:
+            row=next(csv.reader([line],delimiter='\t'))
+        elif ',' in line:
+            row=next(csv.reader([line]))
+        else:
+            row=re.split(r'\s+',line)
+        row=[x.strip().strip('"').upper() for x in row]
+        if len(row)<4:
+            continue
+        rs,ch,pos=row[:3]
+        ch=ch.removeprefix('CHR')
+        try:
+            chromosome=int(ch); position=int(pos)
+        except ValueError:
+            continue  # header
+        qc['rows']+=1
+        if not 1<=chromosome<=22 or position<=0:
+            qc['non_autosomal_or_invalid_position']+=1
+            continue
+        key=(rs.lower(),chromosome,position)
+        if allowed_loci is not None and key not in allowed_loci:
+            qc['outside_reference_panel']+=1
+            continue
+        calls=[]
+        if len(row)==4:
+            gt=row[3].replace('/','').replace('|','')
+            if len(gt)==2:
+                calls=[gt]
+        else:
+            # Ancestry (2 allele columns), including the prior unified RAW
+            # with two pairs. Never concatenate conflicting origins.
+            calls=[row[j]+row[j+1] for j in range(3,len(row)-1,2)]
+        calls=[g for g in calls if len(g)==2 and set(g)<=set('ACGT')]
+        if not calls:
+            qc['missing_or_invalid_call']+=1
+            continue
+        canonical=[]
+        for g in calls:
+            pair=''.join(sorted(g)); reverse=''.join(sorted(g.translate(comp)))
+            canonical.append(min(pair,reverse))
+        if key in blocked:
+            continue
+        if len(set(canonical))>1:
+            qc['conflicting_loci']+=1; blocked.add(key); lookup.pop(key,None)
+            continue
+        old=lookup.get(key)
+        if old is not None:
+            qc['duplicates']+=1
+            pair=''.join(sorted(old)); reverse=''.join(sorted(old.translate(comp)))
+            if min(pair,reverse)!=canonical[0]:
+                qc['conflicting_loci']+=1; blocked.add(key); lookup.pop(key,None)
+            continue
+        lookup[key]=calls[0]
+    if not lookup:
+        raise ValueError('Nenhum genótipo autossômico válido. Use RAW Ancestry, 23andMe ou MyHeritage, não G25/K36.')
+    qc['unique_valid_loci']=len(lookup)
+    return lookup,dict(qc)
+
+def harmonize(panel, raw, filename='raw.txt', build='37'):
+    allowed={(rs.lower(),int(ch),int(pos)) for rs,ch,pos in zip(panel.z['rsid'],panel.z['chr'],panel.z['pos'])}
+    lookup,qc=read_raw(raw,filename,build,allowed_loci=allowed)
+    z=panel.z; ids=[]; dosage=[]; counts=Counter()
+    comp=str.maketrans('ACGT','TGCA')
+    for i,(rs,ch,pos,a1,a2) in enumerate(zip(z['rsid'],z['chr'],z['pos'],z['a1'],z['a2'])):
+        if len(a1)!=1 or len(a2)!=1 or a1==a2 or set(a1+a2)-set('ACGT'):
+            counts['invalid_panel_alleles']+=1; continue
+        if a1+a2 in ('AT','TA','CG','GC'):
+            counts['ambiguous_panel_markers_excluded']+=1; continue
+        gt=lookup.get((rs.lower(),int(ch),int(pos)))
+        if gt is None:
+            continue
+        if set(gt)<={a1,a2}:
+            counts['direct']+=1
+        elif set(gt.translate(comp))<={a1,a2}:
+            gt=gt.translate(comp); counts['complement']+=1
+        else:
+            counts['allele_mismatch']+=1; continue
+        ids.append(i); dosage.append(int(gt[0]==a1)+int(gt[1]==a1))
+    qc.update(counts)
+    qc['harmonized']=len(ids)
+    qc['raw_sha256']=hashlib.sha256(raw).hexdigest()
+    if len(ids)<200:
+        raise ValueError(f'Apenas {len(ids)} SNPs compatíveis. Verifique formato, rsIDs e build 37; mínimo técnico: 200.')
+    return np.array(ids,dtype=int),np.array(dosage,dtype=np.int8),qc
+
+@njit(cache=True)
+def hmm_forward(E, retention, w):
+    n,k,_=E.shape
+    a=np.zeros((k,k)); ll=0.0
+    for t in range(n):
+        r=a.sum(axis=1); c=a.sum(axis=0)
+        x=retention[t]; y=1-x
+        b=np.empty((k,k)); total=0.0
+        for i in range(k):
+            for j in range(k):
+                prior=w[i]*w[j] if t==0 else x*x*a[i,j]+x*y*(r[i]*w[j]+w[i]*c[j])+y*y*w[i]*w[j]
+                b[i,j]=prior*E[t,i,j]; total+=b[i,j]
+        if total<=0 or not np.isfinite(total):
+            return -1e300
+        ll+=np.log(total); a=b/total
+    return ll
+
+@njit(cache=True)
+def hmm_posterior(E, retention, w):
+    n,k,_=E.shape
+    hist=np.empty((n,k,k)); scales=np.empty(n); a=np.zeros((k,k))
+    for t in range(n):
+        r=a.sum(axis=1); c=a.sum(axis=0)
+        x=retention[t]; y=1-x
+        b=np.empty((k,k)); total=0.0
+        for i in range(k):
+            for j in range(k):
+                prior=w[i]*w[j] if t==0 else x*x*a[i,j]+x*y*(r[i]*w[j]+w[i]*c[j])+y*y*w[i]*w[j]
+                b[i,j]=prior*E[t,i,j]; total+=b[i,j]
+        a=b/total; scales[t]=total; hist[t]=a
+    b=np.ones((k,k)); q=np.empty((n,k))
+    for t in range(n-1,-1,-1):
+        post=hist[t]*b; post/=post.sum(); q[t]=post.sum(axis=1)
+        if t==0:
+            break
+        v=b*E[t]/scales[t]
+        r=v@w; c=w@v; total=w@v@w
+        x=retention[t]; y=1-x
+        for i in range(k):
+            for j in range(k):
+                b[i,j]=x*x*v[i,j]+x*y*(r[i]+c[j])+y*y*total
+    return q
+
+def emissions(P,g):
+    a=P[:,:,None]; b=P[:,None,:]
+    return np.ascontiguousarray(np.where(g[:,None,None]==2,a*b,
+            np.where(g[:,None,None]==0,(1-a)*(1-b),a*(1-b)+(1-a)*b)),dtype=np.float64)
+
+def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', build='37',
+            spacing_cm=0.02, generations=8, coverage=0.8, progress=None):
+    if not .005<=spacing_cm<=.2 or not 1<=generations<=30 or not .5<=coverage<=1:
+        raise ValueError('Parâmetros avançados fora dos limites permitidos.')
+    def say(s):
+        if progress:
+            progress(s)
+    say('Conferindo o RAW e harmonizando alelos…')
+    sources=json.loads(json.dumps(sources))
+    P,cov,manifest=panel.frequencies(sources)
+    ids,g,qc=harmonize(panel,raw,filename,build)
+    ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
+    ids,g=ids[ok],g[ok]
+    order=np.lexsort((panel.z['pos'][ids],panel.z['chr'][ids]))
+    ids,g=ids[order],g[order]
+    chosen=[];last_ch=-1;last_cm=-1e9
+    for j,i in enumerate(ids):
+        ch=int(panel.z['chr'][i]); cm=100*panel.z['map_morgans'][i]
+        if ch!=last_ch or cm-last_cm>=spacing_cm:
+            chosen.append(j);last_ch=ch;last_cm=cm
+    qc['after_reference_coverage']=len(ids)
+    ids,g=ids[chosen],g[chosen]
+    if len(ids)<200:
+        raise ValueError(f'Restaram {len(ids)} SNPs após filtros. Reduza fontes com pouca cobertura ou use outro RAW compatível.')
+    P=P[ids]; ch=panel.z['chr'][ids]; pos=panel.z['pos'][ids]; maps=panel.z['map_morgans'][ids]
+    retention=np.exp(-generations*np.r_[0,np.maximum(0,np.diff(maps))])
+    retention[np.r_[True,ch[1:]!=ch[:-1]]]=0
+    E=emissions(P,g); k=len(sources); n=len(ids)
+    bounds=[(1e-8,1)]*k
+    constraint={'type':'eq','fun':lambda w:w.sum()-1,'jac':lambda w:np.ones(k)}
+    # Initializer from an independent-locus likelihood; it is not the final model.
+    def indep(w):
+        f=P@w
+        return -np.mean(g*np.log(f)+(2-g)*np.log1p(-f))
+    init=minimize(indep,np.ones(k)/k,method='SLSQP',bounds=bounds,constraints=constraint,
+                  options={'maxiter':200,'ftol':1e-10})
+    starts=[np.ones(k)/k, init.x if init.success else np.linspace(1,2,k)/np.linspace(1,2,k).sum()]
+    objective=lambda w:-hmm_forward(E,retention,np.ascontiguousarray(w))/n
+    fits=[]
+    for i,start in enumerate(starts):
+        say(f'Estimando {k} fontes com {n:,} SNPs — ajuste {i+1}/2…')
+        fit=minimize(objective,start,method='SLSQP',bounds=bounds,constraints=constraint,
+                     options={'maxiter':200,'ftol':1e-10})
+        fits.append(fit)
+    successful=[f for f in fits if f.success and np.isfinite(f.fun) and
+                abs(f.x.sum()-1)<1e-6 and (f.x>=0).all()]
+    if not successful:
+        raise RuntimeError('A otimização não convergiu. Reduza fontes próximas e tente novamente. '+str(fits[0].message))
+    best=min(successful,key=lambda f:f.fun)
+    w=np.ascontiguousarray(best.x/best.x.sum())
+    say('Calculando o resumo e preparando o relatório…')
+    q=hmm_posterior(E,retention,w)
+    valid=(ch[1:]==ch[:-1])&(np.diff(pos)>0)&(np.diff(pos)<2_000_000)
+    length=np.where(valid,np.diff(pos),0)
+    if length.sum()==0:
+        raise ValueError('Não há intervalos físicos suficientes entre os SNPs compatíveis.')
+    pairs=.5*(q[:-1]+q[1:])*length[:,None]
+    pct=100*pairs.sum(axis=0)/length.sum()
+    assert np.isfinite(pct).all() and abs(pct.sum()-100)<1e-5
+    rows=[]
+    for i,s in enumerate(manifest):
+        rows.append(dict(source=s['label'],section=s['section'],percent=float(pct[i]),
+                         reference_n=s['n'],populations=s['populations']))
+    chromosomes=[]
+    for c in np.unique(ch):
+        mask=ch[:-1]==c; covered=int(length[mask].sum())
+        if covered:
+            chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
+                **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
+    warnings=[]
+    if n<5000:
+        warnings.append('Poucos SNPs aproveitados (<5.000); o ajuste pode ser muito instável.')
+    if len(np.unique(ch))<20:
+        warnings.append('Menos de 20 autossomos representados; o resumo não cobre todo o conjunto autossômico.')
+    small=[s['label'] for s in manifest if s['n']<5]
+    if small:
+        warnings.append('Fontes com menos de 5 indivíduos: '+', '.join(small))
+    if len(successful)<len(fits):
+        warnings.append('Somente um dos dois ajustes convergiu; revise a sensibilidade do painel.')
+    spread=float(np.max(np.abs(fits[0].x-fits[1].x))*100)
+    if spread>2:
+        warnings.append(f'Os pontos iniciais produziram pesos com diferença de até {spread:.1f} pontos percentuais.')
+    qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()))
+    return dict(version=VERSION,name=str(name)[:100],method='HMM diploide não faseado; máxima verossimilhança',
+                rows=rows,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
+                reference_min_coverage=coverage,build='37'),reference_manifest=manifest,
+                panel=panel.manifest,warnings=warnings,chromosomes=chromosomes,
+                optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
+                    mixture_parameters_percent=(100*w).tolist(),
+                    starts=[dict(converged=bool(f.success),message=str(f.message),
+                                 mean_negative_log_likelihood=float(f.fun)) for f in fits]),
+                interpretation='Pesos exploratórios condicionais às fontes escolhidas. Não identificam etnia, religião ou origem familiar. Sem validação externa ou intervalos de confiança.')
+
+def reference_description(row, result):
+    detail=next(s for s in result['reference_manifest'] if s['label']==row['source'])
+    names=[p['label'] for p in detail['population_details']]
+    text=', '.join(names[:4])
+    if len(names)>4:
+        text+=f' e mais {len(names)-4} populações'
+    return f"{detail['n']} referências · {text}"
+
+def percent(value):
+    return '<0,01%' if value<.01 else f'{value:.2f}%'.replace('.',',')
+
+def render_html(result):
+    esc=html.escape
+    cards=[]
+    for section,color in SECTIONS.items():
+        rows=[r for r in result['rows'] if r['section']==section]
+        if not rows:
+            continue
+        total=sum(r['percent'] for r in rows)
+        header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total))}</b></div>'
+        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(r["source"])}</strong>'
+                     f'<small>{esc(reference_description(r,result))}</small></div><b>{esc(percent(r["percent"]))}</b></div>' for r in rows)
+        cards.append(header+body)
+    warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])
+    warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
+    return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(result['name'])} · Ancestralidade Aberta</title><style>
+.aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
+.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-badge{{font-size:12px;letter-spacing:1.5px;color:#607084;text-transform:uppercase}}
+.aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
+.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
+.aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
+@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
+</style><article class="aa-report"><header class="aa-head"><div class="aa-badge">Ancestralidade Aberta · modelo exploratório</div>
+<h1>{esc(result['name'])}</h1><p>Composição estimada com as referências selecionadas</p>
+<p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
+{warning_box}{''.join(cards)}<footer class="aa-foot"><strong>As proporções dependem do painel e do modelo selecionado.</strong><p>{esc(result['interpretation'])}</p>
+<p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. Referências sefarditas e MENA são fontes separadas.</p></footer></article></html>'''
+
+def save_png(result,path):
+    import textwrap
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    # Absolute row positions in inches keep long names and many sections legible.
+    entries=[]
+    for section,color in SECTIONS.items():
+        rows=[r for r in result['rows'] if r['section']==section]
+        if rows:
+            entries.append(('band',section,color,sum(r['percent'] for r in rows)))
+            for r in rows:
+                entries.append(('row',r,color,r['percent']))
+    title='\n'.join(textwrap.wrap(result['name'],width=45))
+    title_lines=max(1,len(title.splitlines()))
+    start_y=2.0+.4*(title_lines-1)
+    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+1.6
+    fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
+    ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
+    ink='#18283f';gray='#59677c'
+    ax.text(.45,.45,'Ancestralidade Aberta · modelo exploratório',fontsize=10,color=gray,va='top')
+    ax.text(.45,.85,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
+    ax.text(.45,1.45+.4*(title_lines-1),f"{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · referências selecionadas",fontsize=11,color=gray,va='top')
+    y=start_y
+    for kind,obj,color,val in entries:
+        if kind=='band':
+            ax.add_patch(Rectangle((0,y),10,.64,color=color))
+            ax.text(.45,y+.32,obj,fontsize=14,weight='bold',color='white',va='center')
+            ax.text(9.55,y+.32,percent(val),fontsize=18,weight='bold',color='white',va='center',ha='right');y+=.64
+        else:
+            label='\n'.join(textwrap.wrap(obj['source'],width=48))
+            ax.scatter([.57],[y+.28],s=65,color=color)
+            ax.text(.9,y+.16,label,fontsize=13,weight='bold',color=ink,va='top')
+            ax.text(9.55,y+.16,percent(val),fontsize=17,weight='bold',color=ink,va='top',ha='right')
+            desc='\n'.join(textwrap.wrap(reference_description(obj,result),width=100)[:2])
+            ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
+            ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
+    ax.add_patch(Rectangle((0,y+.1),10,height-y,color='#f1f4f8'))
+    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. Fontes sefarditas e MENA são separadas.'
+    if result['warnings']:
+        footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
+    ax.text(.45,y+.42,footer,fontsize=9,color=gray,va='top',linespacing=1.8)
+    fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
+
+def export_result(result, folder):
+    folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
+    (folder/'relatorio.html').write_text(render_html(result),encoding='utf-8')
+    (folder/'resultado.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
+    frame=pd.DataFrame(result['rows']);frame['populations']=frame['populations'].map(';'.join)
+    frame.to_csv(folder/'percentuais.csv',index=False)
+    pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
+    save_png(result,folder/'ancestralidade.png')
+    archive=folder.parent/(folder.name+'.zip')
+    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(folder.iterdir()):
+            if p.is_file():
+                z.write(p,p.name)
+    return archive
+
+def simulated_raw(panel, seed=24):
+    """Demonstration under the model's own assumptions; not external validation."""
+    rng=np.random.default_rng(seed)
+    sources=panel.models['Brasil — três fontes amplas']
+    P,_,_=panel.frequencies(sources)
+    weights=np.array([.55,.35,.10])
+    g=np.empty(len(P),dtype=np.int8)
+    latent=rng.choice(3,size=2,p=weights)
+    for i in range(len(P)):
+        if i==0 or panel.z['chr'][i]!=panel.z['chr'][i-1]:
+            latent=rng.choice(3,size=2,p=weights)
+        else:
+            keep=np.exp(-8*max(0,panel.z['map_morgans'][i]-panel.z['map_morgans'][i-1]))
+            for h in range(2):
+                if rng.random()>keep:
+                    latent[h]=rng.choice(3,p=weights)
+        g[i]=int(rng.random()<P[i,latent[0]])+int(rng.random()<P[i,latent[1]])
+    lines=['# DEMONSTRAÇÃO SIMULADA — não é o DNA de uma pessoa', '# genome build 37',
+           'rsid\tchromosome\tposition\tallele1\tallele2']
+    for i in range(len(g)):
+        a1,a2=panel.z['a1'][i],panel.z['a2'][i]
+        a=a1 if g[i]>0 else a2; b=a1 if g[i]==2 else a2
+        lines.append(f"{panel.z['rsid'][i]}\t{panel.z['chr'][i]}\t{panel.z['pos'][i]}\t{a}\t{b}")
+    return ('\n'.join(lines)+'\n').encode()

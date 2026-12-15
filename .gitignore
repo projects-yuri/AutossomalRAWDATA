@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+.venv/
+.pytest_cache/
+.streamlit/secrets.toml
+resultados/
+uploads/
+raw/
+*.bed
+*.bim
+*.fam
+*.log
