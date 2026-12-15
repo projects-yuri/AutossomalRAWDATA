@@ -218,6 +218,32 @@
     "n": 8
   },
   {
+    "id": "English_Cornwall.HO",
+    "label": "English Cornwall",
+    "region": "Europeu",
+    "n": 5,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English_Cornwall.HO",
+    "deduplication": {
+      "original_family_n": 5,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "5ad65fd12f4fa325a93aeb7012b99e1df83004e8845b908f430ff32cac01a500"
+    }
+  },
+  {
+    "id": "English_Kent.HO",
+    "label": "English Kent",
+    "region": "Europeu",
+    "n": 5,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "English_Kent.HO",
+    "deduplication": {
+      "original_family_n": 5,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "1f9f3b96e605e9a7754a27604b1bde2281cfa1f520e2c4687ba0e46b9be897d1"
+    }
+  },
+  {
     "id": "Estonian.HO",
     "label": "Estonian",
     "region": "Europeu",
@@ -318,6 +344,58 @@
     "label": "Canárias",
     "region": "Europeu",
     "n": 2
+  },
+  {
+    "id": "IberiaV66_Castilla_y_Leon",
+    "label": "Castilla y León — adicionais",
+    "region": "Europeu",
+    "n": 7,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Castilla_y_Leon.DG",
+    "deduplication": {
+      "original_family_n": 12,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "d47f3625b28131a1da4713d344f984779350e8c8cbdeec583fc20de9d09c2b6d"
+    }
+  },
+  {
+    "id": "IberiaV66_Extremadura",
+    "label": "Extremadura — adicionais",
+    "region": "Europeu",
+    "n": 3,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Extremadura.DG",
+    "deduplication": {
+      "original_family_n": 8,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "ed03b357b0a96aaa3e80ed2c1aa1f00954cb3bea508fa41ec425ef6b245889c7"
+    }
+  },
+  {
+    "id": "IberiaV66_Galicia",
+    "label": "Galician — adicionais",
+    "region": "Europeu",
+    "n": 3,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Galicia.DG",
+    "deduplication": {
+      "original_family_n": 8,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "662ef61080fc8f6c4640848609cb95c7bfed86a16889938573f8cc048166b347"
+    }
+  },
+  {
+    "id": "IberiaV66_Spanish",
+    "label": "Spanish — adicionais",
+    "region": "Europeu",
+    "n": 9,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish.DG",
+    "deduplication": {
+      "original_family_n": 9,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "67fb0d6bc27992ab647c54121ec5211e0fd7dfe8881924e312679938737b2b30"
+    }
   },
   {
     "id": "Icelandic.HO",

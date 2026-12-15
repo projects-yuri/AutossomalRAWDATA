@@ -1,22 +1,22 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.2",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 e Semo 2019. Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2357,
-  "n_populations": 169,
+  "n_individuals": 2389,
+  "n_populations": 175,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "18ad57f2589346cca875d4fc30c5ecec7d4dce5fb3d971b3dae73af13461c44a",
+  "panel_sha256": "89abbd3c9b039f61adfcd1b1c7eda016e7881165f9107f8d3a888f234c44353d",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
     "Contagens por população; sem IDs amostrais.",
-    "Sem portugueses modernos, Açores, Madeira, Angola/Congo ou Romani próprios neste catálogo.",
     "Grupos pequenos aparecem com seus tamanhos reais; sem garantia de representatividade.",
     "Dados de terceiros: consultar termos e atribuições das fontes originais. A licença do código não relicencia o painel.",
-    "Contagens por população; totais do catálogo não constituem deduplicação entre estudos externos. O modelo não combina o painel canário moderno com os dois indivíduos HO antigos."
+    "Contagens por população; totais do catálogo não constituem deduplicação entre estudos externos. O modelo não combina o painel canário moderno com os dois indivíduos HO antigos.",
+    "Sem portugueses modernos, Açores, Madeira ou Romani próprios; Angola e Moçambique estão disponíveis em Semo 2019."
   ],
   "missing_requested_populations": [
     "Açores",
@@ -100,5 +100,60 @@
       ],
       "individuals_added": 200
     }
-  ]
+  ],
+  "european_extension": {
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "groups": [
+      {
+        "id": "IberiaV66_Spanish",
+        "original_population": "Spanish.DG",
+        "n": 9,
+        "original_family_n": 9,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "67fb0d6bc27992ab647c54121ec5211e0fd7dfe8881924e312679938737b2b30"
+      },
+      {
+        "id": "IberiaV66_Galicia",
+        "original_population": "Spanish_Galicia.DG",
+        "n": 3,
+        "original_family_n": 8,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "662ef61080fc8f6c4640848609cb95c7bfed86a16889938573f8cc048166b347"
+      },
+      {
+        "id": "IberiaV66_Castilla_y_Leon",
+        "original_population": "Spanish_Castilla_y_Leon.DG",
+        "n": 7,
+        "original_family_n": 12,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "d47f3625b28131a1da4713d344f984779350e8c8cbdeec583fc20de9d09c2b6d"
+      },
+      {
+        "id": "IberiaV66_Extremadura",
+        "original_population": "Spanish_Extremadura.DG",
+        "n": 3,
+        "original_family_n": 8,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "ed03b357b0a96aaa3e80ed2c1aa1f00954cb3bea508fa41ec425ef6b245889c7"
+      },
+      {
+        "id": "English_Cornwall.HO",
+        "original_population": "English_Cornwall.HO",
+        "n": 5,
+        "original_family_n": 5,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "5ad65fd12f4fa325a93aeb7012b99e1df83004e8845b908f430ff32cac01a500"
+      },
+      {
+        "id": "English_Kent.HO",
+        "original_population": "English_Kent.HO",
+        "n": 5,
+        "original_family_n": 5,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "1f9f3b96e605e9a7754a27604b1bde2281cfa1f520e2c4687ba0e46b9be897d1"
+      }
+    ],
+    "individuals_added": 32,
+    "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
+  }
 }

@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import numpy as np
 from streamlit.testing.v1 import AppTest
-from ancestralidade import Panel, analyze, simulated_raw, export_result, african_sources, render_html
+from ancestralidade import Panel, analyze, simulated_raw, export_result, african_sources, render_html, LATAM_REFERENCE_NOTE, LATAM_BROAD_POPULATIONS
 from i18n import translate,LANGUAGES
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -35,8 +35,13 @@ class LocaleModelTests(unittest.TestCase):
   self.assertIn('Ibérico',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
   self.assertNotIn('Ibérico — Atlântico',groups)
-  self.assertTrue(all(x.startswith('Spanish_') or x=='Basque_Spanish.HO' for x in groups['Ibérico']['populations']))
-  self.assertFalse(any(x.startswith('Canary2018_') or x=='IBS_CanaryIslands.HO' for src in sources for x in src['populations']))
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico']['populations']),174)
+  self.assertIn('IBS_CanaryIslands.HO',groups['Ibérico']['populations'])
+  self.assertFalse(any(x.startswith('Canary2018_') for src in sources for x in src['populations']))
+  self.assertEqual(groups['Broadly European']['populations'],LATAM_BROAD_POPULATIONS)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Broadly European']['populations']),95)
+  for language in ['en','es']:
+   self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
   self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','Igbo.DG'])
   self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG','Semo2019_Umbundu'])
   self.assertEqual(p.catalog_by_id['Semo2019_Umbundu']['n'],20)

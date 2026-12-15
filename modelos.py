@@ -1,7 +1,7 @@
 """Model editing and validation shared by the Streamlit UI and its tests."""
 from copy import deepcopy
 import json
-from ancestralidade import SECTIONS, VERSION
+from ancestralidade import SECTIONS, VERSION, european_sources
 
 
 def configure_population(panel, sources, population, action='replace', target=0):
@@ -56,15 +56,28 @@ def config_bytes(config):
     return json.dumps(config,ensure_ascii=False,indent=2).encode('utf-8')
 
 
-def remove_atlantic_sources(sources):
-    """Migrate a pre-1.4.1 Latin American selection without changing other pools."""
-    cleaned=[]
-    for src in deepcopy(sources):
-        src['populations']=[p for p in src['populations']
-            if p!='IBS_CanaryIslands.HO' and not p.startswith('Canary2018_')]
-        if not src['populations']:
+def refresh_latam_sources(panel, sources):
+    """Update old default European pools, preserving explicitly customized sources."""
+    cleaned=deepcopy(sources)
+    mainland=set(european_sources(panel.catalog)[0]['populations'])
+    legacy_broad={p['id'] for p in panel.catalog if p['region']=='Europeu'
+        and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_'))
+        and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO']}
+    old_ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
+            and set(s['populations'])==mainland]
+    old_broad=[s for s in cleaned if s['label']=='Broadly European'
+               and set(s['populations'])==legacy_broad]
+    if not (old_ib and old_broad):
+        return cleaned
+    defaults={s['label']:s for s in panel.models['América Latina']}
+    updated=[]
+    for src in cleaned:
+        if src in old_ib:
+            src=deepcopy(defaults['Ibérico'])
+        elif src in old_broad:
+            src=deepcopy(defaults['Broadly European'])
+        elif src['label']=='Ibérico — Atlântico' and all(
+                p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in src['populations']):
             continue
-        if src['label'] in ('Ibérico — Peninsular','Ibérico — Atlântico'):
-            src['label']='Ibérico'
-        cleaned.append(src)
-    return cleaned
+        updated.append(src)
+    return updated

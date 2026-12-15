@@ -27,14 +27,14 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **169 populações**, provenientes de **2.357 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
+- **175 populações**, provenientes de **2.389 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico continental, sem amostras atlânticas; Broadly European; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European do norte/oeste europeu; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
@@ -46,8 +46,8 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibérico | Mesmo conjunto ibérico continental anterior | Sem subdivisão atlântica; sem Canárias ou Açores |
-| Broadly European | Outras populações europeias do catálogo, excluindo a fonte peninsular, Basque e Canárias | Não é uma estimativa nacional |
+| Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
+| Broadly European | Inglaterra (Cornwall/Kent), França, Bretanha, Orcadian, Noruega e Islândia; **n=95** | Sem alemães modernos próprios; proxy do norte/oeste, não uma estimativa nacional |
 | Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu Semo 2019 n=20, **n=21** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
 | Bantos Orientais | BantuKenya, LWK e Luhya (n=14) + doze grupos de Moçambique (n=161), **n=175** | — |
@@ -57,7 +57,9 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Norte da África | Moroccan | — |
 | Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
 
-As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. A versão 1.4.1 remove a fonte atlântica do modelo América Latina: todas as referências canárias (as 416 de 2018 e as duas HO) ficam fora do cálculo padrão. As contagens permanecem no catálogo histórico para configurações manuais explícitas, sem serem absorvidas pela fonte Ibérico ou por Broadly European. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. A versão 1.4.2 usa apenas duas referências canárias HO dentro de “Ibérico”, sem fonte atlântica separada. Os 416 canários de 2018 continuam no catálogo para seleção manual; não são combinados com as duas HO porque a sobreposição entre as coortes é desconhecida. O conjunto ibérico continental foi ampliado de 150 para 172 indivíduos com genótipos modernos já disponíveis no arquivo original (Spanish 9, Galicia 3, Castilla y León 7 e Extremadura 3). Quinze duplicatas HO/DG foram excluídas antes de importar, normalizando os sufixos dos IDs. “Broadly European” passa de um agregado pan-europeu de 358 pessoas para 95 referências do norte/oeste, incluindo dez ingleses de Cornwall/Kent. Essa composição segue o propósito do modelo; não foi escolhida para atingir um percentual pessoal. Nenhum percentual foi fixado ou transferido entre fontes. A mudança exige nova análise e não garante que Broadly European diminua. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+
+`scripts/extend_european_references.py` reproduz a ampliação europeia a partir do subconjunto PLINK autorizado, verificando o hash do BED e a identidade de todos os marcadores e alelos. O manifesto registra a deduplicação e hashes dos IDs normalizados, sem publicar os IDs. A referência canária HO é pequena (n=2); a reinclusão não constitui validação de ascendência atlântica.
 
 O painel original foi preservado e ampliado com genótipos reais de fontes científicas públicas. Todos os novos registros passam por correspondência exata de rsID/cromossomo/posição e harmonização dos alelos. Loci não tipados permanecem com contagem de chamadas igual a zero, sem imputação. Os filtros de cobertura são aplicados depois, a cada análise. `scripts/import_plink_reference.py` implementa a importação; testes cobrem troca de alelos, complementação de fita, genótipos ausentes e preservação das contagens existentes.
 

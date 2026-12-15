@@ -5,7 +5,7 @@ import json
 import pandas as pd
 import streamlit as st
 from ancestralidade import LATAM_REFERENCE_NOTE, Panel, SECTIONS, VERSION, simulated_raw, render_html
-from modelos import configure_population, validate_config, config_bytes, remove_atlantic_sources
+from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
@@ -29,12 +29,13 @@ def initialize(panel):
         if key not in st.session_state:
             st.session_state[key] = value
     if st.session_state.get('model_version') != VERSION:
-        if any(src['label'] in ('Ibérico — Peninsular','Ibérico — Atlântico') for src in st.session_state.sources):
-            st.session_state.sources = remove_atlantic_sources(st.session_state.sources)
+        updated = refresh_latam_sources(panel, st.session_state.sources)
+        if updated != st.session_state.sources:
+            st.session_state.sources = updated
             st.session_state.editor_epoch += 1
-            st.session_state.result = None
-            st.session_state.downloads = None
-            st.session_state.result_fingerprint = None
+        st.session_state.result = None
+        st.session_state.downloads = None
+        st.session_state.result_fingerprint = None
         st.session_state.model_version = VERSION
 
 

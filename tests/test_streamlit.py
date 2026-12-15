@@ -2,8 +2,8 @@ from pathlib import Path
 import json, unittest
 from copy import deepcopy
 from streamlit.testing.v1 import AppTest
-from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES
-from modelos import configure_population, validate_config, remove_atlantic_sources
+from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES, european_sources
+from modelos import configure_population, validate_config, refresh_latam_sources
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -28,7 +28,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(at.session_state.sources),10)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),169)
+        self.assertEqual(len(at.dataframe[0].value),175)
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
@@ -77,12 +77,23 @@ class StreamlitTests(unittest.TestCase):
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
         old=deepcopy(current)
+        old[0]=european_sources(self.panel.catalog)[0]
         old[0]['label']='Ibérico — Peninsular'
+        old[1]['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu'
+            and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_'))
+            and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO'])
         old.insert(1,dict(label='Ibérico — Atlântico',section='Europeu',
             populations=[p['id'] for p in self.panel.catalog if p['id'].startswith('Canary2018_')]))
         original=deepcopy(old)
-        self.assertEqual(remove_atlantic_sources(old),current)
+        self.assertEqual(refresh_latam_sources(self.panel,old),current)
         self.assertEqual(old,original)
+        previous=deepcopy(old)
+        del previous[1]
+        previous[0]['label']='Ibérico'
+        self.assertEqual(refresh_latam_sources(self.panel,previous),current)
+        custom=deepcopy(old)
+        custom[0]['populations']=['Spanish_Galicia.HO']
+        self.assertEqual(refresh_latam_sources(self.panel,custom),custom)
         at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=60)
         at.session_state.sources=old
         at.session_state.model_version='1.4.0'

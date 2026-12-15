@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.4.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.4.2: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.4.1'
+VERSION = '1.4.2'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -56,18 +56,21 @@ def demonstration_sources(catalog):
         source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano')]
 
 
-LATAM_REFERENCE_NOTE = 'Ibérico: referências continentais, sem subdivisão atlântica e sem amostras de Canárias ou Açores. Broadly European mantém outras referências europeias. Bantos Ocidentais: Kongo (n=1) e Umbundu (n=20). Bantos Orientais: Quênia (n=14) e Moçambique (n=161). Ghana continua ausente.'
+LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
+    'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO']
+LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','French.HO',
+    'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO']
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO, sem subdivisão atlântica. Broadly European: 95 referências do norte/oeste europeu; não reúne mais Bálcãs, leste europeu ou Mediterrâneo. Os 416 canários de 2018 ficam disponíveis apenas para seleção manual. Faltam portugueses modernos, Açores, Madeira e alemães modernos. Bantos Ocidentais: Kongo (n=1) e Umbundu (n=20). Bantos Orientais: Quênia (n=14) e Moçambique (n=161). Ghana continua ausente.'
+
 
 
 def presets(catalog):
     eu=european_sources(catalog)
     africa=african_sources()
     mena='Ásia Ocidental e Norte da África'
-    broad=sorted(p['id'] for p in catalog if p['region']=='Europeu'
-        and not p['id'].startswith(('Spanish_','Canary2018_'))
-        and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO'])
+    broad=LATAM_BROAD_POPULATIONS
     latin=[
-        source('Ibérico',eu[0]['populations'],'Europeu'),
+        source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Broadly European',broad,'Europeu'),
         source('Costa da Mina',['Yoruba.HO','Igbo.DG'],'Subsaariano'),
         source('Bantos Ocidentais',['Kongo.DG','Semo2019_Umbundu'],'Subsaariano'),

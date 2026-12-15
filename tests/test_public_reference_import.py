@@ -3,10 +3,22 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import contextlib,io,json,sys,unittest
 import numpy as np
+import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import import_plink_reference as importer
+from extend_european_references import unique_groups
 
 class PublicReferenceImportTests(unittest.TestCase):
+ def test_ho_dg_duplicates_are_excluded_before_adding_references(self):
+  fam=pd.DataFrame([['Existing.HO','person1.HO'],['New.DG','person1.DG'],
+                    ['New.DG','person2.DG'],['New.DG','person2.DG'],
+                    ['Other.HO','person2.HO'],['Other.HO','person3.HO']])
+  groups=unique_groups(fam,{'Existing.HO'},[('N','New.DG','New'),('O','Other.HO','Other')])
+  self.assertEqual(groups[0][3],[2])
+  self.assertEqual(groups[0][4]['excluded_duplicate_n'],2)
+  self.assertEqual(groups[1][3],[5])
+  self.assertEqual(groups[1][4]['excluded_duplicate_n'],1)
+
  def test_direct_swap_complement_and_untyped_positions(self):
   with TemporaryDirectory() as tmp:
    root=Path(tmp);folder=root/'referencias';folder.mkdir()
