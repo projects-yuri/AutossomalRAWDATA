@@ -34,15 +34,21 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| Brasil — detalhado (análise anterior) | 10 fontes, com os agrupamentos da análise que originou o projeto |
-| Brasil — três fontes amplas | Ibérico, subsaariano e indígena brasileiro |
-| Brasil — Galician + Andalusian | Modelo detalhado com a fonte ibérica restrita à Galícia e Andaluzia |
-| Brasil — indígena apenas Suruí | Modelo detalhado com a fonte indígena limitada a Suruí |
-| Global — exploratório | Fontes europeias, africanas, americanas, asiáticas e oceânicas amplas |
+| América Latina | Ibérico; Mediterrâneo europeu; Broadly Northern European (proxy); quatro grupos africanos; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. Sem fonte levantina separada. |
+| Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
+| Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
-Não há portugueses modernos, Açores, Madeira, Romani ou amostragem regional adequada de Angola/Congo neste catálogo. As referências bantas disponíveis são aproximações do Malawi, da África austral e oriental. Os modelos não usam Canárias. Os nomes e tamanhos de todas as populações aparecem na interface.
+Os modelos antigos Brasil/Global foram substituídos por estas três opções. Modelos JSON antigos continuam importáveis se usarem referências disponíveis e fontes válidas.
 
-**Sefardita e MENA são fontes separadas.** Um valor MENA não é renomeado como sefardita. Suruí/Karitiana não identificam o povo ancestral da pessoa. Escolher uma fonte correspondente a uma origem familiar não comprova etnia, religião, país ou origem genealógica.
+**Proxy judaico amplo:** reúne `Jew_Ashkenazi.HO`, `Turkish_Jew.HO`, `Libyan_Jew.HO`, `Georgian_Jew.HO` e `Iranian_Jew.HO`. O rótulo de apresentação é “Judeu sefardita — proxy judaico amplo”, conforme a hipótese solicitada. Este agrupamento heterogêneo **não é uma referência sefardita validada** e não transforma qualquer peso MENA em sefardita. Não há judeus libaneses identificados neste painel; amostras libanesas gerais permanecem apenas na fonte levantina do modelo Oriente Médio.
+
+**Europa do norte ampla:** usa Orcadian, French Brittany e Norwegian, sem incluir russos ou lituanos nesse agrupamento. Não há amostras diretas alemãs ou inglesas neste catálogo, portanto não é apresentado como estimativa nacional alemã/inglesa. Não há modelo alemão específico.
+
+Não há portugueses modernos, Açores, Madeira, Romani ou amostragem regional adequada de Angola/Congo. As aproximações africanas anteriores permanecem sem alteração. Os indígenas de América Latina são Suruí, Pima e Mixtec, sem identificação do povo ancestral.
+
+## Idiomas / Languages / Idiomas
+
+Selecione **Português**, **English** ou **Español** no topo. A interface, as categorias, os nomes dos modelos, os avisos e os relatórios HTML/PNG acompanham a seleção. Mudar o idioma preserva as fontes e os percentuais: apenas as apresentações e os arquivos de relatório são regenerados. O JSON de auditoria mantém rótulos canônicos e registra `report_language`; nomes escritos pelo usuário são preservados. Os IDs de referência e as chaves do JSON permanecem estáveis para importação entre idiomas.
 
 ## Formatos aceitos
 
@@ -86,7 +92,7 @@ streamlit run app.py
 Recomendado Python 3.12. Também existe uma interface por linha de comando:
 
 ```bash
-python executar.py meu_raw.txt --nome "Minha análise" --modelo "Brasil — três fontes amplas"
+python executar.py meu_raw.txt --nome "Minha análise" --modelo "América Latina"
 python executar.py meu_raw.txt --modelo-json meu_modelo.json --saida resultados/personalizado
 ```
 

@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.2: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -11,8 +11,9 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 from numba import njit
+from i18n import translate, html_translation
 
-VERSION = '1.1.0'
+VERSION = '1.2.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -24,54 +25,67 @@ SECTIONS = {
 def source(label, pops, section):
     return dict(label=label, populations=list(pops), section=section)
 
-def presets(catalog):
-    available = {p['id'] for p in catalog}
-    iberia = sorted(p for p in available if p.startswith('Spanish_') or p=='Basque_Spanish.HO')
-    detailed = [
-        source('Ibérico',iberia,'Europeu'),
-        source('Mediterrâneo europeu',['Sicilian.HO','Italian_Calabria.HO'],'Europeu'),
-        source('Sefardita — referência da Turquia',['Turkish_Jew.HO'],'Ásia Ocidental e Norte da África'),
+def african_sources():
+    return [
         source('África ocidental',['Yoruba.HO','ESN.HO','Mandenka.HO','Mende.HO'],'Subsaariano'),
-        source('Bantu — Malawi e África austral',[
-            'Malawi_Chewa.HO','Malawi_Tumbuka.HO','Malawi_Yao.HO','Malawi_Ngoni.HO',
-            'BantuSA.HO','BantuSA_Herero.HO','BantuSA_Ovambo.HO'],'Subsaariano'),
+        source('Bantu — Malawi e África austral',['Malawi_Chewa.HO','Malawi_Tumbuka.HO','Malawi_Yao.HO','Malawi_Ngoni.HO','BantuSA.HO','BantuSA_Herero.HO','BantuSA_Ovambo.HO'],'Subsaariano'),
         source('Bantu — África oriental',['BantuKenya.HO','LWK.HO','Luhya.HO'],'Subsaariano'),
         source('Florestas centro-africanas',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
-        source('Indígena brasileiro',['Surui.HO','Karitiana.HO'],'Indígena americano'),
-        source('Norte da África — referência marroquina',['Moroccan.HO'],'Ásia Ocidental e Norte da África'),
-        source('Levantino',['Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO'],
-               'Ásia Ocidental e Norte da África'),
     ]
-    for s in detailed:
-        missing = set(s['populations'])-available
-        if missing:
-            raise ValueError(f'Referências ausentes: {missing}')
-    continental = [
-        source('Ibérico',iberia,'Europeu'),
-        source('Subsaariano',sum((s['populations'] for s in detailed if s['section']=='Subsaariano'),[]),'Subsaariano'),
-        source('Indígena brasileiro',['Surui.HO','Karitiana.HO'],'Indígena americano'),
-    ]
-    galician = json.loads(json.dumps(detailed))
-    galician[0]['populations']=['Spanish_Galicia.HO','Spanish_Andalucia.HO']
-    surui = json.loads(json.dumps(detailed))
-    surui[7]['populations']=['Surui.HO']
-    global_model = [
-        source('Europa ocidental e meridional',iberia+['French.HO','Sicilian.HO','Italian_Calabria.HO','Italian_North.HO'],'Europeu'),
-        source('Europa setentrional e oriental',['Orcadian.HO','Norwegian.HO','Russian_Vologda.HO','Lithuanian.HO'],'Europeu'),
-        source('África ocidental',['Yoruba.HO','ESN.HO','Mandenka.HO'],'Subsaariano'),
-        source('Bantu — aproximações disponíveis',detailed[4]['populations']+detailed[5]['populations'],'Subsaariano'),
-        source('Florestas centro-africanas',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
-        source('Indígena americano',['Surui.HO','Karitiana.HO','Mayan.HO','Pima.HO'],'Indígena americano'),
-        source('Ásia Ocidental e Norte da África',['Moroccan.HO','Druze.HO','Lebanese.HO'],'Ásia Ocidental e Norte da África'),
-        source('Ásia Oriental',['Han.HO','Japanese.HO','Korean.HO'],'Ásia Oriental'),
-        source('Ásia Central e Sul',['Gujarati.HO','Pathan.HO','Sindhi_Pakistan.HO'],'Ásia Central e Sul'),
-        source('Oceania — referência papua',['Papuan.HO'],'Oceania'),
-    ]
-    return {'Brasil — detalhado (análise anterior)':detailed,
-            'Brasil — três fontes amplas':continental,
-            'Brasil — Galician + Andalusian':galician,
-            'Brasil — indígena apenas Suruí':surui,
-            'Global — exploratório':global_model}
+
+
+def european_sources(catalog):
+    available={p['id'] for p in catalog}
+    iberia=sorted(p for p in available if p.startswith('Spanish_') or p=='Basque_Spanish.HO')
+    return [source('Ibérico',iberia,'Europeu'),
+        source('Mediterrâneo europeu',['Sicilian.HO','Italian_Calabria.HO'],'Europeu'),
+        source('Broadly Northern European — proxy',['Orcadian.HO','French_Brittany.HO','Norwegian.HO'],'Europeu')]
+
+
+def jewish_source():
+    # A user-selected heterogeneous Jewish pool, explicitly not a validated
+    # Sephardic reference. No Lebanese Jewish group exists in this panel.
+    return source('Judeu sefardita — proxy judaico amplo',
+        ['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'],
+        'Ásia Ocidental e Norte da África')
+
+
+def demonstration_sources(catalog):
+    return [european_sources(catalog)[0],
+        source('Subsaariano',sum((s['populations'] for s in african_sources()),[]),'Subsaariano'),
+        source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano')]
+
+
+def presets(catalog):
+    eu=european_sources(catalog)
+    africa=african_sources()
+    mena='Ásia Ocidental e Norte da África'
+    latin=eu+africa+[
+        source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
+        source('Norte da África — Marrocos',['Moroccan.HO'],mena),jewish_source()]
+    north=eu+africa+[
+        source('Marrocos',['Moroccan.HO'],mena),
+        source('Mozabita',['Mozabite.HO'],mena),
+        source('Saaraui',['Saharawi.HO'],mena),
+        source('Egípcio',['Egyptian.HO'],mena),jewish_source()]
+    middle=eu+africa+[
+        source('Árabe peninsular — proxy beduíno',['BedouinA.HO','BedouinB.HO'],mena),
+        source('Levantino',['Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
+        source('Iraniano',['Iranian.HO','Iranian_Persian_Shiraz.HO'],mena),
+        source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
+        source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),
+        source('Norte da África',['Moroccan.HO','Mozabite.HO','Saharawi.HO','Egyptian.HO'],mena),jewish_source()]
+    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle}
+    available={p['id'] for p in catalog}
+    for sources in models.values():
+        used=[]
+        for src in sources:
+            missing=set(src['populations'])-available
+            if missing:raise ValueError(f'Referências ausentes: {missing}')
+            used+=src['populations']
+        if len(used)!=len(set(used)):raise ValueError('Referências duplicadas no modelo.')
+    return models
+
 
 class Panel:
     def __init__(self, folder):
@@ -388,18 +402,19 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
                                  mean_negative_log_likelihood=float(f.fun)) for f in fits]),
                 interpretation='Pesos exploratórios condicionais às fontes escolhidas. Não identificam etnia, religião ou origem familiar. Sem validação externa ou intervalos de confiança.')
 
-def reference_description(row, result):
+def reference_description(row, result,language='pt'):
     detail=next(s for s in result['reference_manifest'] if s['label']==row['source'])
-    names=[p['label'] for p in detail['population_details']]
+    names=[translate(p['label'],language) for p in detail['population_details']]
     text=', '.join(names[:4])
     if len(names)>4:
         text+=f' e mais {len(names)-4} populações'
     return f"{detail['n']} referências · {text}"
 
-def percent(value):
-    return '<0,01%' if value<.01 else f'{value:.2f}%'.replace('.',',')
+def percent(value,language='pt'):
+    value_string= '<0,01%' if value<.01 else f'{value:.2f}%'.replace('.',',')
+    return value_string.replace(',','.') if language=='en' else value_string
 
-def render_html(result):
+def _render_html_pt(result,language='pt'):
     esc=html.escape
     cards=[]
     for section,color in SECTIONS.items():
@@ -407,9 +422,9 @@ def render_html(result):
         if not rows:
             continue
         total=sum(r['percent'] for r in rows)
-        header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total))}</b></div>'
+        header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total,language))}</b></div>'
         body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(r["source"])}</strong>'
-                     f'<small>{esc(reference_description(r,result))}</small></div><b>{esc(percent(r["percent"]))}</b></div>' for r in rows)
+                     f'<small>{esc(reference_description(r,result,language=language))}</small></div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)
     warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])
     warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
@@ -425,9 +440,17 @@ def render_html(result):
 <h1>{esc(result['name'])}</h1><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
 {warning_box}{''.join(cards)}<footer class="aa-foot"><strong>As proporções dependem do painel e do modelo selecionado.</strong><p>{esc(result['interpretation'])}</p>
-<p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. Referências sefarditas e MENA são fontes separadas.</p></footer></article></html>'''
+<p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
 
-def save_png(result,path):
+def render_html(result, language='pt'):
+    from copy import deepcopy
+    view=deepcopy(result)
+    view['warnings']=[translate(w,language) for w in result['warnings']]
+    return html_translation(_render_html_pt(view,language),language,protected=[result['name']])
+
+
+def save_png(result,path,language='pt'):
+    t=lambda text:translate(text,language)
     import textwrap
     import matplotlib
     matplotlib.use('Agg')
@@ -444,43 +467,43 @@ def save_png(result,path):
     title='\n'.join(textwrap.wrap(result['name'],width=45))
     title_lines=max(1,len(title.splitlines()))
     start_y=2.0+.4*(title_lines-1)
-    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+1.6
+    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+2.2
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
-    ax.text(.45,.45,'Ancestralidade Aberta · modelo exploratório',fontsize=10,color=gray,va='top')
+    ax.text(.45,.45,t('Ancestralidade Aberta · modelo exploratório'),fontsize=10,color=gray,va='top')
     ax.text(.45,.85,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
-    ax.text(.45,1.45+.4*(title_lines-1),f"{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · referências selecionadas",fontsize=11,color=gray,va='top')
+    ax.text(.45,1.45+.4*(title_lines-1),translate('{v0} SNPs · {v1} autossomos · referências selecionadas',language,v0=f"{result['qc']['n_snps']:,}",v1=result['qc']['n_chromosomes']),fontsize=11,color=gray,va='top')
     y=start_y
     for kind,obj,color,val in entries:
         if kind=='band':
             ax.add_patch(Rectangle((0,y),10,.64,color=color))
-            ax.text(.45,y+.32,obj,fontsize=14,weight='bold',color='white',va='center')
-            ax.text(9.55,y+.32,percent(val),fontsize=18,weight='bold',color='white',va='center',ha='right');y+=.64
+            ax.text(.45,y+.32,t(obj),fontsize=14,weight='bold',color='white',va='center')
+            ax.text(9.55,y+.32,percent(val,language),fontsize=18,weight='bold',color='white',va='center',ha='right');y+=.64
         else:
-            label='\n'.join(textwrap.wrap(obj['source'],width=48))
+            label='\n'.join(textwrap.wrap(t(obj['source']),width=48))
             ax.scatter([.57],[y+.28],s=65,color=color)
             ax.text(.9,y+.16,label,fontsize=13,weight='bold',color=ink,va='top')
-            ax.text(9.55,y+.16,percent(val),fontsize=17,weight='bold',color=ink,va='top',ha='right')
-            desc='\n'.join(textwrap.wrap(reference_description(obj,result),width=100)[:2])
+            ax.text(9.55,y+.16,percent(val,language),fontsize=17,weight='bold',color=ink,va='top',ha='right')
+            desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
             ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
             ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
     ax.add_patch(Rectangle((0,y+.1),10,height-y,color='#f1f4f8'))
-    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. Fontes sefarditas e MENA são separadas.'
+    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.'
     if result['warnings']:
         footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
-    ax.text(.45,y+.42,footer,fontsize=9,color=gray,va='top',linespacing=1.8)
+    ax.text(.45,y+.42,'\n'.join(textwrap.fill(t(line),width=115) for line in footer.splitlines()),fontsize=9,color=gray,va='top',linespacing=1.8)
     fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
 
-def export_result(result, folder):
+def export_result(result, folder,language='pt'):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
-    (folder/'relatorio.html').write_text(render_html(result),encoding='utf-8')
-    (folder/'resultado.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
+    (folder/'relatorio.html').write_text(render_html(result,language=language),encoding='utf-8')
+    (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(result['rows']);frame['populations']=frame['populations'].map(';'.join)
     frame.to_csv(folder/'percentuais.csv',index=False)
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
-    save_png(result,folder/'ancestralidade.png')
+    save_png(result,folder/'ancestralidade.png',language=language)
     archive=folder.parent/(folder.name+'.zip')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(folder.iterdir()):
@@ -491,7 +514,7 @@ def export_result(result, folder):
 def simulated_raw(panel, seed=24):
     """Demonstration under the model's own assumptions; not external validation."""
     rng=np.random.default_rng(seed)
-    sources=panel.models['Brasil — três fontes amplas']
+    sources=demonstration_sources(panel.catalog)
     P,_,_=panel.frequencies(sources)
     weights=np.array([.55,.35,.10])
     g=np.empty(len(P),dtype=np.int8)

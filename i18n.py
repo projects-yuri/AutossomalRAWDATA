@@ -1,0 +1,222 @@
+"""Local translations. Canonical model/population IDs never depend on language."""
+import re
+from html.parser import HTMLParser
+
+LANGUAGES={'pt':'Português','en':'English','es':'Español'}
+# Portuguese | English | Spanish. No network service is used for translation.
+_DATA='''
+Ancestralidade Aberta|Open Ancestry|Ascendencia Abierta
+ANCESTRALIDADE ABERTA|OPEN ANCESTRY|ASCENDENCIA ABIERTA
+Seu DNA, suas referências|Your DNA, your references|Tu ADN, tus referencias
+Explore sua composição autossômica com modelos prontos ou escolha as populações que fazem sentido para a sua investigação.|Explore your autosomal composition using presets or select reference populations for your investigation.|Explora tu composición autosómica con modelos predefinidos o elige poblaciones de referencia para tu investigación.
+Seu arquivo de DNA|Your DNA file|Tu archivo de ADN
+Enviar RAW|Upload RAW|Subir RAW
+Carregar demonstração|Load demonstration|Cargar demostración
+Dados para analisar|Data to analyze|Datos para analizar
+Meu RAW|My RAW|Mi RAW
+Demonstração|Demonstration|Demostración
+Versão do genoma|Genome build|Versión del genoma
+Limpar esta análise|Clear this analysis|Borrar este análisis
+Nome no relatório|Report name|Nombre del informe
+Minha análise|My analysis|Mi análisis
+Demonstração simulada|Simulated demonstration|Demostración simulada
+Analisar DNA|Analyze DNA|Analizar ADN
+Populações de referência|Reference populations|Poblaciones de referencia
+Como funciona|How it works|Cómo funciona
+1. Escolha o modelo|1. Choose a model|1. Elige el modelo
+Modelo pronto|Preset model|Modelo predefinido
+Carregar modelo|Load model|Cargar modelo
+Carregar substitui as fontes abaixo. Você pode editá-las antes de analisar.|Loading replaces the sources below. You can edit them before analyzing.|Cargar reemplaza las fuentes siguientes. Puedes editarlas antes del análisis.
+2. Revise as fontes|2. Review the sources|2. Revisa las fuentes
+＋ Adicionar fonte|＋ Add source|＋ Añadir fuente
+Escolher uma população conhecida · opcional|Choose a known population · optional|Elegir una población conocida · opcional
+Se você conhece uma origem familiar, pode escolher uma referência correspondente. Isso muda as fontes da comparação, sem fixar percentuais.|If you know a family origin, you can choose a corresponding reference. This changes the comparison sources without fixing percentages.|Si conoces un origen familiar, puedes elegir una referencia correspondiente. Esto cambia las fuentes sin fijar porcentajes.
+População conhecida|Known population|Población conocida
+Como usar|How to use|Cómo usar
+Substituir uma fonte|Replace a source|Reemplazar una fuente
+Adicionar fonte separada|Add a separate source|Añadir una fuente separada
+Fonte para substituir|Source to replace|Fuente a reemplazar
+Usada apenas quando a ação for substituir uma fonte.|Only used when replacing a source.|Solo se usa al reemplazar una fuente.
+Aplicar população|Apply population|Aplicar población
+Nome da fonte|Source name|Nombre de la fuente
+Categoria do relatório|Report category|Categoría del informe
+Populações desta fonte|Populations in this source|Poblaciones de esta fuente
+Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.|Type to search. Selected populations are pooled into one source.|Escribe para buscar. Las poblaciones seleccionadas se agrupan en una fuente.
+Remover fonte|Remove source|Eliminar fuente
+Guardar ou importar um modelo|Save or import a model|Guardar o importar un modelo
+O JSON contém apenas a escolha de fontes e os parâmetros, sem genótipos.|The JSON contains only sources and settings, without genotypes.|El JSON solo contiene fuentes y parámetros, sin genotipos.
+Importar modelo JSON|Import model JSON|Importar modelo JSON
+Aplicar modelo importado|Apply imported model|Aplicar modelo importado
+Baixar meu modelo JSON|Download my model JSON|Descargar mi modelo JSON
+Parâmetros avançados|Advanced settings|Parámetros avanzados
+O espaçamento reduz redundância entre SNPs. A transição controla a suavização; não data sua mistura.|Spacing reduces SNP redundancy. Transition controls smoothing; it does not date admixture.|El espaciado reduce la redundancia entre SNPs. La transición controla el suavizado; no fecha la mezcla.
+Espaçamento (cM)|Spacing (cM)|Espaciado (cM)
+Transição do HMM|HMM transition|Transición del HMM
+Cobertura mínima|Minimum coverage|Cobertura mínima
+3. Gere seu relatório|3. Generate your report|3. Genera tu informe
+Preparando análise…|Preparing analysis…|Preparando análisis…
+Análise concluída|Analysis completed|Análisis completado
+Não foi possível concluir|Unable to complete|No se pudo completar
+Erro ao analisar|Analysis error|Error de análisis
+Seu relatório|Your report|Tu informe
+Baixar imagem PNG|Download PNG image|Descargar imagen PNG
+Baixar relatório HTML|Download HTML report|Descargar informe HTML
+Baixar todos os arquivos|Download all files|Descargar todos los archivos
+Valores, qualidade e arquivos de auditoria|Values, quality and audit files|Valores, calidad y archivos de auditoría
+Baixar percentuais CSV|Download percentages CSV|Descargar porcentajes CSV
+Baixar resultado JSON|Download result JSON|Descargar resultado JSON
+Referências já salvas|Included references|Referencias incluidas
+Filtrar categoria|Filter category|Filtrar categoría
+Pesquisar população|Search populations|Buscar poblaciones
+Todas|All|Todas
+Uma comparação exploratória|An exploratory comparison|Una comparación exploratoria
+O arquivo é processado no servidor durante esta sessão. Não é gravado no GitHub nem incluído nos downloads de resultado.|The file is processed on the server during this session. It is not stored in GitHub or included in result downloads.|El archivo se procesa en el servidor durante esta sesión. No se guarda en GitHub ni se incluye en las descargas.
+Envie seu RAW na barra lateral ou carregue a demonstração para experimentar.|Upload your RAW in the sidebar or load the demonstration to try it.|Sube tu RAW en la barra lateral o carga la demostración para probarlo.
+Demonstração com genótipos simulados. Os valores não pertencem a uma pessoa.|Demonstration using simulated genotypes. These values do not belong to a person.|Demostración con genotipos simulados. Los valores no pertenecen a una persona.
+Este painel usa build 37. Converta o RAW de build 38 antes de analisar.|This panel uses build 37. Convert build 38 RAW coordinates before analyzing.|Este panel usa build 37. Convierte las coordenadas del RAW build 38 antes de analizar.
+Resultado de demonstração com genótipos simulados.|Demonstration result using simulated genotypes.|Resultado de demostración con genotipos simulados.
+Os dados ou o modelo mudaram. Este relatório é da análise anterior; clique em Analisar DNA para atualizar.|The data or model changed. This report belongs to the previous analysis; click Analyze DNA to update.|Los datos o el modelo cambiaron. Este informe corresponde al análisis anterior; pulsa Analizar ADN para actualizar.
+O cálculo encontrou um erro inesperado. Revise o formato do RAW e tente com menos fontes.|The calculation encountered an unexpected error. Check the RAW format and try fewer sources.|El cálculo encontró un error inesperado. Revisa el formato del RAW y prueba con menos fuentes.
+O modelo JSON deve ter até 1 MB.|The model JSON must be at most 1 MB.|El modelo JSON debe tener como máximo 1 MB.
+Modelo inválido: {v0}|Invalid model: {v0}|Modelo inválido: {v0}
+Modelo exploratório independente|Independent exploratory model|Modelo exploratorio independiente
+v{v0} · Modelo exploratório independente|v{v0} · Independent exploratory model|v{v0} · Modelo exploratorio independiente
+{v0} populações · {v1} SNPs disponíveis|{v0} populations · {v1} available SNPs|{v0} poblaciones · {v1} SNPs disponibles
+Arquivo carregado: {v0} · {v1} MB|Uploaded file: {v0} · {v1} MB|Archivo cargado: {v0} · {v1} MB
+{v0} populações · {v1} referências|{v0} populations · {v1} references|{v0} poblaciones · {v1} referencias
+{v0} SNPs usados · {v1} autossomos · otimização convergiu|{v0} SNPs used · {v1} autosomes · optimizer converged|{v0} SNPs usados · {v1} autosomas · optimización convergente
+O catálogo contém {v0} populações de {v1} indivíduos. Você envia apenas seu RAW; as referências acompanham o aplicativo.|The catalog contains {v0} populations from {v1} individuals. You only upload your RAW; references are included.|El catálogo contiene {v0} poblaciones de {v1} individuos. Solo subes tu RAW; las referencias están incluidas.
+Europeu|European|Europeo
+Subsaariano|Sub-Saharan African|Africano subsahariano
+Indígena americano|Indigenous American|Indígena americano
+Ásia Ocidental e Norte da África|West Asian and North African|Asia Occidental y Norte de África
+Ásia Oriental|East Asian|Asia Oriental
+Ásia Central e Sul|Central and South Asian|Asia Central y del Sur
+Oceania|Oceania|Oceanía
+Outras referências|Other references|Otras referencias
+América Latina|Latin America|América Latina
+Norte da África|North African|Norte de África
+Oriente Médio — experimental|Middle Eastern — experimental|Oriente Medio — experimental
+Ibérico|Iberian|Ibérico
+Mediterrâneo europeu|Mediterranean European|Europeo mediterráneo
+Broadly Northern European — proxy|Broadly Northern European — proxy|Europeo del norte amplio — proxy
+África ocidental|West African|África occidental
+Bantu — Malawi e África austral|Bantu — Malawi and southern Africa|Bantú — Malawi y África austral
+Bantu — África oriental|Bantu — East Africa|Bantú — África oriental
+Florestas centro-africanas|Central African forest references|Referencias forestales centroafricanas
+Norte da África — Marrocos|North African — Morocco|Norte de África — Marruecos
+Judeu sefardita — proxy judaico amplo|Sephardic Jewish — broad Jewish proxy|Judío sefardí — proxy judío amplio
+Marrocos|Morocco|Marruecos
+Mozabita|Mozabite|Mozabita
+Saaraui|Saharawi|Saharaui
+Egípcio|Egyptian|Egipcio
+Árabe peninsular — proxy beduíno|Peninsular Arab — Bedouin proxy|Árabe peninsular — proxy beduino
+Levantino|Levantine|Levantino
+Iraniano|Iranian|Iraní
+Cáucaso|Caucasus|Cáucaso
+Anatólia|Anatolian|Anatolia
+Fonte|Source|Fuente
+Categoria|Category|Categoría
+Percentual|Percentage|Porcentaje
+Referências|References|Referencias
+População|Population|Población
+ID do painel|Panel ID|ID del panel
+Amostras|Samples|Muestras
+Galician (Galícia)|Galician (Galicia)|Galician (Galicia)
+Andalusian (Andaluzia)|Andalusian (Andalusia)|Andalusian (Andalucía)
+Judeus da Turquia — referência sefardita aproximada|Turkish Jews — approximate Sephardic reference|Judíos de Turquía — referencia sefardí aproximada
+Bantu da África austral|Southern African Bantu|Bantú de África austral
+Bantu do Quênia|Kenyan Bantu|Bantú de Kenia
+GRCh37 / build 37|GRCh37 / build 37|GRCh37 / build 37
+GRCh38 / build 38 — converter antes|GRCh38 / build 38 — convert first|GRCh38 / build 38 — convertir antes
+Ancestry, 23andMe ou MyHeritage, até 40 MB. ZIP: um único RAW.|Ancestry, 23andMe or MyHeritage, up to 40 MB. ZIP: a single RAW.|Ancestry, 23andMe o MyHeritage, hasta 40 MB. ZIP: un solo RAW.
+As posições do RAW precisam estar em build 37; este aplicativo não converte coordenadas.|RAW positions must use build 37; this app does not convert coordinates.|Las posiciones del RAW deben usar build 37; esta aplicación no convierte coordenadas.
+O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. O painel não contém judeus libaneses nem amostras diretas alemãs/inglesas; a fonte europeia ampla usa Orcadian, French Brittany e Norwegian.|The broad Jewish pool is a heterogeneous proxy, not a validated Sephardic reference. The panel has no Lebanese Jewish or direct German/English samples; the broad European source uses Orcadian, French Brittany and Norwegian.|El grupo judío amplio es un proxy heterogéneo, no una referencia sefardí validada. El panel no contiene judíos libaneses ni muestras directas alemanas/inglesas; la fuente europea amplia usa Orcadian, French Brittany y Norwegian.
+O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.|The app compares RAW alleles with selected population frequencies and fits a diploid HMM by maximum likelihood. Proportions summarize the physical length covered by retained SNPs.|La aplicación compara alelos del RAW con frecuencias de las poblaciones elegidas y ajusta un HMM diploide por máxima verosimilitud. Las proporciones resumen la extensión física cubierta por los SNPs retenidos.
+As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.|Sources define the comparison. They do not confirm ethnicity, religion, country or family origins. There is no external accuracy validation or confidence interval.|Las fuentes definen la comparación. No confirman etnia, religión, país u origen familiar. No hay validación externa de precisión ni intervalos de confianza.
+O painel é um subconjunto HO atribuído ao AADR v66, com 28.228 marcadores autossômicos antes dos filtros. Build 37 e unidade do mapa foram herdados dos metadados da análise anterior.|The panel is an HO subset attributed to AADR v66, with 28,228 autosomal markers before filtering. Build 37 and map units were inherited from previous metadata.|El panel es un subconjunto HO atribuido a AADR v66, con 28.228 marcadores autosómicos antes de los filtros. Build 37 y las unidades del mapa proceden de los metadatos anteriores.
+Não há portugueses modernos, Açores, Madeira, Romani ou referências regionais adequadas de Angola/Congo neste catálogo. As populações disponíveis são aproximações específicas, com tamanhos amostrais visíveis.|This catalog has no modern Portuguese, Azorean, Madeiran, Romani or adequate regional Angola/Congo references. Available populations are specific proxies with visible sample sizes.|Este catálogo no contiene portugueses modernos, Azores, Madeira, romaníes ni referencias regionales adecuadas de Angola/Congo. Las poblaciones disponibles son aproximaciones con tamaños de muestra visibles.
+O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.|RAW data and results belong to your session. The code does not send them to ancestry services, log genotypes or add them to the repository. The exported ZIP contains the report and audit files, without the RAW.|El RAW y los resultados pertenecen a tu sesión. El código no los envía a servicios de ascendencia, no registra genotipos ni los añade al repositorio. El ZIP exportado contiene el informe y la auditoría, sin el RAW.
+Qualidade do ajuste|Fit quality|Calidad del ajuste
+Ancestralidade Aberta · modelo exploratório|Open Ancestry · exploratory model|Ascendencia Abierta · modelo exploratorio
+Composição estimada com as referências selecionadas|Composition estimated using selected references|Composición estimada con las referencias seleccionadas
+{v0} SNPs · {v1} autossomos · HMM diploide|{v0} SNPs · {v1} autosomes · diploid HMM|{v0} SNPs · {v1} autosomas · HMM diploide
+{v0} SNPs · {v1} autossomos · referências selecionadas|{v0} SNPs · {v1} autosomes · selected references|{v0} SNPs · {v1} autosomas · referencias seleccionadas
+As proporções dependem do painel e do modelo selecionado.|Proportions depend on the panel and selected model.|Las proporciones dependen del panel y del modelo seleccionado.
+Pesos exploratórios condicionais às fontes escolhidas. Não identificam etnia, religião ou origem familiar. Sem validação externa ou intervalos de confiança.|Exploratory weights conditional on the selected sources. They do not identify ethnicity, religion or family origins. No external validation or confidence intervals.|Pesos exploratorios condicionados a las fuentes elegidas. No identifican etnia, religión ni origen familiar. Sin validación externa ni intervalos de confianza.
+Painel HO reduzido: {v0} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.|Reduced HO panel: {v0} available markers. Build 37 according to inherited metadata. The broad Jewish pool is heterogeneous and not validated as a Sephardic reference.|Panel HO reducido: {v0} marcadores disponibles. Build 37 según los metadatos heredados. El grupo judío amplio es heterogéneo y no está validado como referencia sefardí.
+{v0} referências · {v1}|{v0} references · {v1}|{v0} referencias · {v1}
+e mais {v0} populações|and {v0} more populations|y {v0} poblaciones más
+Conferindo o RAW e harmonizando alelos…|Checking RAW and harmonizing alleles…|Revisando el RAW y armonizando alelos…
+Estimando {v0} fontes com {v1} SNPs — ajuste {v2}/2…|Estimating {v0} sources using {v1} SNPs — fit {v2}/2…|Estimando {v0} fuentes con {v1} SNPs — ajuste {v2}/2…
+Calculando o resumo e preparando o relatório…|Calculating summary and preparing report…|Calculando el resumen y preparando el informe…
+Escolha entre 2 e 16 fontes para comparar.|Choose between 2 and 16 sources to compare.|Elige entre 2 y 16 fuentes para comparar.
+Cada fonte precisa de um nome único, com até 100 caracteres.|Each source needs a unique name of up to 100 characters.|Cada fuente necesita un nombre único de hasta 100 caracteres.
+Uma população está em duas fontes: {v0}|A population appears in two sources: {v0}|Una población aparece en dos fuentes: {v0}
+Selecione referências distintas para {v0}|Select distinct references for {v0}|Selecciona referencias distintas para {v0}
+O RAW declara build 38; o painel está em build 37.|The RAW declares build 38; the panel uses build 37.|El RAW declara build 38; el panel usa build 37.
+Este painel usa apenas build 37.|This panel only uses build 37.|Este panel solo usa build 37.
+O arquivo excede 40 MB. Envie somente o RAW de uma pessoa.|The file exceeds 40 MB. Upload only one person's RAW.|El archivo supera los 40 MB. Sube el RAW de una sola persona.
+O RAW descompactado excede 40 MB.|The decompressed RAW exceeds 40 MB.|El RAW descomprimido supera los 40 MB.
+O ZIP deve conter exatamente um RAW .txt, .csv ou .tsv.|The ZIP must contain exactly one .txt, .csv or .tsv RAW.|El ZIP debe contener exactamente un RAW .txt, .csv o .tsv.
+Poucos SNPs aproveitados (<5.000); o ajuste pode ser muito instável.|Few SNPs retained (<5,000); the fit may be highly unstable.|Pocos SNPs retenidos (<5.000); el ajuste puede ser muy inestable.
+Fontes com menos de 5 indivíduos: {v0}|Sources with fewer than 5 individuals: {v0}|Fuentes con menos de 5 individuos: {v0}
+DEMONSTRAÇÃO: genótipos simulados sob as hipóteses do próprio modelo; sem significado pessoal.|DEMONSTRATION: genotypes simulated under the model's own assumptions; no personal meaning.|DEMOSTRACIÓN: genotipos simulados bajo los supuestos del propio modelo; sin significado personal.
+'''
+MESSAGES={}
+for line in _DATA.strip().splitlines():
+    pt,en,es=line.split('|');MESSAGES[pt]={'en':en,'es':es}
+
+for _pt,(_en,_es) in {'{v0} · {v1} · {v2} referências': (' {v0} · {v1} · {v2} references', '{v0} · {v1} · {v2} referencias'), 'Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.': ('Exploratory weights conditional on references. No external validation or confidence intervals.', 'Pesos exploratorios condicionados a las referencias. Sin validación externa ni intervalos de confianza.'), 'Não confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.': ('They do not confirm ethnicity, religion or family origins. The broad Jewish pool is heterogeneous, not a validated Sephardic reference.', 'No confirman etnia, religión ni origen familiar. El grupo judío amplio es heterogéneo, no una referencia sefardí validada.'), 'Há alertas de qualidade; consulte o relatório HTML/JSON.': ('Quality alerts are available in the HTML/JSON report.', 'Hay alertas de calidad; consulta el informe HTML/JSON.'), 'Código e instruções': ('Code and instructions', 'Código e instrucciones'), 'Fonte atribuída ao painel: AADR': ('Panel source attribution: AADR', 'Fuente atribuida al panel: AADR')}.items():
+    MESSAGES[_pt]={"en":_en,"es":_es}
+
+for _pt,(_en,_es) in {'Nova fonte {v0}': ('New source {v0}', 'Nueva fuente {v0}'), 'Categoria inválida para a fonte {v0}': ('Invalid category for source {v0}', 'Categoría inválida para la fuente {v0}'), 'Referências ausentes: {v0}': ('Missing references: {v0}', 'Referencias ausentes: {v0}'), 'Escolha uma população do catálogo.': ('Choose a population from the catalog.', 'Elige una población del catálogo.'), 'Escolha uma fonte para substituir.': ('Choose a source to replace.', 'Elige una fuente a reemplazar.'), 'Use no máximo 16 fontes. Remova uma antes de adicionar.': ('Use at most 16 sources. Remove one before adding.', 'Usa un máximo de 16 fuentes. Elimina una antes de añadir.'), 'Ação inválida.': ('Invalid action.', 'Acción inválida.'), 'O JSON precisa conter uma lista de fontes em sources.': ('The JSON must include a list of sources in sources.', 'El JSON debe contener una lista de fuentes en sources.'), 'Os parâmetros do modelo estão fora dos limites permitidos.': ('Model settings are outside the allowed limits.', 'Los parámetros del modelo están fuera de los límites permitidos.'), 'O painel foi alterado ou está incompleto. Reextraia o pacote original.': ('The reference panel was modified or is incomplete. Restore the original panel.', 'El panel fue modificado o está incompleto. Restaura el panel original.'), 'Não foi possível ler o texto do RAW.': ('Unable to read the RAW text.', 'No se pudo leer el texto del RAW.'), 'Este painel aceita apenas GRCh37/b37. Converta as coordenadas antes de analisar.': ('This panel only accepts GRCh37/b37. Convert coordinates before analyzing.', 'Este panel solo acepta GRCh37/b37. Convierte las coordenadas antes del análisis.'), 'Nenhum genótipo autossômico válido. Use RAW Ancestry, 23andMe ou MyHeritage, não G25/K36.': ('No valid autosomal genotypes found. Use an Ancestry, 23andMe or MyHeritage RAW, not G25/K36.', 'No se encontraron genotipos autosómicos válidos. Usa un RAW Ancestry, 23andMe o MyHeritage, no G25/K36.'), 'Apenas {v0} SNPs compatíveis. Verifique formato, rsIDs e build 37; mínimo técnico: 200.': ('Only {v0} compatible SNPs. Check format, rsIDs and build 37; technical minimum: 200.', 'Solo {v0} SNPs compatibles. Revisa formato, rsIDs y build 37; mínimo técnico: 200.'), 'Restaram {v0} SNPs após filtros. Reduza fontes com pouca cobertura ou use outro RAW compatível.': ('{v0} SNPs remain after filtering. Reduce low-coverage sources or use another compatible RAW.', 'Quedan {v0} SNPs tras los filtros. Reduce fuentes con poca cobertura o usa otro RAW compatible.'), 'A otimização não convergiu. Reduza fontes próximas e tente novamente. {v0}': ('Optimization did not converge. Reduce closely related sources and retry. {v0}', 'La optimización no convergió. Reduce fuentes cercanas y vuelve a intentar. {v0}'), 'Não há intervalos físicos suficientes entre os SNPs compatíveis.': ('Insufficient physical intervals between compatible SNPs.', 'No hay suficientes intervalos físicos entre los SNPs compatibles.'), 'Menos de 20 autossomos representados; o resumo não cobre todo o conjunto autossômico.': ('Fewer than 20 autosomes represented; the summary does not cover the full autosomal set.', 'Menos de 20 autosomas representados; el resumen no cubre todo el conjunto autosómico.'), 'Somente um dos dois ajustes convergiu; revise a sensibilidade do painel.': ('Only one of two fits converged; review panel sensitivity.', 'Solo uno de los dos ajustes convergió; revisa la sensibilidad del panel.'), 'Os pontos iniciais produziram pesos com diferença de até {v0} pontos percentuais.': ('Starting points produced weights differing by up to {v0} percentage points.', 'Los puntos iniciales produjeron pesos con diferencias de hasta {v0} puntos porcentuales.'), 'Parâmetros avançados fora dos limites permitidos.': ('Advanced settings outside allowed limits.', 'Parámetros avanzados fuera de los límites permitidos.')}.items():
+    MESSAGES[_pt]={"en":_en,"es":_es}
+
+_TEMPLATES=[]
+for key,translations in MESSAGES.items():
+    if '{v' in key:
+        slots=re.findall(r'\{(v\d+)\}',key)
+        pattern=re.escape(key)
+        for slot in slots:pattern=pattern.replace(re.escape('{'+slot+'}'),f'(?P<{slot}>.+?)')
+        _TEMPLATES.append((re.compile('^'+pattern+'$',re.S),translations))
+
+
+def translate(text,language='pt',**values):
+    if not isinstance(text,str):return text
+    if language not in LANGUAGES:raise ValueError('Unsupported language')
+    selected=MESSAGES.get(text,{}).get(language,text)
+    if language!='pt' and selected==text:
+        stripped=text.strip()
+        if stripped in MESSAGES:
+            selected=text.replace(stripped,MESSAGES[stripped].get(language,stripped))
+        else:
+            for pattern,translations in _TEMPLATES:
+                match=pattern.fullmatch(text)
+                if match:
+                    selected=translations[language].format(**{k:translate(v,language) for k,v in match.groupdict().items()});break
+    return selected.format(**values) if values else selected
+
+
+def html_translation(markup,language='pt',protected=()):
+    if language=='pt':return markup
+    import html
+    tokens={}
+    for i,text in enumerate(protected):
+        token=f'__RAW_PROTECTED_NAME_{i}__';tokens[token]=html.escape(text)
+        if text:markup=markup.replace(html.escape(text),token)
+    class Translator(HTMLParser):
+        def __init__(self):super().__init__(convert_charrefs=False);self.parts=[];self.style=False
+        def handle_starttag(self,tag,attrs):
+            self.parts.append(self.get_starttag_text().replace('lang="pt-BR"',f'lang="{language}"'))
+            if tag in ('style','script'):self.style=True
+        def handle_endtag(self,tag):
+            self.parts.append(f'</{tag}>')
+            if tag in ('style','script'):self.style=False
+        def handle_data(self,data):self.parts.append(data if self.style else translate(data,language))
+        def handle_entityref(self,name):self.parts.append('&'+name+';')
+        def handle_charref(self,name):self.parts.append('&#'+name+';')
+        def handle_decl(self,decl):self.parts.append('<!'+decl+'>')
+    parser=Translator();parser.feed(markup);result=''.join(parser.parts)
+    for token,text in tokens.items():result=result.replace(token,text)
+    return result

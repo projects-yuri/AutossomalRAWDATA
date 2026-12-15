@@ -15,19 +15,23 @@ def fingerprint(raw, config, name, simulation=False):
     return h.hexdigest()
 
 
-def run_analysis(panel, raw, filename, name, config, simulation=False, progress=None):
+def run_analysis(panel, raw, filename, name, config, simulation=False, progress=None, language='pt'):
     result=analyze(panel,raw,config['sources'],name=name,filename=filename,build=config['build'],
                    spacing_cm=config['spacing_cm'],generations=config['generations'],
                    coverage=config['reference_min_coverage'],progress=progress)
     if simulation:
         result['simulation']=True
         result['warnings'].insert(0,'DEMONSTRAÇÃO: genótipos simulados sob as hipóteses do próprio modelo; sem significado pessoal.')
+    return result,prepare_downloads(result,language=language)
+
+
+def prepare_downloads(result,language='pt'):
     # Each request gets its own temporary directory. Download bytes survive only
     # in that visitor's session state; all temporary files are removed here.
     with TemporaryDirectory(prefix='rawdata_export_') as tmp:
         folder=Path(tmp)/'analise'
         with _EXPORT_LOCK:
-            archive=export_result(result,folder)
+            archive=export_result(result,folder,language=language)
         downloads={p.name:p.read_bytes() for p in folder.iterdir() if p.is_file()}
         downloads['analise.zip']=archive.read_bytes()
-    return result,downloads
+    return downloads

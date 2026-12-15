@@ -1,7 +1,7 @@
 import io, gzip, json, tempfile, unittest, zipfile
 from pathlib import Path
 import numpy as np
-from ancestralidade import Panel,read_raw,harmonize,hmm_forward,hmm_posterior,emissions,analyze,simulated_raw,export_result
+from ancestralidade import demonstration_sources,Panel,read_raw,harmonize,hmm_forward,hmm_posterior,emissions,analyze,simulated_raw,export_result
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -70,7 +70,7 @@ class Tests(unittest.TestCase):
 
     def test_end_to_end_under_model_assumptions(self):
         p=self.panel
-        r=analyze(p,simulated_raw(p),p.models['Brasil — três fontes amplas'],name='Teste sintético <script>')
+        r=analyze(p,simulated_raw(p),demonstration_sources(p.catalog),name='Teste sintético <script>')
         actual=np.array([row['percent'] for row in r['rows']])
         self.assertAlmostEqual(actual.sum(),100,places=8)
         self.assertTrue(np.max(np.abs(actual-[55,35,10]))<12,actual)

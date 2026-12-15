@@ -32,7 +32,7 @@ class StreamlitTests(unittest.TestCase):
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),3)
+        self.assertEqual(len(at.session_state.sources),10)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result
@@ -48,7 +48,7 @@ class StreamlitTests(unittest.TestCase):
     def test_raw_upload_and_separate_session(self):
         at=self.app()
         at.file_uploader(key='raw_upload_0').set_value(('meu_raw.txt',self.raw,'text/plain')).run()
-        next(s for s in at.selectbox if s.label=='Modelo pronto').select('Brasil — três fontes amplas').run()
+        next(s for s in at.selectbox if s.label=='Modelo pronto').select('América Latina').run()
         self.click(at,'Carregar modelo');self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         self.assertIsNotNone(at.session_state.result)
@@ -60,11 +60,11 @@ class StreamlitTests(unittest.TestCase):
     def test_model_import_and_population_choice(self):
         at=self.app()
         next(s for s in at.selectbox if s.label=='Versão do genoma').select('38').run()
-        payload=validate_config(self.panel,dict(sources=self.panel.models['Brasil — três fontes amplas'],spacing_cm=.05))
+        payload=validate_config(self.panel,dict(sources=self.panel.models['América Latina'],spacing_cm=.05))
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),3)
+        self.assertEqual(len(at.session_state.sources),10)
         self.assertEqual(at.session_state.spacing_cm,.05)
         self.assertEqual(at.session_state.build,'37')
         at.selectbox(key='known_pop').select('Japanese.HO')
