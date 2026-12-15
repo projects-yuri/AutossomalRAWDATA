@@ -19,7 +19,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(set(p.models),{'América Latina','Norte da África','Oriente Médio — experimental'})
   for name,sources in p.models.items():
    p.validate_sources(sources)
-   self.assertEqual([s for s in sources if s['section']=='Subsaariano'],african_sources())
+   if name!='América Latina':self.assertEqual([s for s in sources if s['section']=='Subsaariano'],african_sources())
   latin=p.models['América Latina']
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Pima.HO','Mixtec.HO'])
   mena=[s for s in latin if s['section']=='Ásia Ocidental e Norte da África']
@@ -27,6 +27,20 @@ class LocaleModelTests(unittest.TestCase):
   self.assertFalse(any('Lebanese' in pop or 'Druze' in pop for s in mena for pop in s['populations']))
   jewish=next(s for s in mena if 'proxy judaico' in s['label'])
   self.assertEqual(set(jewish['populations']),{'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'})
+
+ def test_latam_regional_sources_use_actual_references(self):
+  p=self.panel;sources=p.models['América Latina']
+  self.assertEqual(len(sources),11)
+  groups={s['label']:s for s in sources}
+  self.assertEqual(groups['Ibérico — Atlântico']['populations'],['IBS_CanaryIslands.HO'])
+  self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','Igbo.DG'])
+  self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG'])
+  self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
+  self.assertFalse(set(groups['Broadly European']['populations']) & set(groups['Ibérico — Peninsular']['populations']))
+  self.assertNotIn('IBS_CanaryIslands.HO',groups['Broadly European']['populations'])
+  self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
+  self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)
+  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Umbundu','Moçambique'})
 
  def test_each_model_runs_and_localized_export_preserves_values(self):
   for model in self.panel.models.values():

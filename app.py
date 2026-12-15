@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import LATAM_REFERENCE_NOTE, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes
 from servico import run_analysis, fingerprint, prepare_downloads
 from i18n import LANGUAGES, translate, html_translation
@@ -119,6 +119,8 @@ def app():
                     st.rerun()
                 except ValueError as e:
                     st.error(t(str(e)))
+        if any('IBS_CanaryIslands.HO' in src['populations'] for src in st.session_state.sources):
+            st.info(t(LATAM_REFERENCE_NOTE))
         st.subheader(t('2. Revise as fontes'))
         epoch = f'{st.session_state.editor_epoch}_{lang}'
         sources = st.session_state.sources
@@ -170,7 +172,7 @@ def app():
         if config_error:
             st.warning(t(config_error))
         st.subheader(t('3. Gere seu relatório'))
-        st.caption(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. O painel não contém judeus libaneses nem amostras diretas alemãs/inglesas; a fonte europeia ampla usa Orcadian, French Brittany e Norwegian.'))
+        st.caption(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. Não há referência judaica libanesa. As amostras efetivamente usadas aparecem em cada fonte.'))
         if st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or config_error is not None):
             st.session_state.result = None
             st.session_state.downloads = None
@@ -234,7 +236,7 @@ def app():
         st.write(t('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.'))
         st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
         st.write(t('O painel é um subconjunto HO atribuído ao AADR v66, com 28.228 marcadores autossômicos antes dos filtros. Build 37 e unidade do mapa foram herdados dos metadados da análise anterior.'))
-        st.write(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. O painel não contém judeus libaneses nem amostras diretas alemãs/inglesas; a fonte europeia ampla usa Orcadian, French Brittany e Norwegian.'))
+        st.write(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. Não há referência judaica libanesa. As amostras efetivamente usadas aparecem em cada fonte.'))
         st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
         st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))
 if __name__ == '__main__':

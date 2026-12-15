@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.2: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.3: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.2.0'
+VERSION = '1.3.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -56,13 +56,27 @@ def demonstration_sources(catalog):
         source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano')]
 
 
+LATAM_REFERENCE_NOTE = 'Referências disponíveis: Atlântico usa apenas Canárias (n=2); Costa da Mina usa Yoruba e Igbo; Bantos Ocidentais usa Kongo (n=1); Bantos Orientais usa referências do Quênia. Faltam Açores, Ghana, Umbundu e Moçambique. O primeiro grupo é peninsular, não insular. As fontes com poucos indivíduos exigem cautela.'
+
+
 def presets(catalog):
     eu=european_sources(catalog)
     africa=african_sources()
     mena='Ásia Ocidental e Norte da África'
-    latin=eu+africa+[
-        source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
-        source('Norte da África — Marrocos',['Moroccan.HO'],mena),jewish_source()]
+    broad=sorted(p['id'] for p in catalog if p['region']=='Europeu'
+        and not p['id'].startswith('Spanish_')
+        and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO'])
+    latin=[
+        source('Ibérico — Peninsular',eu[0]['populations'],'Europeu'),
+        source('Ibérico — Atlântico',['IBS_CanaryIslands.HO'],'Europeu'),
+        source('Broadly European',broad,'Europeu'),
+        source('Costa da Mina',['Yoruba.HO','Igbo.DG'],'Subsaariano'),
+        source('Bantos Ocidentais',['Kongo.DG'],'Subsaariano'),
+        source('Bantos Orientais',['BantuKenya.HO','LWK.HO','Luhya.HO'],'Subsaariano'),
+        source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
+        source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
+        source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
+        source('Norte da África',['Moroccan.HO'],mena),jewish_source()]
     north=eu+africa+[
         source('Marrocos',['Moroccan.HO'],mena),
         source('Mozabita',['Mozabite.HO'],mena),

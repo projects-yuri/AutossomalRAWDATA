@@ -258,10 +258,22 @@
     "n": 20
   },
   {
+    "id": "IBS_CanaryIslands.HO",
+    "label": "Canárias",
+    "region": "Europeu",
+    "n": 2
+  },
+  {
     "id": "Icelandic.HO",
     "label": "Icelandic",
     "region": "Europeu",
     "n": 12
+  },
+  {
+    "id": "Igbo.DG",
+    "label": "Igbo",
+    "region": "Subsaariano",
+    "n": 2
   },
   {
     "id": "Iranian.HO",
@@ -358,6 +370,12 @@
     "label": "Khomani",
     "region": "Subsaariano",
     "n": 11
+  },
+  {
+    "id": "Kongo.DG",
+    "label": "Kongo",
+    "region": "Subsaariano",
+    "n": 1
   },
   {
     "id": "Korean.HO",

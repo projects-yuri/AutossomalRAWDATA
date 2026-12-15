@@ -1,4 +1,4 @@
-"""Optional CLI: python executar.py raw.txt --modelo 'Brasil — três fontes amplas'."""
+"""Optional CLI: python executar.py raw.txt --modelo 'América Latina'."""
 import argparse, json
 from pathlib import Path
 from ancestralidade import Panel, analyze, export_result
@@ -7,7 +7,7 @@ def main():
     parser=argparse.ArgumentParser(description='Ancestralidade Aberta — exploratório')
     parser.add_argument('raw',type=Path)
     parser.add_argument('--nome',default='Minha análise')
-    parser.add_argument('--modelo',default='Brasil — detalhado (análise anterior)')
+    parser.add_argument('--modelo',default='América Latina')
     parser.add_argument('--modelo-json',type=Path)
     parser.add_argument('--saida',type=Path,default=Path('resultados/minha_analise'))
     args=parser.parse_args()

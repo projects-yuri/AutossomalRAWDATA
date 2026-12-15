@@ -27,14 +27,14 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **144 populações**, provenientes de **1.736 indivíduos** selecionados do subconjunto PLINK HO fornecido para o projeto.
+- **147 populações**, provenientes de **1.741 indivíduos** selecionados do subconjunto PLINK HO fornecido para o projeto.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico; Mediterrâneo europeu; Broadly Northern European (proxy); quatro grupos africanos; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. Sem fonte levantina separada. |
+| América Latina | Ibérico peninsular; Ibérico atlântico; Broadly European; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
@@ -42,9 +42,25 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 
 **Proxy judaico amplo:** reúne `Jew_Ashkenazi.HO`, `Turkish_Jew.HO`, `Libyan_Jew.HO`, `Georgian_Jew.HO` e `Iranian_Jew.HO`. O rótulo de apresentação é “Judeu sefardita — proxy judaico amplo”, conforme a hipótese solicitada. Este agrupamento heterogêneo **não é uma referência sefardita validada** e não transforma qualquer peso MENA em sefardita. Não há judeus libaneses identificados neste painel; amostras libanesas gerais permanecem apenas na fonte levantina do modelo Oriente Médio.
 
-**Europa do norte ampla:** usa Orcadian, French Brittany e Norwegian, sem incluir russos ou lituanos nesse agrupamento. Não há amostras diretas alemãs ou inglesas neste catálogo, portanto não é apresentado como estimativa nacional alemã/inglesa. Não há modelo alemão específico.
+**América Latina — referências efetivas e lacunas:**
 
-Não há portugueses modernos, Açores, Madeira, Romani ou amostragem regional adequada de Angola/Congo. As aproximações africanas anteriores permanecem sem alteração. Os indígenas de América Latina são Suruí, Pima e Mixtec, sem identificação do povo ancestral.
+| Fonte | Referências efetivamente usadas | Ausências |
+|---|---|---|
+| Ibérico — Peninsular | Mesmo conjunto ibérico continental anterior | O rótulo foi corrigido de “insular” para “peninsular” |
+| Ibérico — Atlântico | `IBS_CanaryIslands.HO`, **n=2** | Açores não está disponível |
+| Broadly European | Outras populações europeias do catálogo, excluindo a fonte peninsular, Basque e Canárias | Não é uma estimativa nacional |
+| Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
+| Bantos Ocidentais | `Kongo.DG`, **n=1** | Umbundu não está disponível |
+| Bantos Orientais | BantuKenya, LWK e Luhya | Moçambique não está disponível |
+| Caçadores-coletores da África Central | Biaka + Mbuti | — |
+| Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
+| Indígenas Americanos | Suruí + Pima + Mixtec | — |
+| Norte da África | Moroccan | — |
+| Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
+
+As referências ausentes não são substituídas ou renomeadas silenciosamente. Os tamanhos pequenos (Canárias n=2 e Kongo n=1) limitam fortemente a representatividade regional. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+
+O painel foi ampliado a partir do **mesmo PLINK original fornecido**: duas referências modernas DG (Igbo e Kongo) e Canárias HO, nos mesmos loci HO. Não foram usadas amostras Guanche antigas como referência canária moderna, nem cópias HO e DG duplicadas. `scripts/extend_panel.py` registra a expansão, verifica o SHA256 do BED original e recusa duplicações de IDs entre as novas referências e as existentes. As contagens das 144 populações anteriores foram preservadas.
 
 ## Idiomas / Languages / Idiomas
 
