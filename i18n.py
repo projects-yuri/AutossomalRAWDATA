@@ -188,6 +188,9 @@ for _pt,(_en,_es) in {'O catálogo agora inclui referências de Angola e Moçamb
 for _pt,(_en,_es) in {'O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.': ('The panel uses 28,228 base autosomal loci and combines AADR v66, Canary Islands 2018 and Angola/Mozambique 2019 references. Shared SNP counts vary between studies. New sources were harmonized by rsID, chromosome, position and alleles in build 37.', 'El panel usa 28.228 loci autosómicos de base y combina referencias AADR v66, Canarias 2018 y Angola/Mozambique 2019. El número de SNPs compartidos varía entre estudios. Las nuevas fuentes se armonizaron por rsID, cromosoma, posición y alelos en build 37.')}.items():
     MESSAGES[_pt]={"en":_en,"es":_es}
 
+for _pt,(_en,_es) in {'Ibérico: referências continentais, sem subdivisão atlântica e sem amostras de Canárias ou Açores. Broadly European mantém outras referências europeias. Bantos Ocidentais: Kongo (n=1) e Umbundu (n=20). Bantos Orientais: Quênia (n=14) e Moçambique (n=161). Ghana continua ausente.': ('Iberian: mainland references, without an Atlantic subdivision or Canary Islands/Azores samples. Broadly European retains other European references. Western Bantu: Kongo (n=1) and Umbundu (n=20). Eastern Bantu: Kenya (n=14) and Mozambique (n=161). Ghana remains absent.', 'Ibérico: referencias continentales, sin subdivisión atlántica ni muestras de Canarias o Azores. Europeo amplio mantiene otras referencias europeas. Bantúes occidentales: Kongo (n=1) y Umbundu (n=20). Bantúes orientales: Kenia (n=14) y Mozambique (n=161). Ghana sigue ausente.')}.items():
+    MESSAGES[_pt]={"en":_en,"es":_es}
+
 _TEMPLATES=[]
 for key,translations in MESSAGES.items():
     if '{v' in key:

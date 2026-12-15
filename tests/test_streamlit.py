@@ -1,8 +1,9 @@
 from pathlib import Path
 import json, unittest
+from copy import deepcopy
 from streamlit.testing.v1 import AppTest
 from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES
-from modelos import configure_population, validate_config
+from modelos import configure_population, validate_config, remove_atlantic_sources
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ class StreamlitTests(unittest.TestCase):
 
     def test_initial_view_and_missing_raw(self):
         at=self.app()
-        self.assertEqual(len(at.session_state.sources),11)
+        self.assertEqual(len(at.session_state.sources),10)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
         self.assertEqual(len(at.dataframe[0].value),169)
@@ -32,7 +33,7 @@ class StreamlitTests(unittest.TestCase):
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),11)
+        self.assertEqual(len(at.session_state.sources),10)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result
@@ -64,7 +65,7 @@ class StreamlitTests(unittest.TestCase):
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),11)
+        self.assertEqual(len(at.session_state.sources),10)
         self.assertEqual(at.session_state.spacing_cm,.05)
         self.assertEqual(at.session_state.build,'37')
         at.selectbox(key='known_pop').select('Japanese.HO')
@@ -72,6 +73,32 @@ class StreamlitTests(unittest.TestCase):
         self.click(at,'Aplicar população')
         self.assertFalse(at.exception)
         self.assertEqual(at.session_state.sources[0]['populations'],['Japanese.HO'])
+
+    def test_migrate_previous_latin_model_and_clear_stale_results(self):
+        current=deepcopy(self.panel.models['América Latina'])
+        old=deepcopy(current)
+        old[0]['label']='Ibérico — Peninsular'
+        old.insert(1,dict(label='Ibérico — Atlântico',section='Europeu',
+            populations=[p['id'] for p in self.panel.catalog if p['id'].startswith('Canary2018_')]))
+        original=deepcopy(old)
+        self.assertEqual(remove_atlantic_sources(old),current)
+        self.assertEqual(old,original)
+        at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=60)
+        at.session_state.sources=old
+        at.session_state.model_version='1.4.0'
+        at.session_state.language='es'
+        at.session_state.demo_raw=self.raw
+        at.session_state.result={'stale':True}
+        at.session_state.downloads={'stale':True}
+        at.session_state.result_fingerprint='old'
+        at.run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state.sources,current)
+        self.assertIsNone(at.session_state.result)
+        self.assertIsNone(at.session_state.downloads)
+        self.assertIsNone(at.session_state.result_fingerprint)
+        self.assertEqual(at.session_state.language,'es')
+        self.assertEqual(at.session_state.demo_raw,self.raw)
 
     def test_group_editing_and_filters(self):
         p=self.panel;sources=next(iter(p.models.values()))

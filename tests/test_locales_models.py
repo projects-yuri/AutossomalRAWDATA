@@ -30,16 +30,19 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_latam_regional_sources_use_actual_references(self):
   p=self.panel;sources=p.models['América Latina']
-  self.assertEqual(len(sources),11)
+  self.assertEqual(len(sources),10)
   groups={s['label']:s for s in sources}
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico — Atlântico']['populations']),416)
-  self.assertTrue(all(x.startswith('Canary2018_') for x in groups['Ibérico — Atlântico']['populations']))
+  self.assertIn('Ibérico',groups)
+  self.assertNotIn('Ibérico — Peninsular',groups)
+  self.assertNotIn('Ibérico — Atlântico',groups)
+  self.assertTrue(all(x.startswith('Spanish_') or x=='Basque_Spanish.HO' for x in groups['Ibérico']['populations']))
+  self.assertFalse(any(x.startswith('Canary2018_') or x=='IBS_CanaryIslands.HO' for src in sources for x in src['populations']))
   self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','Igbo.DG'])
   self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG','Semo2019_Umbundu'])
   self.assertEqual(p.catalog_by_id['Semo2019_Umbundu']['n'],20)
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Bantos Orientais']['populations']),175)
   self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
-  self.assertFalse(set(groups['Broadly European']['populations']) & set(groups['Ibérico — Peninsular']['populations']))
+  self.assertFalse(set(groups['Broadly European']['populations']) & set(groups['Ibérico']['populations']))
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Broadly European']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
   self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)

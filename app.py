@@ -5,14 +5,14 @@ import json
 import pandas as pd
 import streamlit as st
 from ancestralidade import LATAM_REFERENCE_NOTE, Panel, SECTIONS, VERSION, simulated_raw, render_html
-from modelos import configure_population, validate_config, config_bytes
+from modelos import configure_population, validate_config, config_bytes, remove_atlantic_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
 
 @st.cache_resource(show_spinner='Carregando referências…')
-def load_panel():
+def load_panel(version):
     panel = Panel(ROOT / 'referencias')
     for array in panel.z.values():
         array.setflags(write=False)
@@ -28,6 +28,15 @@ def initialize(panel):
     for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=0.02, generations=8, coverage=0.8, build='37').items():
         if key not in st.session_state:
             st.session_state[key] = value
+    if st.session_state.get('model_version') != VERSION:
+        if any(src['label'] in ('Ibérico — Peninsular','Ibérico — Atlântico') for src in st.session_state.sources):
+            st.session_state.sources = remove_atlantic_sources(st.session_state.sources)
+            st.session_state.editor_epoch += 1
+            st.session_state.result = None
+            st.session_state.downloads = None
+            st.session_state.result_fingerprint = None
+        st.session_state.model_version = VERSION
+
 
 def select_uploaded():
     st.session_state.input_mode = 'Meu RAW'
@@ -52,7 +61,7 @@ def clear_session():
     st.session_state.sample_name = 'Minha análise'
 
 def app():
-    panel = load_panel()
+    panel = load_panel(VERSION)
     initialize(panel)
     if 'pending_build' in st.session_state:
         st.session_state.build = st.session_state.pop('pending_build')

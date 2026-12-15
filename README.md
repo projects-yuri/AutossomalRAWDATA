@@ -34,7 +34,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico peninsular; Ibérico atlântico; Broadly European; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental, sem amostras atlânticas; Broadly European; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
@@ -46,8 +46,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibérico — Peninsular | Mesmo conjunto ibérico continental anterior | O rótulo foi corrigido de “insular” para “peninsular” |
-| Ibérico — Atlântico | Sete grupos insulares do painel Guillen-Guio 2018, **n=416**; os dois indivíduos HO não são misturados com a nova coorte | Açores não está disponível |
+| Ibérico | Mesmo conjunto ibérico continental anterior | Sem subdivisão atlântica; sem Canárias ou Açores |
 | Broadly European | Outras populações europeias do catálogo, excluindo a fonte peninsular, Basque e Canárias | Não é uma estimativa nacional |
 | Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu Semo 2019 n=20, **n=21** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
@@ -58,7 +57,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Norte da África | Moroccan | — |
 | Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
 
-As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. O painel atlântico de 416 indivíduos tem apenas 4.291 SNPs em comum com o painel-base antes dos filtros e da interseção com o RAW: a análise usa menos SNPs. Mais indivíduos não garantem maior acurácia, e o perfil canário é miscigenado, não exclusivamente europeu. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. A versão 1.4.1 remove a fonte atlântica do modelo América Latina: todas as referências canárias (as 416 de 2018 e as duas HO) ficam fora do cálculo padrão. As contagens permanecem no catálogo histórico para configurações manuais explícitas, sem serem absorvidas pela fonte Ibérico ou por Broadly European. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
 
 O painel original foi preservado e ampliado com genótipos reais de fontes científicas públicas. Todos os novos registros passam por correspondência exata de rsID/cromossomo/posição e harmonização dos alelos. Loci não tipados permanecem com contagem de chamadas igual a zero, sem imputação. Os filtros de cobertura são aplicados depois, a cada análise. `scripts/import_plink_reference.py` implementa a importação; testes cobrem troca de alelos, complementação de fita, genótipos ausentes e preservação das contagens existentes.
 

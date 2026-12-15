@@ -54,3 +54,17 @@ def validate_config(panel, payload):
 
 def config_bytes(config):
     return json.dumps(config,ensure_ascii=False,indent=2).encode('utf-8')
+
+
+def remove_atlantic_sources(sources):
+    """Migrate a pre-1.4.1 Latin American selection without changing other pools."""
+    cleaned=[]
+    for src in deepcopy(sources):
+        src['populations']=[p for p in src['populations']
+            if p!='IBS_CanaryIslands.HO' and not p.startswith('Canary2018_')]
+        if not src['populations']:
+            continue
+        if src['label'] in ('Ibérico — Peninsular','Ibérico — Atlântico'):
+            src['label']='Ibérico'
+        cleaned.append(src)
+    return cleaned
