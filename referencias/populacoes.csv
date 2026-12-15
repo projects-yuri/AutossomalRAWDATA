@@ -1,148 +1,170 @@
-id,label,region,n
-Albanian.HO,Albanian,Europeu,6
-Ami.HO,Ami,Ásia Oriental,10
-Armenian.HO,Armenian,Ásia Ocidental e Norte da África,10
-Atayal.HO,Atayal,Ásia Oriental,9
-Balochi.HO,Balochi,Ásia Central e Sul,20
-BantuKenya.HO,Bantu do Quênia,Subsaariano,6
-BantuSA.HO,Bantu da África austral,Subsaariano,5
-BantuSA_Herero.HO,BantuSA Herero,Subsaariano,2
-BantuSA_Ovambo.HO,BantuSA Ovambo,Subsaariano,1
-Basque.HO,Basque,Europeu,26
-Basque_Spanish.HO,Basque Spanish,Europeu,9
-BedouinA.HO,BedouinA,Ásia Ocidental e Norte da África,25
-BedouinB.HO,BedouinB,Ásia Ocidental e Norte da África,19
-Belarusian.HO,Belarusian,Europeu,10
-Biaka.HO,Biaka,Subsaariano,20
-Brahui.HO,Brahui,Ásia Central e Sul,21
-Bulgarian.HO,Bulgarian,Europeu,10
-Burmese.HO,Burmese,Ásia Oriental,10
-Burusho.HO,Burusho,Ásia Central e Sul,23
-Cambodian.HO,Cambodian,Ásia Oriental,8
-Chukchi.HO,Chukchi,Ásia Oriental,20
-Croatian.HO,Croatian,Europeu,10
-Czech.HO,Czech,Europeu,10
-Dai.HO,Dai,Ásia Oriental,10
-Druze.HO,Druze,Ásia Ocidental e Norte da África,39
-ESN.HO,ESN,Subsaariano,8
-Egyptian.HO,Egyptian,Ásia Ocidental e Norte da África,8
-Estonian.HO,Estonian,Europeu,10
-French.HO,French,Europeu,40
-French_Brittany.HO,French Brittany,Europeu,9
-Georgian.HO,Georgian,Ásia Ocidental e Norte da África,13
-Georgian_Jew.HO,Georgian Jew,Ásia Ocidental e Norte da África,7
-Greek.HO,Greek,Europeu,7
-Greek_Central_Macedonia.HO,Greek Central Macedonia,Europeu,13
-Greek_WGA.HO,Greek WGA,Europeu,16
-Gujarati.HO,Gujarati,Ásia Central e Sul,16
-Hadza.HO,Hadza,Subsaariano,5
-Han.HO,Han,Ásia Oriental,44
-Han_Fujian.HO,Han Fujian,Ásia Oriental,5
-Han_Guangdong.HO,Han Guangdong,Ásia Oriental,7
-Han_Shandong.HO,Han Shandong,Ásia Oriental,9
-Hazara.HO,Hazara,Ásia Central e Sul,14
-Hungarian.HO,Hungarian,Europeu,20
-IBS_CanaryIslands.HO,Canárias,Europeu,2
-Icelandic.HO,Icelandic,Europeu,12
-Igbo.DG,Igbo,Subsaariano,2
-Iranian.HO,Iranian,Ásia Ocidental e Norte da África,9
-Iranian_Jew.HO,Iranian Jew,Ásia Ocidental e Norte da África,9
-Iranian_Persian_Shiraz.HO,Iranian Persian Shiraz,Ásia Ocidental e Norte da África,10
-Iraqi_Jew.HO,Iraqi Jew,Ásia Ocidental e Norte da África,6
-Italian_Calabria.HO,Italian Calabria,Europeu,6
-Italian_North.HO,Italian North,Europeu,20
-Japanese.HO,Japanese,Ásia Oriental,29
-Jew_Ashkenazi.HO,Jew Ashkenazi,Ásia Ocidental e Norte da África,8
-Jordanian.HO,Jordanian,Ásia Ocidental e Norte da África,10
-Ju_hoan_North.HO,Ju hoan North,Subsaariano,5
-Kalash.HO,Kalash,Ásia Central e Sul,17
-Kankanaey.HO,Kankanaey,Ásia Oriental,10
-Karitiana.HO,Karitiana,Indígena americano,12
-Kazakh.HO,Kazakh,Ásia Central e Sul,18
-Khmer.HO,Khmer,Ásia Oriental,10
-Khomani.HO,Khomani,Subsaariano,11
-Kongo.DG,Kongo,Subsaariano,1
-Korean.HO,Korean,Ásia Oriental,6
-LWK.HO,LWK,Subsaariano,7
-Lebanese.HO,Lebanese,Ásia Ocidental e Norte da África,8
-Lebanese_Christian.HO,Lebanese Christian,Ásia Ocidental e Norte da África,9
-Lebanese_Muslim.HO,Lebanese Muslim,Ásia Ocidental e Norte da África,11
-Libyan_Jew.HO,Libyan Jew,Ásia Ocidental e Norte da África,5
-Lithuanian.HO,Lithuanian,Europeu,10
-Luhya.HO,Luhya,Subsaariano,1
-Makrani.HO,Makrani,Ásia Central e Sul,20
-Malawi_Chewa.HO,Malawi Chewa,Subsaariano,11
-Malawi_Ngoni.HO,Malawi Ngoni,Subsaariano,4
-Malawi_Tumbuka.HO,Malawi Tumbuka,Subsaariano,10
-Malawi_Yao.HO,Malawi Yao,Subsaariano,9
-Malay.HO,Malay,Ásia Oriental,9
-Mandenka.HO,Mandenka,Subsaariano,17
-Masai.HO,Masai,Subsaariano,12
-Mayan.HO,Mayan,Indígena americano,18
-Mbuti.HO,Mbuti,Subsaariano,10
-Mende.HO,Mende,Subsaariano,1
-Micronesian.HO,Micronesian,Oceania,10
-Mixe.HO,Mixe,Indígena americano,10
-Mixtec.HO,Mixtec,Indígena americano,10
-Mongol.HO,Mongol,Ásia Oriental,34
-Moroccan.HO,Moroccan,Ásia Ocidental e Norte da África,10
-Moroccan_Jew.HO,Moroccan Jew,Ásia Ocidental e Norte da África,4
-Mozabite.HO,Mozabite,Ásia Ocidental e Norte da África,21
-Nasioi.HO,Nasioi,Oceania,10
-Nganasan.HO,Nganasan,Ásia Oriental,33
-Norwegian.HO,Norwegian,Europeu,11
-Orcadian.HO,Orcadian,Europeu,13
-Palestinian.HO,Palestinian,Ásia Ocidental e Norte da África,34
-Papuan.HO,Papuan,Oceania,14
-Pathan.HO,Pathan,Ásia Central e Sul,17
-Piapoco.HO,Piapoco,Indígena americano,4
-Pima.HO,Pima,Indígena americano,14
-Romanian.HO,Romanian,Europeu,10
-Russian_Ryazan.HO,Russian Ryazan,Europeu,12
-Russian_Vologda.HO,Russian Vologda,Europeu,22
-Saharawi.HO,Saharawi,Ásia Ocidental e Norte da África,6
-Sardinian.HO,Sardinian,Europeu,25
-Serbian.HO,Serbian,Europeu,37
-Sicilian.HO,Sicilian,Europeu,11
-Sindhi_Pakistan.HO,Sindhi Pakistan,Ásia Central e Sul,14
-Somali.HO,Somali,Subsaariano,3
-Somali_Kenya.HO,Somali Kenya,Subsaariano,10
-Spanish_Alacant.HO,Spanish Alacant,Europeu,6
-Spanish_Andalucia.HO,Andalusian (Andaluzia),Europeu,4
-Spanish_Aragon.HO,Spanish Aragon,Europeu,6
-Spanish_Barcelones.HO,Spanish Barcelones,Europeu,5
-Spanish_Camp_de_Tarragona.HO,Spanish Camp de Tarragona,Europeu,8
-Spanish_Cantabria.HO,Spanish Cantabria,Europeu,4
-Spanish_Castello.HO,Spanish Castello,Europeu,7
-Spanish_Castilla_la_Mancha.HO,Spanish Castilla la Mancha,Europeu,3
-Spanish_Castilla_y_Leon.HO,Spanish Castilla y Leon,Europeu,5
-Spanish_Catalonia.HO,Spanish Catalonia,Europeu,5
-Spanish_Catalunya_Central.HO,Spanish Catalunya Central,Europeu,8
-Spanish_Extremadura.HO,Spanish Extremadura,Europeu,5
-Spanish_Galicia.HO,Galician (Galícia),Europeu,5
-Spanish_Girona.HO,Spanish Girona,Europeu,10
-Spanish_Lleida.HO,Spanish Lleida,Europeu,9
-Spanish_Murcia.HO,Spanish Murcia,Europeu,4
-Spanish_Penedes.HO,Spanish Penedes,Europeu,11
-Spanish_Peri-Barcelona.HO,Spanish Peri-Barcelona,Europeu,10
-Spanish_Pirineu.HO,Spanish Pirineu,Europeu,6
-Spanish_Terres_de_l'Ebre.HO,Spanish Terres de l'Ebre,Europeu,5
-Spanish_Valencia.HO,Spanish Valencia,Europeu,15
-Surui.HO,Suruí,Indígena americano,8
-Syrian.HO,Syrian,Ásia Ocidental e Norte da África,8
-Thai.HO,Thai,Ásia Oriental,10
-Tibetan_Lhasa.HO,Tibetan Lhasa,Ásia Oriental,9
-Tlingit.HO,Tlingit,Indígena americano,4
-Tunisian_Jew.HO,Tunisian Jew,Ásia Ocidental e Norte da África,7
-Turkish_Jew.HO,Judeus da Turquia — referência sefardita aproximada,Ásia Ocidental e Norte da África,8
-Turkish_Kayseri.HO,Turkish Kayseri,Ásia Ocidental e Norte da África,10
-Turkish_West.HO,Turkish West,Ásia Ocidental e Norte da África,11
-Ukrainian.HO,Ukrainian,Europeu,8
-Uyghur.HO,Uyghur,Ásia Central e Sul,10
-Uzbek.HO,Uzbek,Ásia Central e Sul,17
-Vietnamese.HO,Vietnamese,Ásia Oriental,10
-YRI.HO,YRI,Subsaariano,48
-Yakut.HO,Yakut,Ásia Oriental,20
-Yemenite_Jew.HO,Yemenite Jew,Ásia Ocidental e Norte da África,7
-Yoruba.HO,Yoruba,Subsaariano,21
-Zapotec.HO,Zapotec,Indígena americano,10
+id,label,region,n,source,compatible_snps
+Albanian.HO,Albanian,Europeu,6,,
+Ami.HO,Ami,Ásia Oriental,10,,
+Armenian.HO,Armenian,Ásia Ocidental e Norte da África,10,,
+Atayal.HO,Atayal,Ásia Oriental,9,,
+Balochi.HO,Balochi,Ásia Central e Sul,20,,
+BantuKenya.HO,Bantu do Quênia,Subsaariano,6,,
+BantuSA.HO,Bantu da África austral,Subsaariano,5,,
+BantuSA_Herero.HO,BantuSA Herero,Subsaariano,2,,
+BantuSA_Ovambo.HO,BantuSA Ovambo,Subsaariano,1,,
+Basque.HO,Basque,Europeu,26,,
+Basque_Spanish.HO,Basque Spanish,Europeu,9,,
+BedouinA.HO,BedouinA,Ásia Ocidental e Norte da África,25,,
+BedouinB.HO,BedouinB,Ásia Ocidental e Norte da África,19,,
+Belarusian.HO,Belarusian,Europeu,10,,
+Biaka.HO,Biaka,Subsaariano,20,,
+Brahui.HO,Brahui,Ásia Central e Sul,21,,
+Bulgarian.HO,Bulgarian,Europeu,10,,
+Burmese.HO,Burmese,Ásia Oriental,10,,
+Burusho.HO,Burusho,Ásia Central e Sul,23,,
+Cambodian.HO,Cambodian,Ásia Oriental,8,,
+Canary2018_El_Hierro,Canárias 2018 — El Hierro,Europeu,34,10.1093/molbev/msy190,4291.0
+Canary2018_Fuerteventura,Canárias 2018 — Fuerteventura,Europeu,32,10.1093/molbev/msy190,4291.0
+Canary2018_Gran_Canaria,Canárias 2018 — Gran Canaria,Europeu,117,10.1093/molbev/msy190,4291.0
+Canary2018_La_Gomera,Canárias 2018 — La Gomera,Europeu,78,10.1093/molbev/msy190,4291.0
+Canary2018_La_Palma,Canárias 2018 — La Palma,Europeu,35,10.1093/molbev/msy190,4291.0
+Canary2018_Lanzarote,Canárias 2018 — Lanzarote,Europeu,56,10.1093/molbev/msy190,4291.0
+Canary2018_Tenerife,Canárias 2018 — Tenerife,Europeu,64,10.1093/molbev/msy190,4291.0
+Chukchi.HO,Chukchi,Ásia Oriental,20,,
+Croatian.HO,Croatian,Europeu,10,,
+Czech.HO,Czech,Europeu,10,,
+Dai.HO,Dai,Ásia Oriental,10,,
+Druze.HO,Druze,Ásia Ocidental e Norte da África,39,,
+ESN.HO,ESN,Subsaariano,8,,
+Egyptian.HO,Egyptian,Ásia Ocidental e Norte da África,8,,
+Estonian.HO,Estonian,Europeu,10,,
+French.HO,French,Europeu,40,,
+French_Brittany.HO,French Brittany,Europeu,9,,
+Georgian.HO,Georgian,Ásia Ocidental e Norte da África,13,,
+Georgian_Jew.HO,Georgian Jew,Ásia Ocidental e Norte da África,7,,
+Greek.HO,Greek,Europeu,7,,
+Greek_Central_Macedonia.HO,Greek Central Macedonia,Europeu,13,,
+Greek_WGA.HO,Greek WGA,Europeu,16,,
+Gujarati.HO,Gujarati,Ásia Central e Sul,16,,
+Hadza.HO,Hadza,Subsaariano,5,,
+Han.HO,Han,Ásia Oriental,44,,
+Han_Fujian.HO,Han Fujian,Ásia Oriental,5,,
+Han_Guangdong.HO,Han Guangdong,Ásia Oriental,7,,
+Han_Shandong.HO,Han Shandong,Ásia Oriental,9,,
+Hazara.HO,Hazara,Ásia Central e Sul,14,,
+Hungarian.HO,Hungarian,Europeu,20,,
+IBS_CanaryIslands.HO,Canárias,Europeu,2,,
+Icelandic.HO,Icelandic,Europeu,12,,
+Igbo.DG,Igbo,Subsaariano,2,,
+Iranian.HO,Iranian,Ásia Ocidental e Norte da África,9,,
+Iranian_Jew.HO,Iranian Jew,Ásia Ocidental e Norte da África,9,,
+Iranian_Persian_Shiraz.HO,Iranian Persian Shiraz,Ásia Ocidental e Norte da África,10,,
+Iraqi_Jew.HO,Iraqi Jew,Ásia Ocidental e Norte da África,6,,
+Italian_Calabria.HO,Italian Calabria,Europeu,6,,
+Italian_North.HO,Italian North,Europeu,20,,
+Japanese.HO,Japanese,Ásia Oriental,29,,
+Jew_Ashkenazi.HO,Jew Ashkenazi,Ásia Ocidental e Norte da África,8,,
+Jordanian.HO,Jordanian,Ásia Ocidental e Norte da África,10,,
+Ju_hoan_North.HO,Ju hoan North,Subsaariano,5,,
+Kalash.HO,Kalash,Ásia Central e Sul,17,,
+Kankanaey.HO,Kankanaey,Ásia Oriental,10,,
+Karitiana.HO,Karitiana,Indígena americano,12,,
+Kazakh.HO,Kazakh,Ásia Central e Sul,18,,
+Khmer.HO,Khmer,Ásia Oriental,10,,
+Khomani.HO,Khomani,Subsaariano,11,,
+Kongo.DG,Kongo,Subsaariano,1,,
+Korean.HO,Korean,Ásia Oriental,6,,
+LWK.HO,LWK,Subsaariano,7,,
+Lebanese.HO,Lebanese,Ásia Ocidental e Norte da África,8,,
+Lebanese_Christian.HO,Lebanese Christian,Ásia Ocidental e Norte da África,9,,
+Lebanese_Muslim.HO,Lebanese Muslim,Ásia Ocidental e Norte da África,11,,
+Libyan_Jew.HO,Libyan Jew,Ásia Ocidental e Norte da África,5,,
+Lithuanian.HO,Lithuanian,Europeu,10,,
+Luhya.HO,Luhya,Subsaariano,1,,
+Makrani.HO,Makrani,Ásia Central e Sul,20,,
+Malawi_Chewa.HO,Malawi Chewa,Subsaariano,11,,
+Malawi_Ngoni.HO,Malawi Ngoni,Subsaariano,4,,
+Malawi_Tumbuka.HO,Malawi Tumbuka,Subsaariano,10,,
+Malawi_Yao.HO,Malawi Yao,Subsaariano,9,,
+Malay.HO,Malay,Ásia Oriental,9,,
+Mandenka.HO,Mandenka,Subsaariano,17,,
+Masai.HO,Masai,Subsaariano,12,,
+Mayan.HO,Mayan,Indígena americano,18,,
+Mbuti.HO,Mbuti,Subsaariano,10,,
+Mende.HO,Mende,Subsaariano,1,,
+Micronesian.HO,Micronesian,Oceania,10,,
+Mixe.HO,Mixe,Indígena americano,10,,
+Mixtec.HO,Mixtec,Indígena americano,10,,
+Mongol.HO,Mongol,Ásia Oriental,34,,
+Moroccan.HO,Moroccan,Ásia Ocidental e Norte da África,10,,
+Moroccan_Jew.HO,Moroccan Jew,Ásia Ocidental e Norte da África,4,,
+Mozabite.HO,Mozabite,Ásia Ocidental e Norte da África,21,,
+Nasioi.HO,Nasioi,Oceania,10,,
+Nganasan.HO,Nganasan,Ásia Oriental,33,,
+Norwegian.HO,Norwegian,Europeu,11,,
+Orcadian.HO,Orcadian,Europeu,13,,
+Palestinian.HO,Palestinian,Ásia Ocidental e Norte da África,34,,
+Papuan.HO,Papuan,Oceania,14,,
+Pathan.HO,Pathan,Ásia Central e Sul,17,,
+Piapoco.HO,Piapoco,Indígena americano,4,,
+Pima.HO,Pima,Indígena americano,14,,
+Romanian.HO,Romanian,Europeu,10,,
+Russian_Ryazan.HO,Russian Ryazan,Europeu,12,,
+Russian_Vologda.HO,Russian Vologda,Europeu,22,,
+Saharawi.HO,Saharawi,Ásia Ocidental e Norte da África,6,,
+Sardinian.HO,Sardinian,Europeu,25,,
+Semo2019_Bitonga,Bitonga — Semo 2019,Subsaariano,17,10.1093/molbev/msz224,18229.0
+Semo2019_Changana,Changana — Semo 2019,Subsaariano,9,10.1093/molbev/msz224,18229.0
+Semo2019_Chopi,Chopi — Semo 2019,Subsaariano,13,10.1093/molbev/msz224,18229.0
+Semo2019_Ganguela,Ganguela — Semo 2019,Subsaariano,6,10.1093/molbev/msz224,18229.0
+Semo2019_Makhuwa,Makhuwa — Semo 2019,Subsaariano,19,10.1093/molbev/msz224,18229.0
+Semo2019_Manyika,Manyika — Semo 2019,Subsaariano,15,10.1093/molbev/msz224,18229.0
+Semo2019_Mwani,Mwani — Semo 2019,Subsaariano,5,10.1093/molbev/msz224,18229.0
+Semo2019_Ndau,Ndau — Semo 2019,Subsaariano,18,10.1093/molbev/msz224,18229.0
+Semo2019_Nyaneka,Nyaneka — Semo 2019,Subsaariano,13,10.1093/molbev/msz224,18229.0
+Semo2019_Nyanja,Nyanja — Semo 2019,Subsaariano,16,10.1093/molbev/msz224,18229.0
+Semo2019_Ronga,Ronga — Semo 2019,Subsaariano,3,10.1093/molbev/msz224,18229.0
+Semo2019_Sena,Sena — Semo 2019,Subsaariano,20,10.1093/molbev/msz224,18229.0
+Semo2019_Tswa,Tswa — Semo 2019,Subsaariano,6,10.1093/molbev/msz224,18229.0
+Semo2019_Umbundu,Umbundu — Semo 2019,Subsaariano,20,10.1093/molbev/msz224,18229.0
+Semo2019_Yao,Yao — Semo 2019,Subsaariano,20,10.1093/molbev/msz224,18229.0
+Serbian.HO,Serbian,Europeu,37,,
+Sicilian.HO,Sicilian,Europeu,11,,
+Sindhi_Pakistan.HO,Sindhi Pakistan,Ásia Central e Sul,14,,
+Somali.HO,Somali,Subsaariano,3,,
+Somali_Kenya.HO,Somali Kenya,Subsaariano,10,,
+Spanish_Alacant.HO,Spanish Alacant,Europeu,6,,
+Spanish_Andalucia.HO,Andalusian (Andaluzia),Europeu,4,,
+Spanish_Aragon.HO,Spanish Aragon,Europeu,6,,
+Spanish_Barcelones.HO,Spanish Barcelones,Europeu,5,,
+Spanish_Camp_de_Tarragona.HO,Spanish Camp de Tarragona,Europeu,8,,
+Spanish_Cantabria.HO,Spanish Cantabria,Europeu,4,,
+Spanish_Castello.HO,Spanish Castello,Europeu,7,,
+Spanish_Castilla_la_Mancha.HO,Spanish Castilla la Mancha,Europeu,3,,
+Spanish_Castilla_y_Leon.HO,Spanish Castilla y Leon,Europeu,5,,
+Spanish_Catalonia.HO,Spanish Catalonia,Europeu,5,,
+Spanish_Catalunya_Central.HO,Spanish Catalunya Central,Europeu,8,,
+Spanish_Extremadura.HO,Spanish Extremadura,Europeu,5,,
+Spanish_Galicia.HO,Galician (Galícia),Europeu,5,,
+Spanish_Girona.HO,Spanish Girona,Europeu,10,,
+Spanish_Lleida.HO,Spanish Lleida,Europeu,9,,
+Spanish_Murcia.HO,Spanish Murcia,Europeu,4,,
+Spanish_Penedes.HO,Spanish Penedes,Europeu,11,,
+Spanish_Peri-Barcelona.HO,Spanish Peri-Barcelona,Europeu,10,,
+Spanish_Pirineu.HO,Spanish Pirineu,Europeu,6,,
+Spanish_Terres_de_l'Ebre.HO,Spanish Terres de l'Ebre,Europeu,5,,
+Spanish_Valencia.HO,Spanish Valencia,Europeu,15,,
+Surui.HO,Suruí,Indígena americano,8,,
+Syrian.HO,Syrian,Ásia Ocidental e Norte da África,8,,
+Thai.HO,Thai,Ásia Oriental,10,,
+Tibetan_Lhasa.HO,Tibetan Lhasa,Ásia Oriental,9,,
+Tlingit.HO,Tlingit,Indígena americano,4,,
+Tunisian_Jew.HO,Tunisian Jew,Ásia Ocidental e Norte da África,7,,
+Turkish_Jew.HO,Judeus da Turquia — referência sefardita aproximada,Ásia Ocidental e Norte da África,8,,
+Turkish_Kayseri.HO,Turkish Kayseri,Ásia Ocidental e Norte da África,10,,
+Turkish_West.HO,Turkish West,Ásia Ocidental e Norte da África,11,,
+Ukrainian.HO,Ukrainian,Europeu,8,,
+Uyghur.HO,Uyghur,Ásia Central e Sul,10,,
+Uzbek.HO,Uzbek,Ásia Central e Sul,17,,
+Vietnamese.HO,Vietnamese,Ásia Oriental,10,,
+YRI.HO,YRI,Subsaariano,48,,
+Yakut.HO,Yakut,Ásia Oriental,20,,
+Yemenite_Jew.HO,Yemenite Jew,Ásia Ocidental e Norte da África,7,,
+Yoruba.HO,Yoruba,Subsaariano,21,,
+Zapotec.HO,Zapotec,Indígena americano,10,,

@@ -119,7 +119,7 @@ def app():
                     st.rerun()
                 except ValueError as e:
                     st.error(t(str(e)))
-        if any('IBS_CanaryIslands.HO' in src['populations'] for src in st.session_state.sources):
+        if st.session_state.preset == 'América Latina':
             st.info(t(LATAM_REFERENCE_NOTE))
         st.subheader(t('2. Revise as fontes'))
         epoch = f'{st.session_state.editor_epoch}_{lang}'
@@ -230,12 +230,12 @@ def app():
         if query:
             frame = frame[frame.label.str.contains(query, case=False, regex=False) | frame.id.str.contains(query, case=False, regex=False)]
         st.dataframe(frame.assign(label=t(frame.label.map(t)), region=frame.region.map(t)).rename(columns={'label': t('População'), 'id': t('ID do painel'), 'region': t('Categoria'), 'n': t('Amostras')}), hide_index=True, width='stretch')
-        st.caption(t('Não há portugueses modernos, Açores, Madeira, Romani ou referências regionais adequadas de Angola/Congo neste catálogo. As populações disponíveis são aproximações específicas, com tamanhos amostrais visíveis.'))
+        st.caption(t('O catálogo agora inclui referências de Angola e Moçambique e 416 canários modernos. Açores e Ghana continuam ausentes; Kongo continua com um indivíduo. Os tamanhos amostrais e a cobertura de SNPs são mostrados nas fontes e nos resultados.'))
     with about_tab:
         st.subheader(t('Uma comparação exploratória'))
         st.write(t('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.'))
         st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
-        st.write(t('O painel é um subconjunto HO atribuído ao AADR v66, com 28.228 marcadores autossômicos antes dos filtros. Build 37 e unidade do mapa foram herdados dos metadados da análise anterior.'))
+        st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
         st.write(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. Não há referência judaica libanesa. As amostras efetivamente usadas aparecem em cada fonte.'))
         st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
         st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))

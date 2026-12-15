@@ -1,27 +1,26 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
-  "description": "Subconjunto de loci HO atribuído ao AADR v66; referências modernas HO e duas populações DG. Não é o AADR completo.",
+  "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 e Semo 2019. Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 1741,
-  "n_populations": 147,
+  "n_individuals": 2357,
+  "n_populations": 169,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "37f58549167496889182b4927e0dae9ff348d7f3daa3f0a4f85c7a48d543626b",
+  "panel_sha256": "18ad57f2589346cca875d4fc30c5ecec7d4dce5fb3d971b3dae73af13461c44a",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
     "Contagens por população; sem IDs amostrais.",
     "Sem portugueses modernos, Açores, Madeira, Angola/Congo ou Romani próprios neste catálogo.",
     "Grupos pequenos aparecem com seus tamanhos reais; sem garantia de representatividade.",
-    "Dados de terceiros: consultar termos e atribuições das fontes originais. A licença do código não relicencia o painel."
+    "Dados de terceiros: consultar termos e atribuições das fontes originais. A licença do código não relicencia o painel.",
+    "Contagens por população; totais do catálogo não constituem deduplicação entre estudos externos. O modelo não combina o painel canário moderno com os dois indivíduos HO antigos."
   ],
   "missing_requested_populations": [
     "Açores",
-    "Ghana",
-    "Umbundu",
-    "Moçambique"
+    "Ghana"
   ],
   "added_populations": [
     {
@@ -35,6 +34,71 @@
     {
       "id": "Kongo.DG",
       "label": "Kongo"
+    }
+  ],
+  "external_sources": [
+    {
+      "doi": "10.1093/molbev/msy190",
+      "url": "https://www.iter.es/wp-content/uploads/2018/09/AffyCEU1_data_from_Canary_Islanders_MBE-Guillen-Guio-et-al.2018.zip",
+      "archive_sha256": "9e05fbf8673680151372c018778a4df09a51b3c649e29bf17a9a1d58bed6f7f1",
+      "note": "416 modern Canary Islanders after study QC; seven islands; no ancient Guanche samples. Unknown overlap with the old two HO samples, so do not pool both sources.",
+      "qc": {
+        "position_and_rsid_matches": 4291,
+        "compatible": 4291,
+        "allele_mismatch": 0,
+        "ambiguous": 0,
+        "direct": 4010,
+        "swapped": 281,
+        "complement": 0,
+        "complement_swapped": 0,
+        "duplicate_markers_excluded": 0
+      },
+      "groups": [
+        "Canary2018_El_Hierro",
+        "Canary2018_La_Palma",
+        "Canary2018_La_Gomera",
+        "Canary2018_Tenerife",
+        "Canary2018_Gran_Canaria",
+        "Canary2018_Fuerteventura",
+        "Canary2018_Lanzarote"
+      ],
+      "individuals_added": 416
+    },
+    {
+      "doi": "10.1093/molbev/msz224",
+      "accession": "E-MTAB-8450",
+      "url": "https://www.ebi.ac.uk/biostudies/files/E-MTAB-8450/plinkformat.gzip",
+      "archive_sha256": "bae5741e13dc3304f5974e0688e3446131c637cd47760781eb6b76a6a910a3a1",
+      "note": "Public processed PLINK: 200 individuals, 2,612,357 markers before this app filtering. FAM group sizes independently agree with unique-individual SDRF counts. Angola: Umbundu 20, Nyaneka 13, Ganguela 6; Mozambique: 161. Existing sources unchanged.",
+      "qc": {
+        "position_and_rsid_matches": 18229,
+        "compatible": 18229,
+        "allele_mismatch": 0,
+        "ambiguous": 0,
+        "direct": 14074,
+        "swapped": 4155,
+        "complement": 0,
+        "complement_swapped": 0,
+        "duplicate_markers_excluded": 0
+      },
+      "groups": [
+        "Semo2019_Bitonga",
+        "Semo2019_Changana",
+        "Semo2019_Chopi",
+        "Semo2019_Ganguela",
+        "Semo2019_Makhuwa",
+        "Semo2019_Manyika",
+        "Semo2019_Mwani",
+        "Semo2019_Ndau",
+        "Semo2019_Nyaneka",
+        "Semo2019_Nyanja",
+        "Semo2019_Ronga",
+        "Semo2019_Sena",
+        "Semo2019_Tswa",
+        "Semo2019_Umbundu",
+        "Semo2019_Yao"
+      ],
+      "individuals_added": 200
     }
   ]
 }

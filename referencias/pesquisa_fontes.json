@@ -1,0 +1,41 @@
+{
+  "canary_2018": {
+    "status": "integrated",
+    "doi": "10.1093/molbev/msy190",
+    "n": 416,
+    "archive": "https://www.iter.es/wp-content/uploads/2018/09/AffyCEU1_data_from_Canary_Islanders_MBE-Guillen-Guio-et-al.2018.zip",
+    "compatible_snps": 4291,
+    "note": "Seven modern island groups. Not ancient Guanche; not Azorean. Admixed population, not exclusively European. Old two HO samples excluded from default Atlantic pool."
+  },
+  "angola_mozambique_2019": {
+    "status": "integrated",
+    "doi": "10.1093/molbev/msz224",
+    "accession": "E-MTAB-8450",
+    "n": 200,
+    "archive": "https://www.ebi.ac.uk/biostudies/files/E-MTAB-8450/plinkformat.gzip",
+    "compatible_snps": 18229,
+    "note": "Angola Umbundu 20, Nyaneka 13, Ganguela 6. Mozambique 161 across twelve groups. The public processed archive contains 2,612,357 pre-app-filter markers. Academic/non-commercial research source; preserve original source terms."
+  },
+  "larger_kongo_cohort": {
+    "status": "controlled_access_not_imported",
+    "accession": "EGAD00001011992",
+    "url": "https://ega-archive.org/datasets/EGAD00001011992",
+    "paper": "https://doi.org/10.1038/s41467-023-43717-x",
+    "note": "Paper reports Kongo 238 and Ovimbundu 15. EGA requires an approved institution, approved users and a Data Access Agreement. No request submitted or agreement signed."
+  },
+  "ghana": {
+    "status": "controlled_access_not_imported",
+    "accession": "EGAD00001010015",
+    "url": "https://ega-archive.org/datasets/EGAD00001010015",
+    "note": "Dense sampling study includes Ghana. Controlled access; not obtained."
+  },
+  "azores": {
+    "status": "no_compatible_open_panel_verified",
+    "sources": [
+      "https://pubmed.ncbi.nlm.nih.gov/27041245/",
+      "https://pubmed.ncbi.nlm.nih.gov/20102040/",
+      "https://doi.org/10.3390/cimb47080625"
+    ],
+    "note": "Located HLA, 15-STR and 19 disease-SNP studies. None is a verified dense genome-wide SNP reference for this HMM. This is a search result, not proof that no such study exists."
+  }
+}

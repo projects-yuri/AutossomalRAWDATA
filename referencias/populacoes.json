@@ -120,6 +120,62 @@
     "n": 8
   },
   {
+    "id": "Canary2018_El_Hierro",
+    "label": "Canárias 2018 — El Hierro",
+    "region": "Europeu",
+    "n": 34,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_Fuerteventura",
+    "label": "Canárias 2018 — Fuerteventura",
+    "region": "Europeu",
+    "n": 32,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_Gran_Canaria",
+    "label": "Canárias 2018 — Gran Canaria",
+    "region": "Europeu",
+    "n": 117,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_La_Gomera",
+    "label": "Canárias 2018 — La Gomera",
+    "region": "Europeu",
+    "n": 78,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_La_Palma",
+    "label": "Canárias 2018 — La Palma",
+    "region": "Europeu",
+    "n": 35,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_Lanzarote",
+    "label": "Canárias 2018 — Lanzarote",
+    "region": "Europeu",
+    "n": 56,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
+    "id": "Canary2018_Tenerife",
+    "label": "Canárias 2018 — Tenerife",
+    "region": "Europeu",
+    "n": 64,
+    "source": "10.1093/molbev/msy190",
+    "compatible_snps": 4291
+  },
+  {
     "id": "Chukchi.HO",
     "label": "Chukchi",
     "region": "Ásia Oriental",
@@ -616,6 +672,126 @@
     "label": "Sardinian",
     "region": "Europeu",
     "n": 25
+  },
+  {
+    "id": "Semo2019_Bitonga",
+    "label": "Bitonga — Semo 2019",
+    "region": "Subsaariano",
+    "n": 17,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Changana",
+    "label": "Changana — Semo 2019",
+    "region": "Subsaariano",
+    "n": 9,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Chopi",
+    "label": "Chopi — Semo 2019",
+    "region": "Subsaariano",
+    "n": 13,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Ganguela",
+    "label": "Ganguela — Semo 2019",
+    "region": "Subsaariano",
+    "n": 6,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Makhuwa",
+    "label": "Makhuwa — Semo 2019",
+    "region": "Subsaariano",
+    "n": 19,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Manyika",
+    "label": "Manyika — Semo 2019",
+    "region": "Subsaariano",
+    "n": 15,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Mwani",
+    "label": "Mwani — Semo 2019",
+    "region": "Subsaariano",
+    "n": 5,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Ndau",
+    "label": "Ndau — Semo 2019",
+    "region": "Subsaariano",
+    "n": 18,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Nyaneka",
+    "label": "Nyaneka — Semo 2019",
+    "region": "Subsaariano",
+    "n": 13,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Nyanja",
+    "label": "Nyanja — Semo 2019",
+    "region": "Subsaariano",
+    "n": 16,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Ronga",
+    "label": "Ronga — Semo 2019",
+    "region": "Subsaariano",
+    "n": 3,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Sena",
+    "label": "Sena — Semo 2019",
+    "region": "Subsaariano",
+    "n": 20,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Tswa",
+    "label": "Tswa — Semo 2019",
+    "region": "Subsaariano",
+    "n": 6,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Umbundu",
+    "label": "Umbundu — Semo 2019",
+    "region": "Subsaariano",
+    "n": 20,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
+  },
+  {
+    "id": "Semo2019_Yao",
+    "label": "Yao — Semo 2019",
+    "region": "Subsaariano",
+    "n": 20,
+    "source": "10.1093/molbev/msz224",
+    "compatible_snps": 18229
   },
   {
     "id": "Serbian.HO",

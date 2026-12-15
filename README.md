@@ -27,9 +27,9 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **147 populações**, provenientes de **1.741 indivíduos** selecionados do subconjunto PLINK HO fornecido para o projeto.
+- **169 populações**, provenientes de **2.357 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
-- Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais.
+- Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
 
 | Modelo pronto | Composição das fontes |
@@ -47,20 +47,29 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
 | Ibérico — Peninsular | Mesmo conjunto ibérico continental anterior | O rótulo foi corrigido de “insular” para “peninsular” |
-| Ibérico — Atlântico | `IBS_CanaryIslands.HO`, **n=2** | Açores não está disponível |
+| Ibérico — Atlântico | Sete grupos insulares do painel Guillen-Guio 2018, **n=416**; os dois indivíduos HO não são misturados com a nova coorte | Açores não está disponível |
 | Broadly European | Outras populações europeias do catálogo, excluindo a fonte peninsular, Basque e Canárias | Não é uma estimativa nacional |
 | Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
-| Bantos Ocidentais | `Kongo.DG`, **n=1** | Umbundu não está disponível |
-| Bantos Orientais | BantuKenya, LWK e Luhya | Moçambique não está disponível |
+| Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu Semo 2019 n=20, **n=21** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
+| Bantos Orientais | BantuKenya, LWK e Luhya (n=14) + doze grupos de Moçambique (n=161), **n=175** | — |
 | Caçadores-coletores da África Central | Biaka + Mbuti | — |
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
 | Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
 
-As referências ausentes não são substituídas ou renomeadas silenciosamente. Os tamanhos pequenos (Canárias n=2 e Kongo n=1) limitam fortemente a representatividade regional. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
+As referências ausentes não são substituídas ou renomeadas silenciosamente. Kongo mantém somente um indivíduo, embora o grupo ocidental agora inclua 20 Umbundu. O painel atlântico de 416 indivíduos tem apenas 4.291 SNPs em comum com o painel-base antes dos filtros e da interseção com o RAW: a análise usa menos SNPs. Mais indivíduos não garantem maior acurácia, e o perfil canário é miscigenado, não exclusivamente europeu. O modelo apresenta essas limitações na interface e os tamanhos em cada fonte. As opções Norte da África e Oriente Médio mantêm seus agrupamentos anteriores.
 
-O painel foi ampliado a partir do **mesmo PLINK original fornecido**: duas referências modernas DG (Igbo e Kongo) e Canárias HO, nos mesmos loci HO. Não foram usadas amostras Guanche antigas como referência canária moderna, nem cópias HO e DG duplicadas. `scripts/extend_panel.py` registra a expansão, verifica o SHA256 do BED original e recusa duplicações de IDs entre as novas referências e as existentes. As contagens das 144 populações anteriores foram preservadas.
+O painel original foi preservado e ampliado com genótipos reais de fontes científicas públicas. Todos os novos registros passam por correspondência exata de rsID/cromossomo/posição e harmonização dos alelos. Loci não tipados permanecem com contagem de chamadas igual a zero, sem imputação. Os filtros de cobertura são aplicados depois, a cada análise. `scripts/import_plink_reference.py` implementa a importação; testes cobrem troca de alelos, complementação de fita, genótipos ausentes e preservação das contagens existentes.
+
+### Fontes públicas adicionadas na versão 1.4
+
+- **Canárias modernas:** Guillen-Guio et al. (2018), DOI [10.1093/molbev/msy190](https://doi.org/10.1093/molbev/msy190). 416 pessoas de sete ilhas; 4.291 SNPs compatíveis. [PLINK público dos autores](https://www.iter.es/wp-content/uploads/2018/09/AffyCEU1_data_from_Canary_Islanders_MBE-Guillen-Guio-et-al.2018.zip).
+- **Angola e Moçambique:** Semo et al. (publicação online 2019; volume 2020), DOI [10.1093/molbev/msz224](https://doi.org/10.1093/molbev/msz224), [E-MTAB-8450](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-8450). O arquivo público contém 200 indivíduos e 2.612.357 marcadores antes dos filtros deste app; 18.229 marcadores coincidem com o painel-base. Os 200 indivíduos são divididos em 15 grupos; 20 Umbundu entram no grupo ocidental e 161 moçambicanos entram no oriental. Nyaneka (13) e Ganguela (6) ficam disponíveis para seleção manual. [PLINK processado público](https://www.ebi.ac.uk/biostudies/files/E-MTAB-8450/plinkformat.gzip). O estudo disponibiliza os dados para pesquisa acadêmica; preservar os termos originais, inclusive para qualquer uso comercial.
+
+Os hashes dos arquivos, a orientação dos alelos e as contagens adicionadas estão em `referencias/manifesto.json`. O repositório inclui apenas contagens agregadas, não os arquivos com genótipos individuais.
+
+**Pendências verificadas:** não foi localizado um painel aberto de Açores com SNPs suficientes; os estudos encontrados de HLA, STRs e 19 SNPs de doenças não servem para este HMM. Ghana tem conjuntos relevantes sob acesso controlado. Uma coorte maior de Kongo (238 no artigo) está no EGA `EGAD00001011992`, com autorização institucional e acordo de acesso. Esses dados não foram obtidos e não estão representados como importados. Veja `referencias/pesquisa_fontes.json` para fontes e status. Nenhum pedido de acesso foi enviado em nome do usuário.
 
 ## Idiomas / Languages / Idiomas
 

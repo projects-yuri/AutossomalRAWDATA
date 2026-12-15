@@ -32,15 +32,18 @@ class LocaleModelTests(unittest.TestCase):
   p=self.panel;sources=p.models['América Latina']
   self.assertEqual(len(sources),11)
   groups={s['label']:s for s in sources}
-  self.assertEqual(groups['Ibérico — Atlântico']['populations'],['IBS_CanaryIslands.HO'])
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico — Atlântico']['populations']),416)
+  self.assertTrue(all(x.startswith('Canary2018_') for x in groups['Ibérico — Atlântico']['populations']))
   self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','Igbo.DG'])
-  self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG'])
+  self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG','Semo2019_Umbundu'])
+  self.assertEqual(p.catalog_by_id['Semo2019_Umbundu']['n'],20)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Bantos Orientais']['populations']),175)
   self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
   self.assertFalse(set(groups['Broadly European']['populations']) & set(groups['Ibérico — Peninsular']['populations']))
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Broadly European']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
   self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)
-  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Umbundu','Moçambique'})
+  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana'})
 
  def test_each_model_runs_and_localized_export_preserves_values(self):
   for model in self.panel.models.values():
