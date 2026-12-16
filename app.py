@@ -8,6 +8,7 @@ from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
+from mediterraneo import compare_joint, joint_variants
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -22,6 +23,15 @@ def load_panel(version):
 def replace_sources(sources):
     st.session_state.sources = deepcopy(sources)
     st.session_state.editor_epoch += 1
+
+def load_preset(panel):
+    replace_sources(panel.models[st.session_state.preset])
+    # Selecting a preset applies it immediately and removes obsolete reports.
+    st.session_state.result = None
+    st.session_state.downloads = None
+    st.session_state.result_fingerprint = None
+    st.session_state.joint_comparison = None
+    st.session_state.joint_comparison_fingerprint = None
 
 def initialize(panel):
     if 'sources' not in st.session_state:
@@ -41,6 +51,8 @@ def initialize(panel):
         st.session_state.bantu_comparison_fingerprint = None
         st.session_state.jewish_comparison = None
         st.session_state.jewish_comparison_fingerprint = None
+        st.session_state.joint_comparison = None
+        st.session_state.joint_comparison_fingerprint = None
         st.session_state.model_version = VERSION
 
 
@@ -66,6 +78,8 @@ def clear_session():
     st.session_state.bantu_comparison_fingerprint = None
     st.session_state.jewish_comparison = None
     st.session_state.jewish_comparison_fingerprint = None
+    st.session_state.joint_comparison = None
+    st.session_state.joint_comparison_fingerprint = None
     st.session_state.demo_raw = None
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
@@ -117,12 +131,13 @@ def app():
         st.subheader(t('1. Escolha o modelo'))
         col_model, col_load = st.columns([4, 1], vertical_alignment='bottom')
         with col_model:
-            st.selectbox(t('Modelo pronto'), list(panel.models), key='preset', format_func=t)
+            st.selectbox(t('Modelo pronto'), list(panel.models), key='preset', format_func=t,
+                on_change=load_preset,args=(panel,))
         with col_load:
             if st.button(t('Carregar modelo'), width='stretch'):
-                replace_sources(panel.models[st.session_state.preset])
+                load_preset(panel)
                 st.rerun()
-        st.caption(t('Carregar substitui as fontes abaixo. Você pode editá-las antes de analisar.'))
+        st.caption(t('Selecionar um modelo já aplica suas fontes e limpa o resultado anterior. Carregar modelo restaura a seleção.'))
         with st.expander(t('Escolher uma população conhecida · opcional')):
             st.write(t('Se você conhece uma origem familiar, pode escolher uma referência correspondente. Isso muda as fontes da comparação, sem fixar percentuais.'))
             with st.form('known_population'):
@@ -239,7 +254,37 @@ def app():
             c1.download_button(t('Baixar imagem PNG'), downloads['ancestralidade.png'], 'ancestralidade.png', 'image/png', width='stretch')
             c2.download_button(t('Baixar relatório HTML'), downloads['relatorio.html'], 'relatorio.html', 'text/html', width='stretch')
             c3.download_button(t('Baixar todos os arquivos'), downloads['analise.zip'], 'ancestralidade_resultados.zip', 'application/zip', width='stretch')
+            italian_active=any(set(s['populations']) & {'Tuscany_TSI.DG','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'}
+                for s in result['config']['sources'])
+            st.info(t('Este resultado inclui uma fonte italiana.' if italian_active else 'Este resultado não inclui uma fonte italiana.'))
             st.iframe(render_html(result, language=lang), height='content')
+            with st.expander(t('Revisar ibérico, italiano e judaico em conjunto')):
+                st.caption(t('Oito cenários com os mesmos SNPs: ibérico completo ou sem bascos/canários, com ou sem Toscana, e grupo judaico amplo ou mediterrâneo. Mede sensibilidade às referências; não escolhe um resultado correto nem confirma genealogia. Fonte omitida aparece como traço, não como 0%.'))
+                try:
+                    joint_variants(panel,result['config']['sources'])
+                    joint_eligible=True
+                except ValueError:
+                    joint_eligible=False
+                if st.button(t('Executar revisão conjunta'),disabled=not joint_eligible or current!=st.session_state.result_fingerprint):
+                    st.session_state.joint_comparison=None
+                    st.session_state.joint_comparison_fingerprint=None
+                    try:
+                        with st.spinner(t('Revisando as três referências…')):
+                            joint=compare_joint(panel,raw,result['config'],filename=filename)
+                        st.session_state.joint_comparison=joint
+                        st.session_state.joint_comparison_fingerprint=current
+                    except (ValueError,RuntimeError) as e:
+                        st.error(t(str(e)))
+                joint=st.session_state.get('joint_comparison')
+                if joint and st.session_state.get('joint_comparison_fingerprint')==current==st.session_state.result_fingerprint:
+                    st.dataframe(pd.DataFrame([{t('Referência ibérica'):t(r['iberian_pool']),
+                        t('Referência judaica'):t(r['jewish_pool']),t('Ibérico')+' (%)':round(r['iberian'],2),
+                        t('Itália')+' (%)':'—' if r['italian'] is None else round(r['italian'],2),
+                        t('Judeu Ashkenazi')+' (%)':round(r['ashkenazi'],2),
+                        t('Judeu Sefardita/Mizharim')+' (%)':round(r['sephardic_mizrahi'],2),
+                        'SNPs':r['snps']} for r in joint['rows']]),hide_index=True,width='stretch')
+                    st.download_button(t('Baixar revisão conjunta JSON'),json.dumps(joint,ensure_ascii=False,indent=2).encode(),
+                        'revisao_conjunta.json','application/json')
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                 st.caption(t(DISPLAY_NOTE))
                 st.caption(t(JEWISH_PROXY_NOTE))

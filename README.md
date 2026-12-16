@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.10.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.11.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -236,3 +236,30 @@ Judeus sefarditas, norte-africanos e mizrahim apresentam estrutura interna;
 aumentar a coorte não transforma esse agrupamento em um teste genealógico
 sefardita específico. Consulte [Kopelman et al. (2020)](https://doi.org/10.1038/s41431-019-0542-y).
 Druze permanece excluído. Receita: `python scripts/extend_iberian_jewish_references.py /path/to/ho_merged_plink`.
+
+
+### Revisão conjunta e aplicação imediata (v1.11.0)
+
+Selecionar um modelo aplica as fontes imediatamente e limpa o relatório anterior;
+o botão Carregar modelo permanece para restaurar o padrão selecionado. O resultado
+mostra explicitamente se suas fontes incluem a referência italiana.
+
+A revisão conjunta avalia um desenho fatorial de oito cenários, cruzando:
+
+- Ibérico completo (191 indivíduos) ou exclusão geográfica de bascos/canários (180).
+- Inclusão ou omissão explícita de Toscani in Italia (107).
+- Grupo judaico amplo (54) ou mediterrâneo (30), mantendo Ashkenazi separado.
+
+Cada fonte agrupa contagens alélicas dos indivíduos observados. É uma frequência
+média por SNP, não um modelo de haplótipos de cada população interna. A revisão
+testa a sensibilidade à composição dessas médias, sem declarar uma referência
+superior ou escolher percentuais desejados. Basco e canário não são rotulados como
+referências inválidas: sua omissão é um controle geográfico da média ibérica.
+O grupo mediterrâneo judaico também não equivale a sefarditas ibéricos específicos.
+
+Todos os cenários usam a interseção de cobertura e o mesmo espaçamento e hash de
+SNPs. Referência italiana omitida é nula no JSON e um traço na tabela, não 0%.
+O relatório principal não muda; o JSON da revisão guarda configurações e
+métricas para reproduzir cada cenário. Isso é sensibilidade de modelo, não
+validação genealógica ou intervalo de confiança. Configurações personalizadas
+incompatíveis desabilitam o diagnóstico, sem alterar suas referências.
