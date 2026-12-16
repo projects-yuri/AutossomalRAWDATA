@@ -72,7 +72,13 @@ Iranian_Jew.HO,Iranian Jew,Ásia Ocidental e Norte da África,9,,,
 Iranian_Persian_Shiraz.HO,Iranian Persian Shiraz,Ásia Ocidental e Norte da África,10,,,
 Iraqi_Jew.HO,Iraqi Jew,Ásia Ocidental e Norte da África,6,,,
 Italian_Calabria.HO,Italian Calabria,Europeu,6,,,
+Italian_Emilia.HO,Emilia,Europeu,7,AADR v66 — original HO subset,,Italian_Emilia.HO
+Italian_Lombardy.HO,Lombardy,Europeu,3,AADR v66 — original HO subset,,Italian_Lombardy.HO
 Italian_North.HO,Italian North,Europeu,20,,,
+Italian_North_Additional.DG,Northern Italy — adicionais,Europeu,1,AADR v66 — original HO subset,,Italian_North.DG
+Italian_Piedmont.HO,Piedmont,Europeu,4,AADR v66 — original HO subset,,Italian_Piedmont.HO
+Italian_Trentino_Alto_Adige.HO,Trentino-Alto Adige,Europeu,2,AADR v66 — original HO subset,,Italian_Trentino_Alto_Adige.HO
+Italian_Veneto.HO,Veneto,Europeu,2,AADR v66 — original HO subset,,Italian_Veneto.HO
 Japanese.HO,Japanese,Ásia Oriental,29,,,
 Jew_Ashkenazi.HO,Judeu Ashkenazi,Europeu,8,,,
 Jew_Iraqi.DG,Iraqi Jewish — adicionais,Ásia Ocidental e Norte da África,2,AADR v66 — original HO subset,,Jew_Iraqi.DG
@@ -150,6 +156,8 @@ Somali_Kenya.HO,Somali Kenya,Subsaariano,10,,,
 Spanish_Alacant.HO,Spanish Alacant,Europeu,6,,,
 Spanish_Andalucia.HO,Andalusian (Andaluzia),Europeu,4,,,
 Spanish_Aragon.HO,Spanish Aragon,Europeu,6,,,
+Spanish_Baleares.DG,Baleares — adicionais,Europeu,2,AADR v66 — original HO subset,,Spanish_Baleares.DG
+Spanish_Baleares.HO,Baleares,Europeu,4,AADR v66 — original HO subset,,Spanish_Baleares.HO
 Spanish_Barcelones.HO,Spanish Barcelones,Europeu,5,,,
 Spanish_Camp_de_Tarragona.HO,Spanish Camp de Tarragona,Europeu,8,,,
 Spanish_Cantabria.HO,Spanish Cantabria,Europeu,4,,,
@@ -158,10 +166,13 @@ Spanish_Castilla_la_Mancha.HO,Spanish Castilla la Mancha,Europeu,3,,,
 Spanish_Castilla_y_Leon.HO,Spanish Castilla y Leon,Europeu,5,,,
 Spanish_Catalonia.HO,Spanish Catalonia,Europeu,5,,,
 Spanish_Catalunya_Central.HO,Spanish Catalunya Central,Europeu,8,,,
+Spanish_Eivissa.HO,Eivissa,Europeu,13,AADR v66 — original HO subset,,Spanish_Eivissa.HO
 Spanish_Extremadura.HO,Spanish Extremadura,Europeu,5,,,
 Spanish_Galicia.HO,Galician (Galícia),Europeu,5,,,
 Spanish_Girona.HO,Spanish Girona,Europeu,10,,,
 Spanish_Lleida.HO,Spanish Lleida,Europeu,9,,,
+Spanish_Mallorca.HO,Mallorca,Europeu,9,AADR v66 — original HO subset,,Spanish_Mallorca.HO
+Spanish_Menorca.HO,Menorca,Europeu,3,AADR v66 — original HO subset,,Spanish_Menorca.HO
 Spanish_Murcia.HO,Spanish Murcia,Europeu,4,,,
 Spanish_Penedes.HO,Spanish Penedes,Europeu,11,,,
 Spanish_Peri-Barcelona.HO,Spanish Peri-Barcelona,Europeu,10,,,

@@ -1,0 +1,54 @@
+"""One Latin American preset, with a mandatory preset Italian reference."""
+from copy import deepcopy
+from pathlib import Path
+import json,unittest
+from ancestralidade import Panel
+from modelos import refresh_latam_sources,validate_config
+
+ROOT=Path(__file__).resolve().parents[1]
+
+class SingleLatinTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
+
+    def test_one_latin_preset_keeps_northern_italian_reference(self):
+        p=self.panel
+        self.assertEqual([n for n in p.models if n.startswith('América Latina')],['América Latina'])
+        s=next(s for s in p.models['América Latina'] if s['label']=='Península Itálica & Mediterrâneo')
+        self.assertEqual(s['populations'],['Italian_North.HO','Italian_North_Additional.DG'])
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),21)
+
+    def test_old_omission_and_tuscan_config_migrate_to_one_current_preset(self):
+        p=self.panel;current=p.models['América Latina']
+        for omit in (True,False):
+            old=deepcopy(current)
+            if omit:old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
+            else:next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Tuscany_TSI.DG']
+            next(s for s in old if s['label']=='Ibérico')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
+            original=deepcopy(old)
+            self.assertEqual(refresh_latam_sources(p,old),current)
+            self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
+            self.assertEqual(old,original)
+
+    def test_reference_only_audit_excludes_held_families_and_preserves_common_snps(self):
+        p=self.panel;r=json.loads((ROOT/'referencias/auditoria_especificidade_italiana.json').read_text())
+        self.assertEqual(r['panel_sha256'],p.manifest['panel_sha256'])
+        self.assertEqual(len(r['rows']),51)
+        for row in r['rows']:
+            train={x for s in row['training_sources'] for x in s['populations']}
+            self.assertFalse(train & set(row['excluded_populations']))
+        for held in {row['held_out'] for row in r['rows']}:
+            self.assertEqual(len({row['snps'] for row in r['rows'] if row['held_out']==held}),1)
+
+    def test_previous_session_with_removed_preset_is_upgraded(self):
+        from streamlit.testing.v1 import AppTest
+        at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
+        old=deepcopy(self.panel.models['América Latina'])
+        old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
+        at.session_state.sources=old
+        at.session_state.preset='América Latina — sem fonte italiana'
+        at.session_state.model_version='1.11.0'
+        at.run()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.selectbox(key='preset').value,'América Latina')
+        self.assertEqual(at.session_state.sources,self.panel.models['América Latina'])

@@ -552,10 +552,88 @@
     "n": 6
   },
   {
+    "id": "Italian_Emilia.HO",
+    "label": "Emilia",
+    "region": "Europeu",
+    "n": 7,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Emilia.HO",
+    "deduplication": {
+      "original_family_n": 7,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "4b80dc22844cc095f4dd426c6b7774691d7dcbf2165929f0e1c128efc7b5636d"
+    }
+  },
+  {
+    "id": "Italian_Lombardy.HO",
+    "label": "Lombardy",
+    "region": "Europeu",
+    "n": 3,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Lombardy.HO",
+    "deduplication": {
+      "original_family_n": 3,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "682a2f010156c43cb97e00175fe049e4a499ad8216a655160c8c7bfb8b6e78b2"
+    }
+  },
+  {
     "id": "Italian_North.HO",
     "label": "Italian North",
     "region": "Europeu",
     "n": 20
+  },
+  {
+    "id": "Italian_North_Additional.DG",
+    "label": "Northern Italy — adicionais",
+    "region": "Europeu",
+    "n": 1,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_North.DG",
+    "deduplication": {
+      "original_family_n": 20,
+      "excluded_duplicate_n": 19,
+      "normalized_ids_sha256": "7af946422680c4884a162a0277a0d4ee8e671920fa44ac7e8d5b933493db1c78"
+    }
+  },
+  {
+    "id": "Italian_Piedmont.HO",
+    "label": "Piedmont",
+    "region": "Europeu",
+    "n": 4,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Piedmont.HO",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "d5a6816c4854f2d42bcfd01eb36ec3108bb7f9165b0fe7e897d9485b2e10453f"
+    }
+  },
+  {
+    "id": "Italian_Trentino_Alto_Adige.HO",
+    "label": "Trentino-Alto Adige",
+    "region": "Europeu",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Trentino_Alto_Adige.HO",
+    "deduplication": {
+      "original_family_n": 2,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "4b4c5068c9d5e9bf2e20ffbd1d8f512aded1b415657ea40f5264f439b4bb4ac4"
+    }
+  },
+  {
+    "id": "Italian_Veneto.HO",
+    "label": "Veneto",
+    "region": "Europeu",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Veneto.HO",
+    "deduplication": {
+      "original_family_n": 2,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "4e8fda1890f3386d2d8060617b570f981db4a5a0fdd66b99e36bfbc76292b0a8"
+    }
   },
   {
     "id": "Japanese.HO",
@@ -1071,6 +1149,32 @@
     "n": 6
   },
   {
+    "id": "Spanish_Baleares.DG",
+    "label": "Baleares — adicionais",
+    "region": "Europeu",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Baleares.DG",
+    "deduplication": {
+      "original_family_n": 6,
+      "excluded_duplicate_n": 4,
+      "normalized_ids_sha256": "6eabd0d5e6459f727862051ada59c7c6819cfbe40156a912e7590f89194c3be6"
+    }
+  },
+  {
+    "id": "Spanish_Baleares.HO",
+    "label": "Baleares",
+    "region": "Europeu",
+    "n": 4,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Baleares.HO",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "a613f1674d2b3b5b2108939f71b4635bd7157386fef626f374e66b321958020a"
+    }
+  },
+  {
     "id": "Spanish_Barcelones.HO",
     "label": "Spanish Barcelones",
     "region": "Europeu",
@@ -1119,6 +1223,19 @@
     "n": 8
   },
   {
+    "id": "Spanish_Eivissa.HO",
+    "label": "Eivissa",
+    "region": "Europeu",
+    "n": 13,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Eivissa.HO",
+    "deduplication": {
+      "original_family_n": 13,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "dfaf67c0a67bb93eb0550fc3969c4215dbe000751afeccdd4c1aaf42c6e01a72"
+    }
+  },
+  {
     "id": "Spanish_Extremadura.HO",
     "label": "Spanish Extremadura",
     "region": "Europeu",
@@ -1141,6 +1258,32 @@
     "label": "Spanish Lleida",
     "region": "Europeu",
     "n": 9
+  },
+  {
+    "id": "Spanish_Mallorca.HO",
+    "label": "Mallorca",
+    "region": "Europeu",
+    "n": 9,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Mallorca.HO",
+    "deduplication": {
+      "original_family_n": 9,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "435fc091eca9604cdbc2d8479907fc6732f3458c1c5f0a1b6be7f341dbed378a"
+    }
+  },
+  {
+    "id": "Spanish_Menorca.HO",
+    "label": "Menorca",
+    "region": "Europeu",
+    "n": 3,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Menorca.HO",
+    "deduplication": {
+      "original_family_n": 3,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "b2be0f94d37bca2911b1368fc75e5b33371d6369a96fbf321ec880d186db2916"
+    }
   },
   {
     "id": "Spanish_Murcia.HO",

@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.11.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.12.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.11.0'
+VERSION = '1.12.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -75,13 +75,13 @@ LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
     'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO',
     'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia']
 LATAM_BROAD_POPULATIONS = ['German_GSE73996','Czech.HO']
-LATAM_MEDITERRANEAN_POPULATIONS = ['Tuscany_TSI.DG']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_North_Additional.DG']
 LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Sefardita/Mizharim usa somente referências judaicas, ainda heterogêneas. Druze não participa dos modelos prontos nem da comparação interativa. Ashkenazi tem apenas oito referências; afinidade com populações europeias e mediterrâneas próximas pode gerar atribuições ambíguas. Os pesos não confirmam origem genealógica judaica. Afinidade com a referência italiana também não demonstra origem italiana recente.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 189 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Toscani in Italia (TSI), Itália central (n=107), sem Calábria, Sicília ou norte da Itália. É afinidade regional, não confirmação de origem italiana recente. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=54). Druze fora dos modelos prontos. Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 189 referências continentais, 31 baleares e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: norte da Itália (n=21), sem Toscana, Calábria ou Sicília no padrão. É afinidade regional, não confirmação de origem italiana recente. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=54). Druze fora dos modelos prontos. Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -113,8 +113,7 @@ def presets(catalog):
         source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
         source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),
         source('Norte da África',['Moroccan.HO','Mozabite.HO','Saharawi.HO','Egyptian.HO'],mena),jewish_source()]
-    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle,
-        'América Latina — sem fonte italiana':[s for s in latin if s['label']!='Península Itálica & Mediterrâneo']}
+    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]

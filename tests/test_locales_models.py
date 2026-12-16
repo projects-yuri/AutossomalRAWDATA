@@ -16,7 +16,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_requested_model_compositions(self):
   p=self.panel
-  self.assertEqual(set(p.models),{'América Latina','Norte da África','Oriente Médio — experimental','América Latina — sem fonte italiana'})
+  self.assertEqual(set(p.models),{'América Latina','Norte da África','Oriente Médio — experimental'})
   for name,sources in p.models.items():
    p.validate_sources(sources)
    if not name.startswith('América Latina'):self.assertEqual([s for s in sources if s['section']=='Subsaariano'],african_sources())
@@ -35,15 +35,15 @@ class LocaleModelTests(unittest.TestCase):
   self.assertIn('Ibérico',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
   self.assertNotIn('Ibérico — Atlântico',groups)
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico']['populations']),191)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico']['populations']),222)
   self.assertIn('IBS_CanaryIslands.HO',groups['Ibérico']['populations'])
   self.assertFalse(any(x.startswith('Canary2018_') for src in sources for x in src['populations']))
   self.assertEqual(groups['Alemanha & Europa Central']['populations'],LATAM_BROAD_POPULATIONS)
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Alemanha & Europa Central']['populations']),32)
   self.assertEqual(groups['Alemanha & Europa Central']['populations'],['German_GSE73996','Czech.HO'])
   self.assertFalse(any(x.startswith('English') for src in sources for x in src['populations']))
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),107)
-  self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Tuscany_TSI.DG'})
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),21)
+  self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Italian_North.HO','Italian_North_Additional.DG'})
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita/Mizharim']['populations']),54)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
