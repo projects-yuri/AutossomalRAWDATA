@@ -7,7 +7,7 @@ import streamlit as st
 from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
-from diagnosticos import compare_bantu, bantu_variants
+from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -39,6 +39,8 @@ def initialize(panel):
         st.session_state.result_fingerprint = None
         st.session_state.bantu_comparison = None
         st.session_state.bantu_comparison_fingerprint = None
+        st.session_state.jewish_comparison = None
+        st.session_state.jewish_comparison_fingerprint = None
         st.session_state.model_version = VERSION
 
 
@@ -62,6 +64,8 @@ def clear_session():
     st.session_state.result_fingerprint = None
     st.session_state.bantu_comparison = None
     st.session_state.bantu_comparison_fingerprint = None
+    st.session_state.jewish_comparison = None
+    st.session_state.jewish_comparison_fingerprint = None
     st.session_state.demo_raw = None
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
@@ -194,6 +198,8 @@ def app():
         if st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or config_error is not None):
             st.session_state.bantu_comparison = None
             st.session_state.bantu_comparison_fingerprint = None
+            st.session_state.jewish_comparison = None
+            st.session_state.jewish_comparison_fingerprint = None
             st.session_state.result = None
             st.session_state.downloads = None
             st.session_state.result_fingerprint = None
@@ -277,6 +283,33 @@ def app():
                     st.dataframe(pd.DataFrame(table), hide_index=True, width='stretch')
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
+            with st.expander(t('Comparar referências judaicas')):
+                st.caption(t('Compara o pool histórico, somente referências judaicas e referências judaicas com uma comparação levantina separada. Os três cenários usam os mesmos SNPs. A faixa mede sensibilidade às referências, não um intervalo de confiança ou confirmação genealógica.'))
+                try:
+                    jewish_variants(result['config']['sources'])
+                    jewish_eligible = True
+                except ValueError:
+                    jewish_eligible = False
+                if st.button(t('Executar comparação judaica'), disabled=not jewish_eligible or current != st.session_state.result_fingerprint):
+                    st.session_state.jewish_comparison = None
+                    st.session_state.jewish_comparison_fingerprint = None
+                    try:
+                        with st.spinner(t('Comparando referências judaicas…')):
+                            comparison = compare_jewish(panel,raw,result['config'],filename=filename)
+                        st.session_state.jewish_comparison = comparison
+                        st.session_state.jewish_comparison_fingerprint = current
+                    except (ValueError,RuntimeError) as e:
+                        st.error(t(str(e)))
+                comparison = st.session_state.get('jewish_comparison')
+                if comparison and st.session_state.get('jewish_comparison_fingerprint') == current == st.session_state.result_fingerprint:
+                    st.dataframe(pd.DataFrame([{t('Cenário'):t(r['variant']),
+                        t('Judeu Ashkenazi')+' (%)':round(r['ashkenazi'],2),
+                        t('Judeu Sefardita/Mizharim')+' (%)':round(r['sephardic_mizrahi'],2),
+                        t('Total dos proxies judaicos')+' (%)':round(r['jewish_total'],2),
+                        t('Levante — proxy druso')+' (%)':round(r['levantine'],2),'SNPs':r['snps']}
+                        for r in comparison['rows']]),hide_index=True,width='stretch')
+                    st.download_button(t('Baixar comparação judaica JSON'),json.dumps(comparison,ensure_ascii=False,indent=2).encode(),
+                        'comparacao_judaica.json','application/json')
     with refs_tab:
         st.subheader(t('Referências já salvas'))
         st.write(t('O catálogo contém {v0} populações de {v1} indivíduos. Você envia apenas seu RAW; as referências acompanham o aplicativo.', v0=f'{len(panel.catalog)}', v1=f"{panel.manifest['n_individuals']:,}"))

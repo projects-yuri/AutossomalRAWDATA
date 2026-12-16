@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.7.1, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.8.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -29,7 +29,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **179 populações**, provenientes de **2.445 perfis de referência** selecionados do subconjunto PLINK HO fornecido para o projeto.
+- **180 populações**, provenientes de **2.467 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
@@ -42,9 +42,11 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 Os modelos antigos Brasil/Global foram substituídos por estas três opções. Modelos JSON antigos continuam importáveis se usarem referências disponíveis e fontes válidas.
 
-**Judeu Sefardita/Mizharim (proxy, n=79):** reúne judeus da Turquia, Líbia, Geórgia, Irã, Marrocos e Tunísia (40 pessoas), mais `Druze.HO` (39) como referência de comparação solicitada. **Druze não é uma amostra judaica.** O agrupamento é heterogêneo e não constitui um painel sefardita/mizrahi validado; o peso resultante não confirma ascendência judaica. O rótulo “Mizharim” segue a grafia solicitada na interface portuguesa.
+**Judeu Sefardita/Mizharim (proxy, n=40):** reúne somente as seis populações judaicas disponíveis da Turquia, Líbia, Geórgia, Irã, Marrocos e Tunísia. O grupo permanece heterogêneo e seu peso não confirma ascendência genealógica. A grafia “Mizharim” segue o rótulo português da interface.
 
-**Judeu Ashkenazi (n=8):** usa exclusivamente `Jew_Ashkenazi.HO`, em uma fonte própria da seção “Europeu”. Essa população foi retirada do grupo anterior, sem sobreposição. As duas fontes são incluídas nos três modelos. No modelo Oriente Médio, Druze foi removido da fonte Levantino para ficar somente no proxy solicitado; as outras referências levantinas permanecem nessa fonte.
+**Judeu Ashkenazi (n=8):** usa exclusivamente `Jew_Ashkenazi.HO`, em uma fonte europeia separada. O tamanho é pequeno e a afinidade compartilhada com populações europeias e mediterrâneas limita a especificidade do coeficiente; não existe teto, fator de redução ou transferência manual para Ibérico.
+
+**Levante — proxy druso (n=39):** `Druze.HO` não é uma referência judaica e agora forma uma comparação não judaica separada nos modelos América Latina e Norte da África. No modelo Oriente Médio, pertence à fonte Levantino. Cada população aparece uma única vez em cada modelo.
 
 **América Latina — referências efetivas e lacunas:**
 
@@ -61,9 +63,10 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
-| Judeu Sefardita/Mizharim | Seis populações judaicas + Druze, conforme descrito acima; **n=79** | Proxy não validado; Druze é referência não judaica |
+| Judeu Sefardita/Mizharim | Seis populações judaicas; **n=40** | Proxy heterogêneo, sem validação genealógica |
+| Levante — proxy druso | Druze; **n=39** | Comparação levantina não judaica |
 
-Na versão 1.7.0, Península Itálica & Mediterrâneo usa somente Calábria e Sicília; Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim inclui Druze e separa Ashkenazi. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
+Na versão 1.7.0, Península Itálica & Mediterrâneo usa somente Calábria e Sicília; Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina não judaica, preservando as contagens originais. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
 
 Componentes **estritamente abaixo de 0,01% não aparecem listados** no HTML, PNG, tabela da interface ou `percentuais.csv`. Grupos sem componentes visíveis também são ocultados. Os grupos são ordenados pelo total, e os componentes dentro deles também aparecem do maior para o menor, com desempate estável. Os cabeçalhos mantêm os totais originais, incluindo os pequenos valores ocultos. Nada é zerado ou redistribuído. `resultado.json` e `cromossomos.csv` preservam todos os valores numéricos integrais para auditoria; por isso, a soma das linhas visíveis pode diferir ligeiramente dos totais originais.
 
@@ -183,3 +186,15 @@ O chip alemão mede 8.497 dos 28.228 SNPs do painel. Exigir 80% de indivíduos n
 A média continua ponderada pelos indivíduos efetivamente medidos, com `(A1 + 0.5) / (2 * called + 1)`. Médias iguais por população foram examinadas como sensibilidade, sem fundamento para substituir todas as médias do painel. Não foram alteradas as populações indígenas ou judaicas para atingir resultados pessoais. O componente Sefardita/Mizharim permanece um proxy heterogêneo sensível ao painel; convergência numérica não valida essa atribuição genealógica.
 
 O JSON inclui o número de loci que passariam pelo filtro conjunto antigo e a cobertura observada de cada população nos SNPs finais, com mínimo, mediana e máximo de indivíduos medidos por fonte. A seção de qualidade apresenta esses tamanhos efetivos. Exportação e importação de modelos preservam a política; editar as populações de uma fonte remove a política suplementar anterior, e padrões conhecidos antigos são migrados automaticamente. Nenhum RAW ou resultado individual é incluído no repositório.
+
+### Revisão judaica (v1.8.0)
+
+O pool histórico tinha 39 drusos entre 79 pessoas: 49,4% da referência rotulada como Sefardita/Mizharim não era judaica. A revisão separa identidade de referência e afinidade levantina compartilhada, sem modificar os oito indivíduos Ashkenazi nem calibrar percentuais pessoais. Não há novos genótipos ou alteração nas contagens do painel.
+
+A interface oferece **Comparar referências judaicas**, com três cenários no mesmo conjunto de SNPs: pool histórico com Druze, somente referências judaicas, e referências judaicas mais comparação levantina separada. O JSON guarda configurações, verossimilhanças, suporte, hashes dos loci e a amplitude dos coeficientes. Essa amplitude é sensibilidade ao modelo, não intervalo de confiança, evidência de segmentos IBD ou probabilidade de genealogia judaica. Executar a comparação não modifica o relatório principal.
+
+`python scripts/audit_jewish_references.py > referencias/auditoria_judaica.json` reproduz a retirada de uma população inteira antes do ajuste por verossimilhança de alelos independentes. Na comparação de nove populações ibéricas/europeias/mediterrâneas, a média do peso Ashkenazi passou de 1,82% no pool histórico para 1,69% no cenário separado; o peso Sefardita/Mizharim passou de 18,44% para 11,61%. Esses números descrevem coeficientes em referências de comparação; **não são taxas de falso positivo, porcentagens ancestrais reais ou validação do HMM**. A atribuição continua ambígua, e a revisão não garante que todo coeficiente judaico individual diminua.
+
+Também foram examinados perfis individuais públicos após retirar suas próprias chamadas das contagens de treinamento, refazendo o HMM sobre loci idênticos. Alguns pesos judaicos diminuíram e outros aumentaram; perfis de referência Ashkenazi também se dividiram entre fontes. Isso reforça a limitação de interpretar os coeficientes atuais como percentuais genealógicos precisos. Esses controles não são uma amostra populacional representativa nem calibração externa.
+
+Referência científica de contexto: [Kopelman et al. (2020), High-resolution inference of genetic relationships among Jewish populations](https://doi.org/10.1038/s41431-019-0542-y). O estudo distingue grupos Ashkenazi, sefarditas, norte-africanos e mizrahi e compara vizinhos não judaicos. A composição do aplicativo continua pequena e não reproduz a análise de alta densidade desse estudo.

@@ -64,7 +64,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source
+    from ancestralidade import jewish_source, ashkenazi_source, levantine_comparison_source, JEWISH_POPULATIONS
     cleaned=deepcopy(sources)
     for src in cleaned:
         if src['label']=='Broadly European':
@@ -98,6 +98,7 @@ def refresh_latam_sources(panel, sources):
     old_med={'Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'}
     updated=[]
     split_jew=False
+    separate_druze=False
     for src in cleaned:
         pops=set(src['populations'])
         if latin and src in ib:
@@ -118,14 +119,23 @@ def refresh_latam_sources(panel, sources):
                 old_jew,old_jew|{'Moroccan_Jew.HO','Tunisian_Jew.HO'}):
             src=jewish_source()
             split_jew=True
+            separate_druze=True
+        elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)|{'Druze.HO'}:
+            src=jewish_source()
+            separate_druze=True
         updated.append(src)
     if split_jew:
-        # Druze must occur in only one source in the Middle East preset.
-        levant={'Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'}
+        if not any(s['label']=='Judeu Ashkenazi' for s in updated):
+            updated.append(ashkenazi_source())
+    if separate_druze:
+        # Keep the non-Jewish comparison distinct; reuse the established Levant
+        # source in Middle East models, and avoid duplicating custom controls.
+        levant={'Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'}
         for src in updated:
             if src['label']=='Levantino' and set(src['populations'])==levant:
-                src['populations'].remove('Druze.HO')
-        updated.append(ashkenazi_source())
+                src['populations'].insert(0,'Druze.HO')
+        if not any('Druze.HO' in s['populations'] for s in updated):
+            updated.append(levantine_comparison_source())
     if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
         updated.append(deepcopy(defaults[med_label]))
     if latin and all(s['label'] in defaults for s in updated):

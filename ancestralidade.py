@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.7.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.8.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.7.1'
+VERSION = '1.8.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -46,13 +46,18 @@ def european_sources(catalog):
         source('Broadly Northern European — proxy',['Orcadian.HO','French_Brittany.HO','Norwegian.HO'],'Europeu')]
 
 
+JEWISH_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO',
+                      'Moroccan_Jew.HO','Tunisian_Jew.HO']
+
+
 def jewish_source():
-    # Druze is an explicitly requested non-Jewish comparison proxy.
-    # This heterogeneous pool is not a validated Sephardic/Mizrahi reference.
-    return source('Judeu Sefardita/Mizharim',
-        ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO',
-         'Moroccan_Jew.HO','Tunisian_Jew.HO','Druze.HO'],
-        'Ásia Ocidental e Norte da África')
+    # Only actually Jewish reference populations belong in this pool. Regional
+    # heterogeneity still prevents treating it as a validated genealogical test.
+    return source('Judeu Sefardita/Mizharim',JEWISH_POPULATIONS,'Ásia Ocidental e Norte da África')
+
+
+def levantine_comparison_source():
+    return source('Levante — proxy druso',['Druze.HO'],'Ásia Ocidental e Norte da África')
 
 
 def ashkenazi_source():
@@ -73,8 +78,8 @@ LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
-JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+JEWISH_PROXY_NOTE = 'Sefardita/Mizharim usa somente referências judaicas, ainda heterogêneas. Druze é uma comparação levantina não judaica separada. Ashkenazi tem apenas oito referências; afinidade com populações europeias e mediterrâneas próximas pode gerar atribuições ambíguas. Os pesos não confirmam origem genealógica judaica.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=40). Levante — proxy druso: comparação não judaica separada (n=39). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -93,15 +98,15 @@ def presets(catalog):
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
-        source('Norte da África',['Moroccan.HO'],mena),jewish_source()]
+        source('Norte da África',['Moroccan.HO'],mena),jewish_source(),levantine_comparison_source()]
     north=eu+[ashkenazi_source()]+africa+[
         source('Marrocos',['Moroccan.HO'],mena),
         source('Mozabita',['Mozabite.HO'],mena),
         source('Saaraui',['Saharawi.HO'],mena),
-        source('Egípcio',['Egyptian.HO'],mena),jewish_source()]
+        source('Egípcio',['Egyptian.HO'],mena),jewish_source(),levantine_comparison_source()]
     middle=eu+[ashkenazi_source()]+africa+[
         source('Árabe peninsular — proxy beduíno',['BedouinA.HO','BedouinB.HO'],mena),
-        source('Levantino',['Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
+        source('Levantino',['Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
         source('Iraniano',['Iranian.HO','Iranian_Persian_Shiraz.HO'],mena),
         source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
         source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),

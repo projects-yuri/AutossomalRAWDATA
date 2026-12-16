@@ -1,0 +1,69 @@
+"""Reference identity and sensitivity mechanics; no personal ancestry targets."""
+from copy import deepcopy
+from pathlib import Path
+import unittest
+
+from ancestralidade import Panel, JEWISH_POPULATIONS, simulated_raw
+from diagnosticos import jewish_variants, compare_jewish
+from modelos import refresh_latam_sources
+
+ROOT=Path(__file__).resolve().parents[1]
+
+
+class JewishReferenceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
+
+    def test_only_jewish_populations_enter_jewish_pools_in_every_preset(self):
+        p=self.panel
+        for sources in p.models.values():
+            p.validate_sources(sources)
+            group=next(s for s in sources if s['label']=='Judeu Sefardita/Mizharim')
+            self.assertEqual(group['populations'],JEWISH_POPULATIONS)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),40)
+            ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
+            self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
+            self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)
+            druze=[s for s in sources if 'Druze.HO' in s['populations']]
+            self.assertEqual(len(druze),1)
+            self.assertNotIn('Judeu',druze[0]['label'])
+
+    def test_known_previous_pool_migrates_without_changing_custom_jewish_selection(self):
+        current=self.panel.models['América Latina'];old=deepcopy(current)
+        old=[s for s in old if s['label']!='Levante — proxy druso']
+        next(s for s in old if s['label']=='Judeu Sefardita/Mizharim')['populations'].append('Druze.HO')
+        original=deepcopy(old)
+        self.assertEqual(refresh_latam_sources(self.panel,old),current)
+        self.assertEqual(old,original)
+        custom=deepcopy(old)
+        next(s for s in custom if s['label']=='Judeu Sefardita/Mizharim')['populations']=['Turkish_Jew.HO']
+        self.assertEqual(refresh_latam_sources(self.panel,custom),custom)
+
+    def test_comparison_changes_only_jewish_pool_and_levantine_control(self):
+        sources=self.panel.models['América Latina'];original=deepcopy(sources)
+        for _,variant in jewish_variants(sources):
+            self.panel.validate_sources(variant)
+            other=lambda s:[r for r in s if r['label'] not in ('Judeu Sefardita/Mizharim','Levante — proxy druso')]
+            self.assertEqual(other(variant),other(sources))
+        self.assertEqual(sources,original)
+        custom=deepcopy(sources)
+        next(s for s in custom if s['label']=='Judeu Sefardita/Mizharim')['populations']=['Turkish_Jew.HO']
+        with self.assertRaises(ValueError):jewish_variants(custom)
+
+    def test_real_sensitivity_runs_on_identical_snps_and_preserves_main_config(self):
+        raw=b'\n'.join(simulated_raw(self.panel).splitlines()[:3003])+b'\n'
+        config=dict(sources=deepcopy(self.panel.models['América Latina']),build='37',
+                    spacing_cm=.02,generations=8,reference_min_coverage=.8)
+        original=deepcopy(config)
+        result=compare_jewish(self.panel,raw,config)
+        self.assertEqual(config,original)
+        self.assertEqual(len({r['qc']['analyzed_loci_sha256'] for r in result['analyses']}),1)
+        self.assertEqual(len(result['rows']),3)
+        for r in result['rows']:
+            self.assertAlmostEqual(r['jewish_total'],r['ashkenazi']+r['sephardic_mizrahi'])
+        for name in ('ashkenazi','sephardic_mizrahi','jewish_total'):
+            self.assertEqual(result['sensitivity_range'][name],[min(r[name] for r in result['rows']),
+                                                             max(r[name] for r in result['rows'])])
+
+
+if __name__=='__main__':unittest.main()

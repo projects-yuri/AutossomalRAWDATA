@@ -27,7 +27,7 @@ class StreamlitTests(unittest.TestCase):
 
     def test_initial_view_and_missing_raw(self):
         at=self.app()
-        self.assertEqual(len(at.session_state.sources),12)
+        self.assertEqual(len(at.session_state.sources),13)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
         self.assertEqual(len(at.dataframe[0].value),180)
@@ -35,7 +35,7 @@ class StreamlitTests(unittest.TestCase):
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),12)
+        self.assertEqual(len(at.session_state.sources),13)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result
@@ -52,6 +52,15 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(at.session_state.result,original)
         self.assertEqual(at.session_state.bantu_comparison,diagnostic)
 
+        jewish=dict(rows=[dict(variant='Judaicas e comparação levantina',ashkenazi=.5,
+            sephardic_mizrahi=2.,jewish_total=2.5,levantine=1.,snps=result['qc']['n_snps'])])
+        with patch('diagnosticos.compare_jewish',return_value=jewish) as compare:
+            self.click(at,'Executar comparação judaica')
+            compare.assert_called_once()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state.result,original)
+        self.assertEqual(at.session_state.jewish_comparison,jewish)
+
         next(t for t in at.text_input if t.label=='Nome no relatório').set_value('Nome alterado').run()
         self.assertTrue(any('análise anterior' in w.value for w in at.warning))
         self.assertTrue(next(b for b in at.button if b.label=='Executar comparação bantu').disabled)
@@ -59,6 +68,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertIsNone(at.session_state.result)
         self.assertIsNone(at.session_state.demo_raw)
         self.assertIsNone(at.session_state.bantu_comparison)
+        self.assertIsNone(at.session_state.jewish_comparison)
 
     def test_raw_upload_and_separate_session(self):
         at=self.app()
@@ -79,7 +89,7 @@ class StreamlitTests(unittest.TestCase):
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),12)
+        self.assertEqual(len(at.session_state.sources),13)
         self.assertEqual(at.session_state.spacing_cm,.05)
         self.assertEqual(at.session_state.build,'37')
         at.selectbox(key='known_pop').select('Japanese.HO')
