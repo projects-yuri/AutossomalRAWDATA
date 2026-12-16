@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.5.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.5.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -43,11 +43,16 @@ def european_sources(catalog):
 
 
 def jewish_source():
-    # A user-selected heterogeneous Jewish pool, explicitly not a validated
-    # Sephardic reference. No Lebanese Jewish group exists in this panel.
-    return source('Judeu sefardita — proxy judaico amplo',
-        ['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'],
+    # Druze is an explicitly requested non-Jewish comparison proxy.
+    # This heterogeneous pool is not a validated Sephardic/Mizrahi reference.
+    return source('Judeu Sefardita/Mizharim',
+        ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO',
+         'Moroccan_Jew.HO','Tunisian_Jew.HO','Druze.HO'],
         'Ásia Ocidental e Norte da África')
+
+
+def ashkenazi_source():
+    return source('Judeu Ashkenazi',['Jew_Ashkenazi.HO'],'Europeu')
 
 
 def demonstration_sources(catalog):
@@ -60,12 +65,12 @@ LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
     'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO']
 LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','EnglishV66_English',
     'EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon']
-LATAM_MEDITERRANEAN_POPULATIONS = ['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO',
-    'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
-DISPLAY_NOTE = 'Valores abaixo de 0,01% aparecem em branco; os valores integrais permanecem no JSON de auditoria, sem renormalização.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: Grécia e Itália (n=73). Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Proxy judaico amplo: inclui também judeus marroquinos e tunisianos (n=48), sem validação como referência sefardita. Faltam portugueses modernos, Açores, Madeira e Ghana.'
+DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados; os demais aparecem em ordem decrescente dentro de cada grupo. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
+JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Costa da Mina: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -77,22 +82,22 @@ def presets(catalog):
     latin=[
         source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Broadly European',broad,'Europeu'),
-        source('Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
-        source('Costa da Mina',['Yoruba.HO','Igbo.DG'],'Subsaariano'),
+        source('Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
+        source('Costa da Mina',['Yoruba.HO','ESN.HO'],'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',['BantuKenya.HO','LWK.HO','Luhya.HO']+sorted(p['id'] for p in catalog if p['id'].startswith('Semo2019_') and p['id'] not in ['Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']),'Subsaariano'),
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
         source('Norte da África',['Moroccan.HO'],mena),jewish_source()]
-    north=eu+africa+[
+    north=eu+[ashkenazi_source()]+africa+[
         source('Marrocos',['Moroccan.HO'],mena),
         source('Mozabita',['Mozabite.HO'],mena),
         source('Saaraui',['Saharawi.HO'],mena),
         source('Egípcio',['Egyptian.HO'],mena),jewish_source()]
-    middle=eu+africa+[
+    middle=eu+[ashkenazi_source()]+africa+[
         source('Árabe peninsular — proxy beduíno',['BedouinA.HO','BedouinB.HO'],mena),
-        source('Levantino',['Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
+        source('Levantino',['Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
         source('Iraniano',['Iranian.HO','Iranian_Persian_Shiraz.HO'],mena),
         source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
         source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),
@@ -438,14 +443,26 @@ def percent(value,language='pt'):
     value_string=f'{value:.2f}%'.replace('.',',')
     return value_string.replace(',','.') if language=='en' else value_string
 
+def report_sections(result):
+    """Visible rows sorted by raw percentage; totals still include hidden rows."""
+    sections=[]
+    for section,color in SECTIONS.items():
+        all_rows=[r for r in result['rows'] if r['section']==section]
+        rows=sorted((r for r in all_rows if r['percent']>=DISPLAY_THRESHOLD),
+                    key=lambda r:-r['percent'])
+        if rows:
+            sections.append((section,color,rows,sum(r['percent'] for r in all_rows)))
+    return sections
+
+
+def report_rows(result):
+    return [r for _,_,rows,_ in report_sections(result) for r in rows]
+
+
 def _render_html_pt(result,language='pt'):
     esc=html.escape
     cards=[]
-    for section,color in SECTIONS.items():
-        rows=[r for r in result['rows'] if r['section']==section]
-        if not rows:
-            continue
-        total=sum(r['percent'] for r in rows)
+    for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total,language))}</b></div>'
         body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(r["source"])}</strong>'
                      f'<small>{esc(reference_description(r,result,language=language))}</small></div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
@@ -464,7 +481,7 @@ def _render_html_pt(result,language='pt'):
 <h1>{esc(result['name'])}</h1><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
 {warning_box}{''.join(cards)}<footer class="aa-foot"><strong>As proporções dependem do painel e do modelo selecionado.</strong><p>{esc(result['interpretation'])}</p>
-<p>{esc(DISPLAY_NOTE)}</p><p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
+<p>{esc(DISPLAY_NOTE)}</p><p>{esc(JEWISH_PROXY_NOTE)}</p><p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
 
 def render_html(result, language='pt'):
     from copy import deepcopy
@@ -482,16 +499,19 @@ def save_png(result,path,language='pt'):
     from matplotlib.patches import Rectangle
     # Absolute row positions in inches keep long names and many sections legible.
     entries=[]
-    for section,color in SECTIONS.items():
-        rows=[r for r in result['rows'] if r['section']==section]
-        if rows:
-            entries.append(('band',section,color,sum(r['percent'] for r in rows)))
-            for r in rows:
-                entries.append(('row',r,color,r['percent']))
+    for section,color,rows,total in report_sections(result):
+        entries.append(('band',section,color,total))
+        for r in rows:
+            entries.append(('row',r,color,r['percent']))
     title='\n'.join(textwrap.wrap(result['name'],width=45))
     title_lines=max(1,len(title.splitlines()))
     start_y=2.0+.4*(title_lines-1)
-    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+2.2
+    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.'
+    footer+='\n'+JEWISH_PROXY_NOTE+'\n'+DISPLAY_NOTE
+    if result['warnings']:
+        footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
+    footer_height=max(2.2,.8+.24*sum(max(1,len(textwrap.wrap(t(line),width=115))) for line in footer.splitlines()))
+    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+footer_height
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
@@ -513,10 +533,6 @@ def save_png(result,path,language='pt'):
             ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
             ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
     ax.add_patch(Rectangle((0,y+.1),10,height-y,color='#f1f4f8'))
-    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.'
-    footer+='\n'+DISPLAY_NOTE
-    if result['warnings']:
-        footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
     ax.text(.45,y+.42,'\n'.join(textwrap.fill(t(line),width=115) for line in footer.splitlines()),fontsize=9,color=gray,va='top',linespacing=1.8)
     fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
 
@@ -525,8 +541,7 @@ def export_result(result, folder,language='pt'):
     (folder/'relatorio.html').write_text(render_html(result,language=language),encoding='utf-8')
     (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
-    frame=pd.DataFrame(result['rows']);frame['populations']=frame['populations'].map(';'.join)
-    frame.loc[frame['percent'] < DISPLAY_THRESHOLD, 'percent'] = np.nan
+    frame=pd.DataFrame(report_rows(result),columns=['source','section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language)

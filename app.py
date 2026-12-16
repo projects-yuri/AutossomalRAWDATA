@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, DISPLAY_THRESHOLD, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from i18n import LANGUAGES, translate, html_translation
@@ -182,7 +182,7 @@ def app():
         if config_error:
             st.warning(t(config_error))
         st.subheader(t('3. Gere seu relatório'))
-        st.caption(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. Não há referência judaica libanesa. As amostras efetivamente usadas aparecem em cada fonte.'))
+        st.caption(t(JEWISH_PROXY_NOTE))
         if st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or config_error is not None):
             st.session_state.result = None
             st.session_state.downloads = None
@@ -225,7 +225,7 @@ def app():
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                 for warning in result['warnings']:
                     st.warning(t(warning))
-                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): None if r['percent'] < DISPLAY_THRESHOLD else round(r['percent'], 4), t('Referências'): r['reference_n']} for r in result['rows']]), hide_index=True, width='stretch')
+                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
                 st.caption(t('{v0} SNPs usados · {v1} autossomos · otimização convergiu', v0=f"{result['qc']['n_snps']:,}", v1=f"{result['qc']['n_chromosomes']}"))
                 c1, c2 = st.columns(2)
                 c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')
@@ -247,7 +247,7 @@ def app():
         st.write(t('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.'))
         st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
         st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
-        st.write(t('O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. Não há referência judaica libanesa. As amostras efetivamente usadas aparecem em cada fonte.'))
+        st.write(t(JEWISH_PROXY_NOTE))
         st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
         st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))
 if __name__ == '__main__':

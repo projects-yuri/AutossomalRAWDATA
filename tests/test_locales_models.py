@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import numpy as np
 from streamlit.testing.v1 import AppTest
-from ancestralidade import Panel, analyze, simulated_raw, export_result, african_sources, render_html, LATAM_REFERENCE_NOTE, LATAM_BROAD_POPULATIONS, percent
+from ancestralidade import Panel, analyze, simulated_raw, export_result, african_sources, render_html, LATAM_REFERENCE_NOTE, LATAM_BROAD_POPULATIONS, percent, report_rows, report_sections
 from i18n import translate,LANGUAGES
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -24,13 +24,13 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Pima.HO','Mixtec.HO'])
   mena=[s for s in latin if s['section']=='Ásia Ocidental e Norte da África']
   self.assertEqual(len(mena),2)
-  self.assertFalse(any('Lebanese' in pop or 'Druze' in pop for s in mena for pop in s['populations']))
-  jewish=next(s for s in mena if 'proxy judaico' in s['label'])
-  self.assertEqual(set(jewish['populations']),{'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'})
+  self.assertFalse(any('Lebanese' in pop for s in mena for pop in s['populations']))
+  jewish=next(s for s in mena if s['label']=='Judeu Sefardita/Mizharim')
+  self.assertEqual(set(jewish['populations']),{'Druze.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'})
 
  def test_latam_regional_sources_use_actual_references(self):
   p=self.panel;sources=p.models['América Latina']
-  self.assertEqual(len(sources),11)
+  self.assertEqual(len(sources),12)
   groups={s['label']:s for s in sources}
   self.assertIn('Ibérico',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
@@ -41,12 +41,15 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(groups['Broadly European']['populations'],LATAM_BROAD_POPULATIONS)
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Broadly European']['populations']),66)
   self.assertTrue(all(x.startswith('English') for x in groups['Broadly European']['populations']))
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Mediterrâneo']['populations']),73)
-  self.assertEqual(set(groups['Mediterrâneo']['populations']),{'Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'})
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu sefardita — proxy judaico amplo']['populations']),48)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Mediterrâneo']['populations']),37)
+  self.assertEqual(set(groups['Mediterrâneo']['populations']),{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'})
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita/Mizharim']['populations']),79)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
-  self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','Igbo.DG'])
+  self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','ESN.HO'])
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Costa da Mina']['populations']),29)
+  self.assertEqual(groups['Judeu Ashkenazi']['populations'],['Jew_Ashkenazi.HO'])
+  self.assertEqual(groups['Judeu Ashkenazi']['section'],'Europeu')
   self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela'])
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Bantos Ocidentais']['populations']),40)
   self.assertEqual(p.catalog_by_id['Semo2019_Umbundu']['n'],20)
@@ -56,7 +59,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Broadly European']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
   self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)
-  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Irish','German'})
+  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Irish','German','Togo','Benim'})
 
  def test_each_model_runs_and_localized_export_preserves_values(self):
   for model in self.panel.models.values():
@@ -70,7 +73,8 @@ class LocaleModelTests(unittest.TestCase):
     self.assertIn('lang="'+('pt-BR' if lang=='pt' else lang)+'"',page)
     if lang!='pt':
      self.assertNotIn('Composição estimada',page)
-     self.assertNotIn('Judeu sefardita',page)
+     self.assertNotIn('Judeu Sefardita',page)
+     self.assertNotIn('Judeu Ashkenazi',page)
     with tempfile.TemporaryDirectory() as tmp:
      archive=export_result(r,Path(tmp)/'result',language=lang)
      with zipfile.ZipFile(archive) as z:
@@ -80,31 +84,47 @@ class LocaleModelTests(unittest.TestCase):
       self.assertTrue(z.read('ancestralidade.png').startswith(b'\x89PNG'))
    self.assertEqual(r['rows'],values)
 
- def test_small_percentages_are_blank_without_changing_audit_values(self):
+ def test_small_percentages_are_hidden_and_sorted_without_changing_audit_values(self):
   for lang in LANGUAGES:
    self.assertEqual(percent(0,lang),'')
    self.assertEqual(percent(.009999,lang),'')
    self.assertEqual(percent(.01,lang),'0.01%' if lang=='en' else '0,01%')
   sources=[dict(label='Minimum',section='Europeu',populations=['English_Kent.HO']),
+           dict(label='Second',section='Europeu',populations=['Spanish_Andalucia.HO']),
            dict(label='Main',section='Europeu',populations=['Spanish_Galicia.HO'])]
   result=dict(name='Display test',rows=[dict(source=s['label'],section=s['section'],
-              percent=v,reference_n=5,populations=s['populations']) for s,v in zip(sources,[.005,99.995])],
+              percent=v,reference_n=5,populations=s['populations']) for s,v in zip(sources,[.005,20,79.995])],
       warnings=[],interpretation='Exploratory',qc=dict(n_snps=1000,n_chromosomes=22),
       panel=dict(n_snps=28228),reference_manifest=[dict(**s,n=5,
       population_details=[self.panel.catalog_by_id[s['populations'][0]]]) for s in sources],
       config=dict(sources=sources),chromosomes=[])
   original=deepcopy(result)
   page=render_html(result)
-  self.assertIn('<strong>Minimum</strong>',page)
-  self.assertIn('</small></div><b></b>',page)
+  self.assertNotIn('<strong>Minimum</strong>',page)
+  self.assertLess(page.index('<strong>Main</strong>'),page.index('<strong>Second</strong>'))
   with tempfile.TemporaryDirectory() as tmp:
    archive=export_result(result,Path(tmp)/'blank',language='en')
    with zipfile.ZipFile(archive) as z:
     saved=json.loads(z.read('resultado.json'))
     self.assertEqual(saved['rows'],original['rows'])
     records=list(csv.DictReader(io.StringIO(z.read('percentuais.csv').decode())))
-    self.assertEqual(records[0]['percent'],'')
-    self.assertEqual(float(records[1]['percent']),99.995)
+    self.assertEqual([r['source'] for r in records],['Main','Second'])
+    self.assertEqual(float(records[0]['percent']),79.995)
+    self.assertEqual(float(records[1]['percent']),20)
+  self.assertEqual(result,original)
+
+ def test_visible_order_threshold_boundary_and_empty_sections(self):
+  result={'rows':[dict(source=n,section=s,percent=v) for n,s,v in [
+      ('Broad','Europeu',6.26),('Iberian','Europeu',34.06),('Mediterranean','Europeu',9.02),
+      ('Tiny','Europeu',.005),('Boundary','Subsaariano',.01),
+      ('Tie first','Subsaariano',4),('Tie second','Subsaariano',4),
+      ('Hidden section','Oceania',.001)]]}
+  original=deepcopy(result)
+  self.assertEqual([r['source'] for r in report_rows(result)],
+      ['Iberian','Mediterranean','Broad','Tie first','Tie second','Boundary'])
+  sections=report_sections(result)
+  self.assertEqual([s[0] for s in sections],['Europeu','Subsaariano'])
+  self.assertAlmostEqual(sections[0][3],34.06+9.02+6.26+.005)
   self.assertEqual(result,original)
 
  def test_language_switch_keeps_custom_population_selection(self):

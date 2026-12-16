@@ -34,13 +34,15 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European apenas com ingleses disponíveis; Mediterrâneo (Grécia/Itália); Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European apenas com ingleses disponíveis; Mediterrâneo (somente Itália); Ashkenazi separado em Europeu; Costa da Mina; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
 Os modelos antigos Brasil/Global foram substituídos por estas três opções. Modelos JSON antigos continuam importáveis se usarem referências disponíveis e fontes válidas.
 
-**Proxy judaico amplo (n=48):** reúne `Jew_Ashkenazi.HO`, `Turkish_Jew.HO`, `Libyan_Jew.HO`, `Georgian_Jew.HO`, `Iranian_Jew.HO`, `Moroccan_Jew.HO` e `Tunisian_Jew.HO`. A ampliação adiciona 11 referências marroquinas/tunisianas ao grupo anterior de 37; não adiciona populações árabes gerais a uma fonte judaica. O rótulo de apresentação é “Judeu sefardita — proxy judaico amplo”, conforme a hipótese solicitada. Este agrupamento heterogêneo **não é uma referência sefardita validada** e não transforma qualquer peso MENA em sefardita. Não há judeus libaneses identificados neste painel; amostras libanesas gerais permanecem apenas na fonte levantina do modelo Oriente Médio.
+**Judeu Sefardita/Mizharim (proxy, n=79):** reúne judeus da Turquia, Líbia, Geórgia, Irã, Marrocos e Tunísia (40 pessoas), mais `Druze.HO` (39) como referência de comparação solicitada. **Druze não é uma amostra judaica.** O agrupamento é heterogêneo e não constitui um painel sefardita/mizrahi validado; o peso resultante não confirma ascendência judaica. O rótulo “Mizharim” segue a grafia solicitada na interface portuguesa.
+
+**Judeu Ashkenazi (n=8):** usa exclusivamente `Jew_Ashkenazi.HO`, em uma fonte própria da seção “Europeu”. Essa população foi retirada do grupo anterior, sem sobreposição. As duas fontes são incluídas nos três modelos. No modelo Oriente Médio, Druze foi removido da fonte Levantino para ficar somente no proxy solicitado; as outras referências levantinas permanecem nessa fonte.
 
 **América Latina — referências efetivas e lacunas:**
 
@@ -48,19 +50,20 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 |---|---|---|
 | Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
 | Broadly European | Apenas ingleses modernos: English, Cornwall, Kent e Cornwall/Devon; **n=66** | Irlandeses e alemães modernos solicitados ainda ausentes; sem substituição por franceses, nórdicos, antigos ou CEU |
-| Mediterrâneo | Greek, Greek Central Macedonia, Greek WGA, Italian North, Italian Calabria e Sicilian; **n=73** | Não é uma estimativa nacional; outros italianos disponíveis para seleção manual |
-| Costa da Mina | Yoruba + Igbo | Ghana não está disponível |
+| Mediterrâneo | Italian North, Italian Calabria e Sicilian; **n=37** | Sem referências gregas no padrão |
+| Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
+| Costa da Mina | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
 | Bantos Orientais | BantuKenya, LWK e Luhya (n=14) + doze grupos de Moçambique (n=161), **n=175** | — |
 | Caçadores-coletores da África Central | Biaka + Mbuti | — |
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
-| Judeu sefardita — proxy judaico amplo | Mesmo grupo heterogêneo descrito acima | Não é uma referência sefardita validada |
+| Judeu Sefardita/Mizharim | Seis populações judaicas + Druze, conforme descrito acima; **n=79** | Proxy não validado; Druze é referência não judaica |
 
-As referências ausentes não são substituídas ou renomeadas silenciosamente. Na versão 1.5.0, “Broadly European” usa somente ingleses: 10 HO e 56 indivíduos modernos adicionais do arquivo original, após excluir dez duplicatas HO/DG. Irlanda e Alemanha permanecem como lacunas explícitas. O terceiro componente europeu, “Mediterrâneo”, reúne Grécia e Itália sem compartilhar populações com as outras fontes. Os bantos ocidentais incluem agora também Nyaneka e Ganguela; Kongo permanece com somente um indivíduo. O proxy judaico foi ampliado com judeus marroquinos e tunisianos nos três modelos. Nenhum percentual foi fixado, transferido ou calibrado para uma pessoa.
+Na versão 1.5.1, Mediterrâneo usa somente Itália; Costa da Mina usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim inclui Druze e separa Ashkenazi. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
 
-Valores **estritamente abaixo de 0,01%** ficam com o campo percentual vazio no relatório HTML/PNG, na tabela da interface e em `percentuais.csv`. As linhas permanecem presentes. Nenhum valor é zerado ou redistribuído: totais continuam calculados com os valores originais. `resultado.json` e `cromossomos.csv` preservam os valores numéricos integrais para auditoria.
+Componentes **estritamente abaixo de 0,01% não aparecem listados** no HTML, PNG, tabela da interface ou `percentuais.csv`. Grupos sem componentes visíveis também são ocultados. Dentro de cada grupo, os componentes aparecem do maior para o menor, com desempate estável. Os cabeçalhos mantêm os totais originais, incluindo os pequenos valores ocultos. Nada é zerado ou redistribuído. `resultado.json` e `cromossomos.csv` preservam todos os valores numéricos integrais para auditoria; por isso, a soma das linhas visíveis pode diferir ligeiramente dos totais originais.
 
 O rótulo “Ibérico” reúne 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Os 416 canários de 2018 continuam disponíveis para escolha manual e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
 

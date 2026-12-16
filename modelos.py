@@ -57,43 +57,61 @@ def config_bytes(config):
 
 
 def refresh_latam_sources(panel, sources):
-    """Upgrade recognizable Latin defaults; preserve custom reference selections."""
+    """Upgrade known preset pools; preserve custom selections and reject collisions."""
+    from ancestralidade import jewish_source, ashkenazi_source
     cleaned=deepcopy(sources)
     defaults={s['label']:s for s in panel.models['América Latina']}
     mainland=set(european_sources(panel.catalog)[0]['populations'])
-    old_broad95={'English_Cornwall.HO','English_Kent.HO','French.HO',
-                 'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO'}
-    old_pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
+    broad95={'English_Cornwall.HO','English_Kent.HO','French.HO',
+             'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO'}
+    pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
-        and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO']}
-    old_ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
-            and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
-    old_broad=[s for s in cleaned if s['label']=='Broadly European'
-               and set(s['populations']) in (old_pan,old_broad95)]
-    if not (old_ib and old_broad):
+        and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
+    latin=any(s['label']=='Broadly European' for s in cleaned)
+    ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
+        and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
+    broad=[s for s in cleaned if s['label']=='Broadly European'
+        and set(s['populations']) in (pan,broad95,set(defaults['Broadly European']['populations']))]
+    if latin and not (ib and broad):
         return cleaned
-    mediterranean=defaults['Mediterrâneo']
-    # Never silently move Mediterranean populations out of a custom source.
-    if any(set(s['populations']) & set(mediterranean['populations'])
-           for s in cleaned if s not in old_broad):
-        return cleaned
-    old_west={'Kongo.DG','Semo2019_Umbundu'}
     old_jew={'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'}
+    old_med={'Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'}
     updated=[]
+    split_jew=False
     for src in cleaned:
-        if src in old_ib:
+        pops=set(src['populations'])
+        if latin and src in ib:
             src=deepcopy(defaults['Ibérico'])
-        elif src in old_broad:
-            updated.extend([deepcopy(defaults['Broadly European']),deepcopy(mediterranean)])
+        elif latin and src in broad:
+            src=deepcopy(defaults['Broadly European'])
+        elif latin and src['label']=='Ibérico — Atlântico' and all(
+                p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in pops):
             continue
-        elif src['label']=='Ibérico — Atlântico' and all(
-                p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in src['populations']):
-            continue
-        elif ((src['label']=='Bantos Ocidentais' and set(src['populations'])==old_west)
-              or (src['label']=='Judeu sefardita — proxy judaico amplo' and set(src['populations'])==old_jew)):
-            candidate=defaults[src['label']]
-            added=set(candidate['populations'])-set(src['populations'])
-            if not any(added & set(other['populations']) for other in cleaned if other is not src):
-                src=deepcopy(candidate)
+        elif latin and src['label']=='Mediterrâneo' and pops==old_med:
+            src=deepcopy(defaults['Mediterrâneo'])
+        elif latin and src['label']=='Costa da Mina' and pops=={'Yoruba.HO','Igbo.DG'}:
+            src=deepcopy(defaults['Costa da Mina'])
+        elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
+            src=deepcopy(defaults['Bantos Ocidentais'])
+        elif src['label']=='Judeu sefardita — proxy judaico amplo' and pops in (
+                old_jew,old_jew|{'Moroccan_Jew.HO','Tunisian_Jew.HO'}):
+            src=jewish_source()
+            split_jew=True
         updated.append(src)
+    if split_jew:
+        # Druze must occur in only one source in the Middle East preset.
+        levant={'Druze.HO','Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'}
+        for src in updated:
+            if src['label']=='Levantino' and set(src['populations'])==levant:
+                src['populations'].remove('Druze.HO')
+        updated.append(ashkenazi_source())
+    if latin and not any(s['label']=='Mediterrâneo' for s in updated):
+        updated.append(deepcopy(defaults['Mediterrâneo']))
+    if latin and all(s['label'] in defaults for s in updated):
+        order={label:i for i,label in enumerate(defaults)}
+        updated.sort(key=lambda s:order[s['label']])
+    try:
+        panel.validate_sources(updated)
+    except ValueError:
+        return cleaned
     return updated

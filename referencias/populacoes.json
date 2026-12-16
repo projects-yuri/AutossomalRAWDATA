@@ -207,7 +207,7 @@
   },
   {
     "id": "ESN.HO",
-    "label": "ESN",
+    "label": "Esan (ESN)",
     "region": "Subsaariano",
     "n": 8
   },
@@ -505,8 +505,8 @@
   },
   {
     "id": "Jew_Ashkenazi.HO",
-    "label": "Jew Ashkenazi",
-    "region": "Ásia Ocidental e Norte da África",
+    "label": "Judeu Ashkenazi",
+    "region": "Europeu",
     "n": 8
   },
   {
