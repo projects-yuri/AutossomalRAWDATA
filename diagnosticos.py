@@ -2,9 +2,8 @@
 from copy import deepcopy
 import hashlib
 import numpy as np
-from ancestralidade import analyze, harmonize
+from ancestralidade import analyze, harmonize, LATAM_EASTERN_BANTU_POPULATIONS as KENYA
 
-KENYA = ['BantuKenya.HO', 'LWK.HO', 'Luhya.HO']
 MOZAMBIQUE = ['Semo2019_Bitonga', 'Semo2019_Changana', 'Semo2019_Chopi',
     'Semo2019_Makhuwa', 'Semo2019_Manyika', 'Semo2019_Mwani', 'Semo2019_Ndau',
     'Semo2019_Nyanja', 'Semo2019_Ronga', 'Semo2019_Sena', 'Semo2019_Tswa', 'Semo2019_Yao']
@@ -13,7 +12,7 @@ MOZAMBIQUE = ['Semo2019_Bitonga', 'Semo2019_Changana', 'Semo2019_Chopi',
 def bantu_variants(sources):
     east = next((i for i, s in enumerate(sources) if s['label'] == 'Bantos Orientais'), None)
     west = next((s for s in sources if s['label'] == 'Bantos Ocidentais'), None)
-    if east is None or west is None or set(sources[east]['populations']) != set(KENYA + MOZAMBIQUE):
+    if east is None or west is None or set(sources[east]['populations']) not in (set(KENYA),set(KENYA + MOZAMBIQUE)):
         raise ValueError('O diagnóstico requer as fontes bantu do modelo América Latina padrão.')
     variants=[]
     for label, pops in [('Quênia + Moçambique', KENYA + MOZAMBIQUE),

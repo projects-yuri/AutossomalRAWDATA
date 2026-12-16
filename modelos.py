@@ -61,6 +61,10 @@ def refresh_latam_sources(panel, sources):
     from ancestralidade import jewish_source, ashkenazi_source
     cleaned=deepcopy(sources)
     defaults={s['label']:s for s in panel.models['América Latina']}
+    from diagnosticos import KENYA, MOZAMBIQUE
+    for src in cleaned:
+        if src['label']=='Bantos Orientais' and set(src['populations'])==set(KENYA+MOZAMBIQUE):
+            src['populations']=KENYA.copy()
     mainland=set(european_sources(panel.catalog)[0]['populations'])
     broad95={'English_Cornwall.HO','English_Kent.HO','French.HO',
              'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO'}

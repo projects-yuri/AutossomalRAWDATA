@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.5.2: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.5.3: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.5.2'
+VERSION = '1.5.3'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -66,11 +66,12 @@ LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
 LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','EnglishV66_English',
     'EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon']
 LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
+LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Costa da Mina: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Costa da Mina: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -85,7 +86,7 @@ def presets(catalog):
         source('Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Costa da Mina',['Yoruba.HO','ESN.HO'],'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
-        source('Bantos Orientais',['BantuKenya.HO','LWK.HO','Luhya.HO']+sorted(p['id'] for p in catalog if p['id'].startswith('Semo2019_') and p['id'] not in ['Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']),'Subsaariano'),
+        source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),

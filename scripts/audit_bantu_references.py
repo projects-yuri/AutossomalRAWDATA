@@ -1,6 +1,6 @@
 """Population holdout diagnostic, not validation on admixed people or of the HMM.
 
-Compare the existing individual-pooled East Bantu source with equal Kenya /
+Compare the historical 1.5.2 individual-pooled East Bantu source with equal Kenya /
 Mozambique regional frequencies. Each evaluated population is excluded from
 training first. Both alternatives use the same markers for each holdout.
 No personal genotypes, commercial percentages, or expected weights are used.
@@ -17,7 +17,7 @@ from scipy.optimize import minimize
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ancestralidade import Panel
 
-KENYA = ['BantuKenya.HO', 'LWK.HO', 'Luhya.HO']
+from diagnosticos import KENYA, MOZAMBIQUE
 
 
 def verify_original_counts(panel, prefix):
@@ -83,6 +83,8 @@ def evaluate(panel):
     labels = [s['label'] for s in sources]
     west = next(s for s in sources if s['label'] == 'Bantos Ocidentais')
     east = next(s for s in sources if s['label'] == 'Bantos Orientais')
+    # Keep the 1.5.2 audit recipe reproducible after the default switches to Kenya.
+    east['populations'] = KENYA + MOZAMBIQUE
     groups = {p: 'Bantos Ocidentais' for p in west['populations']}
     groups.update({p: 'Bantos Orientais' for p in east['populations']})
     output = []

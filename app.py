@@ -241,7 +241,7 @@ def app():
             with st.expander(t('Comparar referências bantu')):
                 st.caption(t('Compara Quênia + Moçambique, Quênia somente e Moçambique somente, com os mesmos SNPs. O relatório principal permanece independente dessa comparação.'))
                 st.caption(t('A comparação refaz os três ajustes nos SNPs comuns; o cenário completo pode diferir do relatório principal.'))
-                st.caption(t('O grupo oriental tem 14 referências do Quênia e 161 de Moçambique. A auditoria encontrou dificuldade para separar os grupos ocidental e oriental; esta comparação mede sensibilidade, não acurácia.'))
+                st.caption(t('O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.'))
                 try:
                     bantu_variants(result['config']['sources'])
                     eligible = True

@@ -5,6 +5,7 @@ from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES, european_sources
 from modelos import configure_population, validate_config, refresh_latam_sources
+from diagnosticos import KENYA, MOZAMBIQUE
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -89,6 +90,11 @@ class StreamlitTests(unittest.TestCase):
 
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
+        v152=deepcopy(current)
+        next(s for s in v152 if s['label']=='Bantos Orientais')['populations']=KENYA+MOZAMBIQUE
+        previous152=deepcopy(v152)
+        self.assertEqual(refresh_latam_sources(self.panel,v152),current)
+        self.assertEqual(v152,previous152)
         old=deepcopy(current)
         old=[s for s in old if s['label'] not in ('Mediterrâneo','Judeu Ashkenazi')]
         next(s for s in old if s['label']=='Bantos Ocidentais')['populations']=['Kongo.DG','Semo2019_Umbundu']

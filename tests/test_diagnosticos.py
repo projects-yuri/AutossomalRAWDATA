@@ -28,7 +28,7 @@ class DiagnosticTests(unittest.TestCase):
                     self.assertEqual(before, after)
         self.assertEqual(sources, original)
         custom = deepcopy(sources)
-        next(s for s in custom if s['label'] == 'Bantos Orientais')['populations'] = KENYA.copy()
+        next(s for s in custom if s['label'] == 'Bantos Orientais')['populations'] = ['LWK.HO']
         with self.assertRaises(ValueError):
             bantu_variants(custom)
 
