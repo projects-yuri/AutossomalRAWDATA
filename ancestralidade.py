@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.9.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.10.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.9.0'
+VERSION = '1.10.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -47,7 +47,8 @@ def european_sources(catalog):
 
 
 JEWISH_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO',
-                      'Moroccan_Jew.HO','Tunisian_Jew.HO']
+                      'Moroccan_Jew.HO','Tunisian_Jew.HO','Iraqi_Jew.HO',
+                      'Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG']
 
 
 def jewish_source():
@@ -71,7 +72,8 @@ def demonstration_sources(catalog):
 
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
-    'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO']
+    'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO',
+    'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia']
 LATAM_BROAD_POPULATIONS = ['German_GSE73996','Czech.HO']
 LATAM_MEDITERRANEAN_POPULATIONS = ['Tuscany_TSI.DG']
 LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
@@ -79,7 +81,7 @@ LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyane
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Sefardita/Mizharim usa somente referências judaicas, ainda heterogêneas. Druze não participa dos modelos prontos nem da comparação interativa. Ashkenazi tem apenas oito referências; afinidade com populações europeias e mediterrâneas próximas pode gerar atribuições ambíguas. Os pesos não confirmam origem genealógica judaica. Afinidade com a referência italiana também não demonstra origem italiana recente.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Toscani in Italia (TSI), Itália central (n=107), sem Calábria, Sicília ou norte da Itália. É afinidade regional, não confirmação de origem italiana recente. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=40). Druze fora dos modelos prontos. Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 189 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Toscani in Italia (TSI), Itália central (n=107), sem Calábria, Sicília ou norte da Itália. É afinidade regional, não confirmação de origem italiana recente. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=54). Druze fora dos modelos prontos. Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -111,7 +113,8 @@ def presets(catalog):
         source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
         source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),
         source('Norte da África',['Moroccan.HO','Mozabite.HO','Saharawi.HO','Egyptian.HO'],mena),jewish_source()]
-    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle}
+    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle,
+        'América Latina — sem fonte italiana':[s for s in latin if s['label']!='Península Itálica & Mediterrâneo']}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -455,6 +458,9 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
     warnings=[]
+    if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
+            s['label']=='Península Itálica & Mediterrâneo' for s in sources):
+        warnings.append('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.')
     if n<5000:
         warnings.append('Poucos SNPs aproveitados (<5.000); o ajuste pode ser muito instável.')
     if len(np.unique(ch))<20:

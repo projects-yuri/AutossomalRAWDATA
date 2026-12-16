@@ -22,6 +22,7 @@ class ItalianReferenceTests(unittest.TestCase):
         self.assertEqual(record['deduplication']['excluded_duplicate_n'],0)
         for sources in p.models.values():
             p.validate_sources(sources)
+            if sources==p.models['América Latina — sem fonte italiana']:continue
             italian=next(s for s in sources if s['label']=='Península Itálica & Mediterrâneo')
             self.assertEqual(italian['populations'],['Tuscany_TSI.DG'])
             self.assertFalse(any('Druze.HO' in s['populations'] for s in sources))

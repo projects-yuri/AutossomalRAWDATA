@@ -20,7 +20,7 @@ class JewishReferenceTests(unittest.TestCase):
             p.validate_sources(sources)
             group=next(s for s in sources if s['label']=='Judeu Sefardita/Mizharim')
             self.assertEqual(group['populations'],JEWISH_POPULATIONS)
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),40)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),54)
             ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
             self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)

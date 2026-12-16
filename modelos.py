@@ -96,8 +96,9 @@ def refresh_latam_sources(panel, sources):
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
     latin=any(s['label'] in broad_labels for s in cleaned)
+    previous_iberian=set(defaults['Ibérico']['populations'])-{'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}
     ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
-        and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
+        and set(s['populations']) in (mainland,previous_iberian,set(defaults['Ibérico']['populations']))]
     broad=[s for s in cleaned if s['label'] in broad_labels
         and set(s['populations']) in (pan,pan-{'German_GSE73996'},pan-{'Tuscany_TSI.DG'},
             pan-{'German_GSE73996','Tuscany_TSI.DG'},broad95,english66,set(defaults[broad_label]['populations']))]
@@ -124,6 +125,8 @@ def refresh_latam_sources(panel, sources):
             src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
             src=deepcopy(defaults['Bantos Ocidentais'])
+        elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}:
+            src=jewish_source()
         elif src['label']=='Judeu sefardita — proxy judaico amplo' and pops in (
                 old_jew,old_jew|{'Moroccan_Jew.HO','Tunisian_Jew.HO'}):
             src=jewish_source()
@@ -132,7 +135,7 @@ def refresh_latam_sources(panel, sources):
     if split_jew:
         if not any(s['label']=='Judeu Ashkenazi' for s in updated):
             updated.append(ashkenazi_source())
-    if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
+    if latin and split_jew and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
         updated.append(deepcopy(defaults[med_label]))
     if latin and all(s['label'] in defaults for s in updated):
         order={label:i for i,label in enumerate(defaults)}

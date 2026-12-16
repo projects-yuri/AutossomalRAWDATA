@@ -42,12 +42,15 @@ def unique_groups(fam, existing, requested=REQUESTED):
     return groups
 
 
-def extend(prefix, requested=REQUESTED, version='1.4.2', metadata_key='european_extension'):
+def extend(prefix, requested=REQUESTED, version='1.4.2', metadata_key='european_extension', regions=None):
     prefix = Path(prefix)
     folder = ROOT / 'referencias'
     path = folder / 'painel_contagens.npz'
     catalog = json.loads((folder / 'populacoes.json').read_text())
     existing = {p['id'] for p in catalog}
+    # Imported catalog IDs can differ from the source family names. Include
+    # their original families so a later extension cannot reuse their people.
+    represented = existing | {p['original_population'] for p in catalog if 'original_population' in p}
     if all(p in existing for p, _, _ in requested):
         return
     if any(p in existing for p, _, _ in requested):
@@ -71,7 +74,7 @@ def extend(prefix, requested=REQUESTED, version='1.4.2', metadata_key='european_
     bed = np.memmap(prefix.with_suffix('.bed'), dtype=np.uint8, offset=3,
                     mode='r', shape=(len(bim), stride))
     audit = []
-    for pop, family, label, ids, dedup in unique_groups(fam, existing, requested):
+    for pop, family, label, ids, dedup in unique_groups(fam, represented, requested):
         ids = np.array(ids)
         bits = (bed[np.ix_(rows, ids // 4)] >> (2 * (ids % 4))) & 3
         ac = np.array([2, 0, 1, 0], dtype=np.uint16)[bits].sum(1, dtype=np.uint16)
@@ -79,7 +82,7 @@ def extend(prefix, requested=REQUESTED, version='1.4.2', metadata_key='european_
         data['ac'] = np.column_stack([data['ac'], ac])
         data['called'] = np.column_stack([data['called'], called])
         data['populations'] = np.append(data['populations'], pop)
-        catalog.append(dict(id=pop, label=label, region='Europeu', n=len(ids),
+        catalog.append(dict(id=pop, label=label, region=(regions or {}).get(pop,'Europeu'), n=len(ids),
                             source='AADR v66 — original HO subset', original_population=family,
                             deduplication=dedup))
         audit.append(dict(id=pop, original_population=family, n=len(ids), **dedup))

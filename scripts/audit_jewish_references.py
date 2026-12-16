@@ -15,11 +15,16 @@ from ancestralidade import Panel
 root=Path(__file__).resolve().parents[1];p=Panel(root/'referencias')
 # Preserve the v1.8 historical audit recipe offline. These Druze-containing
 # controls are never offered by the active app or its current presets.
-from ancestralidade import JEWISH_POPULATIONS, levantine_comparison_source
+from ancestralidade import levantine_comparison_source
 baseline=deepcopy(p.models['América Latina'])
 next(s for s in baseline if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Italian_Calabria.HO','Sicilian.HO']
+for s in baseline:
+    if s['label']=='Ibérico':
+        s['populations']=[x for x in s['populations'] if x not in {'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}]
+    if s['label']=='Judeu Sefardita/Mizharim':
+        s['populations']=['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO']
 historical=deepcopy(baseline)
-next(s for s in historical if s['label']=='Judeu Sefardita/Mizharim')['populations']=JEWISH_POPULATIONS+['Druze.HO']
+next(s for s in historical if s['label']=='Judeu Sefardita/Mizharim')['populations']=['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO','Druze.HO']
 variants=[('Pool histórico com Druze',historical),('Somente referências judaicas',baseline),
           ('Judaicas e comparação levantina',deepcopy(baseline)+[levantine_comparison_source()])]
 holdouts=['Spanish_Andalucia.HO','Spanish_Galicia.HO','Spanish_Extremadura.HO','Spanish_Valencia.HO','Sicilian.HO','Italian_Calabria.HO','Italian_North.HO','French.HO','Greek.HO','Druze.HO','Turkish_Jew.HO','Libyan_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO']

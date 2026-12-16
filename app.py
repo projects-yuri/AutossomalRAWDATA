@@ -140,6 +140,9 @@ def app():
                     st.error(t(str(e)))
         if st.session_state.preset == 'América Latina':
             st.info(t(LATAM_REFERENCE_NOTE))
+        if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
+                s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
+            st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
         st.subheader(t('2. Revise as fontes'))
         epoch = f'{st.session_state.editor_epoch}_{lang}'
         sources = st.session_state.sources

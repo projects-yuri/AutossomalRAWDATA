@@ -73,7 +73,7 @@ def jewish_variants(sources):
     next(s for s in clean if s['label']==label)['populations']=JEWISH_POPULATIONS.copy()
     mediterranean=deepcopy(clean)
     next(s for s in mediterranean if s['label']==label)['populations']=[
-        'Turkish_Jew.HO','Libyan_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO']
+        'Turkish_Jew.HO','Libyan_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO']
     without_ash=[deepcopy(s) for s in clean if s['label']!='Judeu Ashkenazi']
     return [('Padrão sem Druze',clean),('Referência judaica mediterrânea',mediterranean),
             ('Sem referência Ashkenazi',without_ash)]

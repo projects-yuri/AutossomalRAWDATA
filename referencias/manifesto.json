@@ -1,14 +1,14 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2574,
-  "n_populations": 181,
+  "n_individuals": 2599,
+  "n_populations": 188,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "a6c83d2b78c217278e43e7e393ee7bbb27ea1cf2fed013d99edac036dc0cfa67",
+  "panel_sha256": "14387d34e4a6795729104e66f62442dfdca3b4c1fcc4082cbd4b9eca920447a8",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -242,6 +242,69 @@
       }
     ],
     "individuals_added": 107,
+    "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
+  },
+  "iberian_jewish_extension": {
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "groups": [
+      {
+        "id": "IberiaV66_Castilla_la_Mancha",
+        "original_population": "Spanish_Castilla_la_Mancha.DG",
+        "n": 1,
+        "original_family_n": 4,
+        "excluded_duplicate_n": 3,
+        "normalized_ids_sha256": "8f53284fb796fb4f889459b0c9ab993780de708dc160e12600db122d69d15c5e"
+      },
+      {
+        "id": "IberiaV66_Catalonia",
+        "original_population": "Spanish_Catalonia.DG",
+        "n": 5,
+        "original_family_n": 10,
+        "excluded_duplicate_n": 5,
+        "normalized_ids_sha256": "d7a564391ce651b4a07612f3e9ef936ea330d9c010f9d6effb2dc09611085ef7"
+      },
+      {
+        "id": "IberiaV66_Murcia",
+        "original_population": "Spanish_Murcia.DG",
+        "n": 2,
+        "original_family_n": 6,
+        "excluded_duplicate_n": 4,
+        "normalized_ids_sha256": "e3f2ee4f74bb9962012b32ea3f32e1e7f4c4b628ff4fdef56c3a7ec724a7c9c8"
+      },
+      {
+        "id": "IberiaV66_Valencia",
+        "original_population": "Spanish_Valencia.DG",
+        "n": 9,
+        "original_family_n": 15,
+        "excluded_duplicate_n": 6,
+        "normalized_ids_sha256": "0f206cfcc2d18d8fdb2414d15af5cd8e562fa3f22d1a6f764f5ff80829e91d0e"
+      },
+      {
+        "id": "Jew_Libyan.HO",
+        "original_population": "Jew_Libyan.HO",
+        "n": 4,
+        "original_family_n": 4,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "536b751934160be925940ba327149f8c78776a59d52112b2d26d3000224dfb10"
+      },
+      {
+        "id": "Jew_Moroccan.HO",
+        "original_population": "Jew_Moroccan.HO",
+        "n": 2,
+        "original_family_n": 2,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "0c61c8ad4f408151a4edbb6adbe6a1d76db5fd57153f17da900e983a70e92a1c"
+      },
+      {
+        "id": "Jew_Iraqi.DG",
+        "original_population": "Jew_Iraqi.DG",
+        "n": 2,
+        "original_family_n": 2,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "57240301fb03c72f1c6f97186e1fb5fe6d20ca4d1178479a78b62b1b9b59f717"
+      }
+    ],
+    "individuals_added": 25,
     "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
   }
 }

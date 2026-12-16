@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.9.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.10.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -29,7 +29,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **181 populações**, provenientes de **2.574 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
+- **188 populações**, provenientes de **2.599 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
@@ -42,7 +42,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 Os modelos antigos Brasil/Global foram substituídos por estas três opções. Modelos JSON antigos continuam importáveis se usarem referências disponíveis e fontes válidas.
 
-**Judeu Sefardita/Mizharim (proxy, n=40):** reúne somente as seis populações judaicas disponíveis da Turquia, Líbia, Geórgia, Irã, Marrocos e Tunísia. O grupo permanece heterogêneo e seu peso não confirma ascendência genealógica. A grafia “Mizharim” segue o rótulo português da interface.
+**Judeu Sefardita/Mizharim (proxy, n=54):** reúne referências judaicas da Turquia, Líbia, Geórgia, Irã, Marrocos, Tunísia e Iraque, em dez grupos de origem. O grupo permanece heterogêneo e seu peso não confirma ascendência genealógica. A grafia “Mizharim” segue o rótulo português da interface.
 
 **Judeu Ashkenazi (n=8):** usa exclusivamente `Jew_Ashkenazi.HO`, em uma fonte europeia separada. O tamanho é pequeno e a afinidade compartilhada com populações europeias e mediterrâneas limita a especificidade do coeficiente; não existe teto, fator de redução ou transferência manual para Ibérico.
 
@@ -52,7 +52,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
+| Ibérico | 189 continentais + 2 canários HO; **n=191** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Toscani in Italia (TSI), Itália central; **n=107** | Coorte inteira, sem seleção por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
@@ -63,7 +63,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
-| Judeu Sefardita/Mizharim | Seis populações judaicas; **n=40** | Proxy heterogêneo, sem validação genealógica |
+| Judeu Sefardita/Mizharim | Dez grupos de referência judaica; **n=54** | Proxy heterogêneo, sem validação genealógica |
 
 Desde a versão 1.9.0, Península Itálica & Mediterrâneo usa Toscani in Italia (TSI); Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina; na 1.9.0, foi removido dos modelos prontos e dos cenários interativos, preservando as contagens originais no catálogo. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
 
@@ -209,3 +209,30 @@ A comparação de frequências públicas em `referencias/auditoria_italiana.json
 Druze não participa dos padrões ou dos três cenários interativos atuais: padrão sem Druze, referência judaica mediterrânea, e controle sem Ashkenazi. O controle sem Ashkenazi exibe ausência de referência como traço, não como estimativa zero; não entra na faixa de sensibilidade dos cenários que contêm as duas referências. O ganho de verossimilhança ao incluir Ashkenazi é um controle de ajuste e não confirmação genealógica. Receitas históricas offline que usam Druze estão explicitamente isoladas da comparação atual.
 
 Configurações antigas e modelos importados removem Druze, inclusive do antigo grupo levantino separado. Os pools italianos padrão conhecidos migram para TSI; as demais seleções personalizadas são preservadas.
+
+
+### Ampliação ibérica e judaica (v1.10.0)
+
+Inclui os 17 indivíduos continentais ainda não representados nas famílias modernas
+Castilla-La Mancha, Catalonia, Murcia e Valencia, e oito indivíduos adicionais nas
+famílias judaicas da Líbia, Marrocos e Iraque. As seis referências iraquianas já
+presentes no catálogo também entram no grupo Sefardita/Mizharim. O grupo passa a
+54 indivíduos; o Ibérico passa a 191. Os números contam indivíduos, não fornecem
+peso prévio ao coeficiente. Não há meta, piso ou teto de ancestralidade.
+
+O importador verifica BED, marcadores e alelos e deduplica identidades HO/DG,
+incluindo famílias anteriormente importadas sob outros IDs. Famílias modernas
+completas elegíveis são utilizadas; indivíduos não são selecionados por afinidade.
+Não foram encontrados portugueses modernos adicionais no subconjunto disponível.
+Referências antigas portuguesas não substituem uma coorte portuguesa moderna.
+
+O modelo adicional **América Latina — sem fonte italiana** explicita a hipótese
+de excluir essa fonte da comparação. A exclusão é preservada ao atualizar,
+exportar e importar a configuração. Os relatórios registram que essa escolha
+não estima 0% italiano. O modelo geral com TSI continua disponível para comparação;
+nenhuma configuração é escolhida pelo percentual que produz em uma pessoa.
+
+Judeus sefarditas, norte-africanos e mizrahim apresentam estrutura interna;
+aumentar a coorte não transforma esse agrupamento em um teste genealógico
+sefardita específico. Consulte [Kopelman et al. (2020)](https://doi.org/10.1038/s41431-019-0542-y).
+Druze permanece excluído. Receita: `python scripts/extend_iberian_jewish_references.py /path/to/ho_merged_plink`.

@@ -406,6 +406,19 @@
     "n": 2
   },
   {
+    "id": "IberiaV66_Castilla_la_Mancha",
+    "label": "Castilla-La Mancha — adicionais",
+    "region": "Europeu",
+    "n": 1,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Castilla_la_Mancha.DG",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 3,
+      "normalized_ids_sha256": "8f53284fb796fb4f889459b0c9ab993780de708dc160e12600db122d69d15c5e"
+    }
+  },
+  {
     "id": "IberiaV66_Castilla_y_Leon",
     "label": "Castilla y León — adicionais",
     "region": "Europeu",
@@ -416,6 +429,19 @@
       "original_family_n": 12,
       "excluded_duplicate_n": 5,
       "normalized_ids_sha256": "d47f3625b28131a1da4713d344f984779350e8c8cbdeec583fc20de9d09c2b6d"
+    }
+  },
+  {
+    "id": "IberiaV66_Catalonia",
+    "label": "Catalonia — adicionais",
+    "region": "Europeu",
+    "n": 5,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Catalonia.DG",
+    "deduplication": {
+      "original_family_n": 10,
+      "excluded_duplicate_n": 5,
+      "normalized_ids_sha256": "d7a564391ce651b4a07612f3e9ef936ea330d9c010f9d6effb2dc09611085ef7"
     }
   },
   {
@@ -445,6 +471,19 @@
     }
   },
   {
+    "id": "IberiaV66_Murcia",
+    "label": "Murcia — adicionais",
+    "region": "Europeu",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Murcia.DG",
+    "deduplication": {
+      "original_family_n": 6,
+      "excluded_duplicate_n": 4,
+      "normalized_ids_sha256": "e3f2ee4f74bb9962012b32ea3f32e1e7f4c4b628ff4fdef56c3a7ec724a7c9c8"
+    }
+  },
+  {
     "id": "IberiaV66_Spanish",
     "label": "Spanish — adicionais",
     "region": "Europeu",
@@ -455,6 +494,19 @@
       "original_family_n": 9,
       "excluded_duplicate_n": 0,
       "normalized_ids_sha256": "67fb0d6bc27992ab647c54121ec5211e0fd7dfe8881924e312679938737b2b30"
+    }
+  },
+  {
+    "id": "IberiaV66_Valencia",
+    "label": "Valencia — adicionais",
+    "region": "Europeu",
+    "n": 9,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Spanish_Valencia.DG",
+    "deduplication": {
+      "original_family_n": 15,
+      "excluded_duplicate_n": 6,
+      "normalized_ids_sha256": "0f206cfcc2d18d8fdb2414d15af5cd8e562fa3f22d1a6f764f5ff80829e91d0e"
     }
   },
   {
@@ -516,6 +568,45 @@
     "label": "Judeu Ashkenazi",
     "region": "Europeu",
     "n": 8
+  },
+  {
+    "id": "Jew_Iraqi.DG",
+    "label": "Iraqi Jewish — adicionais",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Jew_Iraqi.DG",
+    "deduplication": {
+      "original_family_n": 2,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "57240301fb03c72f1c6f97186e1fb5fe6d20ca4d1178479a78b62b1b9b59f717"
+    }
+  },
+  {
+    "id": "Jew_Libyan.HO",
+    "label": "Libyan Jewish — adicionais",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 4,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Jew_Libyan.HO",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "536b751934160be925940ba327149f8c78776a59d52112b2d26d3000224dfb10"
+    }
+  },
+  {
+    "id": "Jew_Moroccan.HO",
+    "label": "Moroccan Jewish — adicionais",
+    "region": "Ásia Ocidental e Norte da África",
+    "n": 2,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Jew_Moroccan.HO",
+    "deduplication": {
+      "original_family_n": 2,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "0c61c8ad4f408151a4edbb6adbe6a1d76db5fd57153f17da900e983a70e92a1c"
+    }
   },
   {
     "id": "Jordanian.HO",

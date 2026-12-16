@@ -57,10 +57,14 @@ Han_Shandong.HO,Han Shandong,Ásia Oriental,9,,,
 Hazara.HO,Hazara,Ásia Central e Sul,14,,,
 Hungarian.HO,Hungarian,Europeu,20,,,
 IBS_CanaryIslands.HO,Canárias,Europeu,2,,,
+IberiaV66_Castilla_la_Mancha,Castilla-La Mancha — adicionais,Europeu,1,AADR v66 — original HO subset,,Spanish_Castilla_la_Mancha.DG
 IberiaV66_Castilla_y_Leon,Castilla y León — adicionais,Europeu,7,AADR v66 — original HO subset,,Spanish_Castilla_y_Leon.DG
+IberiaV66_Catalonia,Catalonia — adicionais,Europeu,5,AADR v66 — original HO subset,,Spanish_Catalonia.DG
 IberiaV66_Extremadura,Extremadura — adicionais,Europeu,3,AADR v66 — original HO subset,,Spanish_Extremadura.DG
 IberiaV66_Galicia,Galician — adicionais,Europeu,3,AADR v66 — original HO subset,,Spanish_Galicia.DG
+IberiaV66_Murcia,Murcia — adicionais,Europeu,2,AADR v66 — original HO subset,,Spanish_Murcia.DG
 IberiaV66_Spanish,Spanish — adicionais,Europeu,9,AADR v66 — original HO subset,,Spanish.DG
+IberiaV66_Valencia,Valencia — adicionais,Europeu,9,AADR v66 — original HO subset,,Spanish_Valencia.DG
 Icelandic.HO,Icelandic,Europeu,12,,,
 Igbo.DG,Igbo,Subsaariano,2,,,
 Iranian.HO,Iranian,Ásia Ocidental e Norte da África,9,,,
@@ -71,6 +75,9 @@ Italian_Calabria.HO,Italian Calabria,Europeu,6,,,
 Italian_North.HO,Italian North,Europeu,20,,,
 Japanese.HO,Japanese,Ásia Oriental,29,,,
 Jew_Ashkenazi.HO,Judeu Ashkenazi,Europeu,8,,,
+Jew_Iraqi.DG,Iraqi Jewish — adicionais,Ásia Ocidental e Norte da África,2,AADR v66 — original HO subset,,Jew_Iraqi.DG
+Jew_Libyan.HO,Libyan Jewish — adicionais,Ásia Ocidental e Norte da África,4,AADR v66 — original HO subset,,Jew_Libyan.HO
+Jew_Moroccan.HO,Moroccan Jewish — adicionais,Ásia Ocidental e Norte da África,2,AADR v66 — original HO subset,,Jew_Moroccan.HO
 Jordanian.HO,Jordanian,Ásia Ocidental e Norte da África,10,,,
 Ju_hoan_North.HO,Ju hoan North,Subsaariano,5,,,
 Kalash.HO,Kalash,Ásia Central e Sul,17,,,
