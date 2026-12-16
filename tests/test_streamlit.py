@@ -30,7 +30,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(at.session_state.sources),12)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),179)
+        self.assertEqual(len(at.dataframe[0].value),180)
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
@@ -91,7 +91,7 @@ class StreamlitTests(unittest.TestCase):
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
         previous_broad=deepcopy(current)
-        next(s for s in previous_broad if s['label']=='Outros Europeus — Norte/Central')['label']='Broadly European'
+        next(s for s in previous_broad if s['label']=='Alemanha & Europa Central')['label']='Broadly European'
         self.assertEqual(refresh_latam_sources(self.panel,previous_broad),current)
         v153=deepcopy(current)
         next(s for s in v153 if s['label']=='Golfo da Guiné')['label']='Costa da Mina'
@@ -102,7 +102,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(refresh_latam_sources(self.panel,v152),current)
         self.assertEqual(v152,previous152)
         old=deepcopy(current)
-        old=[s for s in old if s['label'] not in ('Mediterrâneo','Judeu Ashkenazi')]
+        old=[s for s in old if s['label'] not in ('Península Itálica & Mediterrâneo','Judeu Ashkenazi')]
         next(s for s in old if s['label']=='Bantos Ocidentais')['populations']=['Kongo.DG','Semo2019_Umbundu']
         jewish=next(s for s in old if s['label']=='Judeu Sefardita/Mizharim')
         jewish.update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'])
@@ -121,13 +121,20 @@ class StreamlitTests(unittest.TestCase):
         del previous[1]
         previous[0]['label']='Ibérico'
         self.assertEqual(refresh_latam_sources(self.panel,previous),current)
+        v161=deepcopy(current)
+        next(s for s in v161 if s['label']=='Alemanha & Europa Central').update(
+            label='Outros Europeus — Norte/Central',populations=['English_Cornwall.HO','English_Kent.HO',
+            'EnglishV66_English','EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon'])
+        next(s for s in v161 if s['label']=='Península Itálica & Mediterrâneo').update(
+            label='Mediterrâneo',populations=['Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'])
+        self.assertEqual(refresh_latam_sources(self.panel,v161),current)
         v142=deepcopy(previous)
         v142[0]=deepcopy(current[0])
         v142[1]['populations']=['English_Cornwall.HO','English_Kent.HO','French.HO','French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO']
         self.assertEqual(refresh_latam_sources(self.panel,v142),current)
         v150=deepcopy(current)
         v150=[s for s in v150 if s['label']!='Judeu Ashkenazi']
-        next(s for s in v150 if s['label']=='Mediterrâneo')['populations']=['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
+        next(s for s in v150 if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
         next(s for s in v150 if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
         next(s for s in v150 if s['label']=='Judeu Sefardita/Mizharim').update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'])
         self.assertEqual(refresh_latam_sources(self.panel,v150),current)

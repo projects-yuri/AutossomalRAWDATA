@@ -38,14 +38,26 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico']['populations']),174)
   self.assertIn('IBS_CanaryIslands.HO',groups['Ibérico']['populations'])
   self.assertFalse(any(x.startswith('Canary2018_') for src in sources for x in src['populations']))
-  self.assertEqual(groups['Outros Europeus — Norte/Central']['populations'],LATAM_BROAD_POPULATIONS)
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Outros Europeus — Norte/Central']['populations']),66)
-  self.assertTrue(all(x.startswith('English') for x in groups['Outros Europeus — Norte/Central']['populations']))
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Mediterrâneo']['populations']),37)
-  self.assertEqual(set(groups['Mediterrâneo']['populations']),{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'})
+  self.assertEqual(groups['Alemanha & Europa Central']['populations'],LATAM_BROAD_POPULATIONS)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Alemanha & Europa Central']['populations']),32)
+  self.assertEqual(groups['Alemanha & Europa Central']['populations'],['German_GSE73996','Czech.HO'])
+  self.assertFalse(any(x.startswith('English') for src in sources for x in src['populations']))
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),17)
+  self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Italian_Calabria.HO','Sicilian.HO'})
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita/Mizharim']['populations']),79)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
+  # Ampersands must not split the translated category into untranslated pieces.
+  result=dict(name='Example',rows=[dict(source=s['label'],section='Europeu',percent=50,
+      reference_n=sum(p.catalog_by_id[x]['n'] for x in s['populations']),populations=s['populations'])
+      for s in sources[1:3]],warnings=[],reference_manifest=[dict(**s,
+      n=sum(p.catalog_by_id[x]['n'] for x in s['populations']),
+      population_details=[p.catalog_by_id[x] for x in s['populations']]) for s in sources[1:3]],
+      qc=dict(n_snps=1000,n_chromosomes=22))
+  page=render_html(result,'en')
+  self.assertIn('Germany &amp; Central Europe',page)
+  self.assertIn('Italian Peninsula &amp; Mediterranean',page)
+  self.assertNotIn('Península Itálica',page)
   self.assertEqual(groups['Golfo da Guiné']['populations'],['Yoruba.HO','ESN.HO'])
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Golfo da Guiné']['populations']),29)
   self.assertEqual(groups['Judeu Ashkenazi']['populations'],['Jew_Ashkenazi.HO'])
@@ -57,11 +69,11 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(groups['Bantos Orientais']['populations'],['BantuKenya.HO','LWK.HO','Luhya.HO'])
   self.assertFalse(any(x.startswith('Semo2019_') for x in groups['Bantos Orientais']['populations']))
   self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
-  self.assertFalse(set(groups['Outros Europeus — Norte/Central']['populations']) & set(groups['Ibérico']['populations']))
-  self.assertNotIn('IBS_CanaryIslands.HO',groups['Outros Europeus — Norte/Central']['populations'])
+  self.assertFalse(set(groups['Alemanha & Europa Central']['populations']) & set(groups['Ibérico']['populations']))
+  self.assertNotIn('IBS_CanaryIslands.HO',groups['Alemanha & Europa Central']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
   self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)
-  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Irish','German','Togo','Benim'})
+  self.assertEqual(set(p.manifest['missing_requested_populations']),{'Açores','Ghana','Irish','Togo','Benim'})
 
  def test_each_model_runs_and_localized_export_preserves_values(self):
   for model in self.panel.models.values():

@@ -326,6 +326,14 @@
     "n": 7
   },
   {
+    "id": "German_GSE73996",
+    "label": "German",
+    "region": "Europeu",
+    "n": 22,
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE73996",
+    "compatible_snps": 8497
+  },
+  {
     "id": "Greek.HO",
     "label": "Greek",
     "region": "Europeu",

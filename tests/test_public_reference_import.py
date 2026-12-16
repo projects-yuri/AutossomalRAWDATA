@@ -7,8 +7,19 @@ import pandas as pd
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 import import_plink_reference as importer
 from extend_european_references import unique_groups
+from extend_german_references import harmonize_rows
 
 class PublicReferenceImportTests(unittest.TestCase):
+ def test_reference_build_conversion_preserves_bases_and_rejects_ambiguous_mappings(self):
+  rows=[['1','forward','0','101','A','G'],['1','reverse','0','201','A','G'],
+        ['1','missing','0','301','A','G'],['1','multiple','0','401','A','G']]
+  mappings={100:[('chr1',109,'+',1)],200:[('chr2',209,'-',1)],300:[],
+            400:[('chr1',409,'+',1),('chr2',509,'+',1)]}
+  result=list(harmonize_rows(rows,lambda chrom,pos:mappings[pos]))
+  self.assertEqual(result[0],('1','forward','0','110','A','G'))
+  self.assertEqual(result[1],('2','reverse','0','210','T','C'))
+  self.assertTrue(all(row[0]=='0' and row[3]=='0' for row in result[2:]))
+
  def test_ho_dg_duplicates_are_excluded_before_adding_references(self):
   fam=pd.DataFrame([['Existing.HO','person1.HO'],['New.DG','person1.DG'],
                     ['New.DG','person2.DG'],['New.DG','person2.DG'],

@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.6.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.7.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.6.1'
+VERSION = '1.7.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -39,7 +39,7 @@ def european_sources(catalog):
     available={p['id'] for p in catalog}
     iberia=sorted(p for p in available if p.startswith('Spanish_') or p=='Basque_Spanish.HO')
     return [source('Ibérico',iberia,'Europeu'),
-        source('Mediterrâneo europeu',['Sicilian.HO','Italian_Calabria.HO'],'Europeu'),
+        source('Península Itálica & Mediterrâneo',['Sicilian.HO','Italian_Calabria.HO'],'Europeu'),
         source('Broadly Northern European — proxy',['Orcadian.HO','French_Brittany.HO','Norwegian.HO'],'Europeu')]
 
 
@@ -64,15 +64,14 @@ def demonstration_sources(catalog):
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
     'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO']
-LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','EnglishV66_English',
-    'EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon']
-LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
+LATAM_BROAD_POPULATIONS = ['German_GSE73996','Czech.HO']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_Calabria.HO','Sicilian.HO']
 LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Outros Europeus — Norte/Central: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -83,8 +82,8 @@ def presets(catalog):
     broad=LATAM_BROAD_POPULATIONS
     latin=[
         source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
-        source('Outros Europeus — Norte/Central',broad,'Europeu'),
-        source('Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
+        source('Alemanha & Europa Central',broad,'Europeu'),
+        source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
@@ -470,7 +469,7 @@ def _render_html_pt(result,language='pt'):
     cards=[]
     for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total,language))}</b></div>'
-        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(r["source"])}</strong>'
+        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'
                      f'<small>{esc(reference_description(r,result,language=language))}</small></div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)
     warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])

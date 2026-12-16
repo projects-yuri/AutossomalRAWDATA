@@ -209,6 +209,14 @@ MESSAGES.update({
     'Build não suportado': {'en': 'Unsupported build', 'es': 'Build no compatible'},
 })
 
+MESSAGES.update({
+    'Alemanha & Europa Central': {'en': 'Germany & Central Europe', 'es': 'Alemania & Europa Central'},
+    'Península Itálica & Mediterrâneo': {'en': 'Italian Peninsula & Mediterranean', 'es': 'Península itálica & Mediterráneo'},
+    'German': {'en': 'German', 'es': 'Alemán'},
+})
+
+MESSAGES.update({'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.': {'en': 'Iberian: 172 mainland and 2 HO Canary Islander references. Germany & Central Europe: German and Czech references, without English in the default. Italian Peninsula & Mediterranean: Calabria and Sicily (n=17), without northern Italy. Gulf of Guinea: Yoruba and Esan (n=29), without Igbo; Ghana, Togo and Benin are still missing. Western Bantu: Kongo, Umbundu, Nyaneka and Ganguela (n=40). Eastern Bantu: Kenya only (n=14), without Mozambique in the default. Sephardic/Mizrahi Jewish: proxy including Druze (n=79). Ashkenazi Jewish: separately under European (n=8). Modern Portuguese, Azores and Madeira references remain missing.', 'es': 'Ibérico: 172 referencias continentales y 2 canarias HO. Alemania & Europa Central: referencias alemanas y checas, sin ingleses en el modelo predeterminado. Península itálica & Mediterráneo: Calabria y Sicilia (n=17), sin el norte de Italia. Golfo de Guinea: Yoruba y Esan (n=29), sin Igbo; faltan Ghana, Togo y Benín. Bantúes occidentales: Kongo, Umbundu, Nyaneka y Ganguela (n=40). Bantúes orientales: solo Kenia (n=14), sin Mozambique en el modelo predeterminado. Judío sefardí/mizrají: proxy con drusos (n=79). Judío asquenazí: separado en Europeo (n=8). Faltan referencias portuguesas modernas, de Azores y Madeira.'}})
+
 _TEMPLATES=[]
 for key,translations in MESSAGES.items():
     if '{v' in key:

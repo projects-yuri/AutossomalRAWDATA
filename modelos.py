@@ -73,14 +73,19 @@ def refresh_latam_sources(panel, sources):
     mainland=set(european_sources(panel.catalog)[0]['populations'])
     broad95={'English_Cornwall.HO','English_Kent.HO','French.HO',
              'French_Brittany.HO','Orcadian.HO','Norwegian.HO','Icelandic.HO'}
+    english66={'English_Cornwall.HO','English_Kent.HO','EnglishV66_English',
+               'EnglishV66_Cornwall','EnglishV66_Kent','EnglishV66_Cornwall_Devon'}
+    broad_label='Alemanha & Europa Central'
+    med_label='Península Itálica & Mediterrâneo'
+    broad_labels={'Outros Europeus — Norte/Central',broad_label}
     pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
-    latin=any(s['label']=='Outros Europeus — Norte/Central' for s in cleaned)
+    latin=any(s['label'] in broad_labels for s in cleaned)
     ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
         and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
-    broad=[s for s in cleaned if s['label']=='Outros Europeus — Norte/Central'
-        and set(s['populations']) in (pan,broad95,set(defaults['Outros Europeus — Norte/Central']['populations']))]
+    broad=[s for s in cleaned if s['label'] in broad_labels
+        and set(s['populations']) in (pan,pan-{'German_GSE73996'},broad95,english66,set(defaults[broad_label]['populations']))]
     if latin and not (ib and broad):
         return cleaned
     old_jew={'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'}
@@ -92,12 +97,13 @@ def refresh_latam_sources(panel, sources):
         if latin and src in ib:
             src=deepcopy(defaults['Ibérico'])
         elif latin and src in broad:
-            src=deepcopy(defaults['Outros Europeus — Norte/Central'])
+            src=deepcopy(defaults[broad_label])
         elif latin and src['label']=='Ibérico — Atlântico' and all(
                 p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in pops):
             continue
-        elif latin and src['label']=='Mediterrâneo' and pops==old_med:
-            src=deepcopy(defaults['Mediterrâneo'])
+        elif latin and src['label'] in ('Mediterrâneo',med_label) and pops in (
+                old_med,{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'},set(defaults[med_label]['populations'])):
+            src=deepcopy(defaults[med_label])
         elif latin and src['label']=='Golfo da Guiné' and pops=={'Yoruba.HO','Igbo.DG'}:
             src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
@@ -114,8 +120,8 @@ def refresh_latam_sources(panel, sources):
             if src['label']=='Levantino' and set(src['populations'])==levant:
                 src['populations'].remove('Druze.HO')
         updated.append(ashkenazi_source())
-    if latin and not any(s['label']=='Mediterrâneo' for s in updated):
-        updated.append(deepcopy(defaults['Mediterrâneo']))
+    if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
+        updated.append(deepcopy(defaults[med_label]))
     if latin and all(s['label'] in defaults for s in updated):
         order={label:i for i,label in enumerate(defaults)}
         updated.sort(key=lambda s:order[s['label']])

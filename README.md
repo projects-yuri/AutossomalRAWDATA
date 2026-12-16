@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.6.1, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.7.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -36,7 +36,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Outros Europeus — Norte/Central apenas com ingleses disponíveis; Mediterrâneo (somente Itália); Ashkenazi separado em Europeu; Golfo da Guiné; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Alemanha & Europa Central com referências alemãs e tchecas; Península Itálica & Mediterrâneo com Calábria e Sicília; Ashkenazi separado em Europeu; Golfo da Guiné; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
@@ -51,8 +51,8 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
 | Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
-| Outros Europeus — Norte/Central | Apenas ingleses modernos: English, Cornwall, Kent e Cornwall/Devon; **n=66** | Irlandeses e alemães modernos solicitados ainda ausentes; sem substituição por franceses, nórdicos, antigos ou CEU |
-| Mediterrâneo | Italian North, Italian Calabria e Sicilian; **n=37** | Sem referências gregas no padrão |
+| Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
+| Península Itálica & Mediterrâneo | Italian Calabria e Sicilian; **n=17** | Norte da Itália e referências gregas fora deste grupo no padrão |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
 | Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
@@ -63,7 +63,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Norte da África | Moroccan | — |
 | Judeu Sefardita/Mizharim | Seis populações judaicas + Druze, conforme descrito acima; **n=79** | Proxy não validado; Druze é referência não judaica |
 
-Na versão 1.5.1, Mediterrâneo usa somente Itália; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim inclui Druze e separa Ashkenazi. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
+Na versão 1.7.0, Península Itálica & Mediterrâneo usa somente Calábria e Sicília; Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim inclui Druze e separa Ashkenazi. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
 
 Componentes **estritamente abaixo de 0,01% não aparecem listados** no HTML, PNG, tabela da interface ou `percentuais.csv`. Grupos sem componentes visíveis também são ocultados. Os grupos são ordenados pelo total, e os componentes dentro deles também aparecem do maior para o menor, com desempate estável. Os cabeçalhos mantêm os totais originais, incluindo os pequenos valores ocultos. Nada é zerado ou redistribuído. `resultado.json` e `cromossomos.csv` preservam todos os valores numéricos integrais para auditoria; por isso, a soma das linhas visíveis pode diferir ligeiramente dos totais originais.
 
@@ -169,3 +169,9 @@ As imagens comparativas não disponibilizam o RAW ou o modelo proprietário do o
 “Bantos Orientais” agora usa somente `BantuKenya.HO`, `LWK.HO` e `Luhya.HO`, somando **14 referências quenianas**. As doze populações moçambicanas não participam da análise padrão. Os bantos ocidentais e as demais fontes mantêm suas referências. Sessões antigas com o pool oriental completo de 175 pessoas são atualizadas para Quênia; resultados antigos são invalidados para exigir novo cálculo. Modelos importados explicitamente continuam usando as populações que o usuário selecionou.
 
 As amostras de Moçambique são preservadas no catálogo e nos cenários opcionais de sensibilidade, acionados separadamente; esses cenários não substituem o relatório principal. O script de auditoria reproduz explicitamente o painel histórico Quênia + Moçambique, independente da mudança no padrão. Nenhuma proporção pessoal foi fixada ou transferida; alterar as referências exige recalcular o RAW.
+
+### Referência alemã moderna (v1.7.0)
+
+O grupo Alemanha & Europa Central usa exclusivamente `German_GSE73996` e `Czech.HO`. A referência alemã contém os 22 alemães modernos identificados na série [GSE73996](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE73996), disponibilizada pelo grupo de Michael Hammer/Universidade do Arizona. Os arquivos públicos originais estão no [repositório FTP do GEO](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE73nnn/GSE73996/suppl/). Não são britânicos, CEU ou indivíduos antigos reclassificados.
+
+A importação converteu coordenadas hg18 para GRCh37 com a cadeia pública UCSC e exigiu correspondência exata de rsID, cromossomo, posição e alelos: **8.497 SNPs compatíveis**, dos quais 484 precisaram trocar A1/A2. Posições sem medição permanecem ausentes, sem imputação. O manifesto registra checksums da fonte, conversão e cobertura. Para reproduzir, instale `pyliftover==0.4.1` e execute `python scripts/extend_german_references.py /caminho/SIBERIA /caminho/hg18ToHg19.over.chain.gz`. Apenas contagens agregadas são incluídas no aplicativo. O painel tcheco possui dez indivíduos; não há garantia de que essas duas populações representem toda a diversidade centro-europeia.
