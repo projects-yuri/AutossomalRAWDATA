@@ -1,0 +1,83 @@
+"""Missing/ambiguous SNPs must not invent a lineage or change ancestry weights."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from haplogrupos import (read_lineages, estimate_haplogroups, maternal,
+    paternal, paternal_markers, reference, lineage_path, haplogroup_line)
+
+
+class HaplogroupTests(unittest.TestCase):
+    def test_haploid_formats_and_conflicting_duplicates(self):
+        text = ('rs1,MT,750,G\nrs2,26,1438,GG\nrs3,chrM,4769,G,G\n'
+                'rs4,Y,10000000,A,A\nrs5,24,11000000,CT\n'
+                'rs6,MT,750,A\nrs7,25,15326,GG\nrs8,Y,100,TT\n')
+        calls, qc = read_lineages(text)
+        self.assertEqual(calls['MT'], {1438: 'G', 4769: 'G'})
+        self.assertEqual(calls['Y'], {10000000: 'A'})
+        self.assertEqual(qc['MT']['conflicting_positions'], 1)
+        calls, _ = read_lineages('rs1 MT 1438 A A C T\nrs2 MT 1438 AA')
+        self.assertEqual(calls['MT'], {})
+
+    def test_missing_sites_build_and_simulation(self):
+        r = estimate_haplogroups('rs1 Y 10000000 --\nrs2 MT 750 --')
+        self.assertIsNone(r['paternal']['haplogroup'])
+        self.assertIsNone(r['maternal']['haplogroup'])
+        self.assertEqual(estimate_haplogroups('', simulation=True)['maternal']['status'], 'simulation')
+        self.assertEqual(estimate_haplogroups('# genome build 38\n')['paternal']['status'], 'unsupported_build')
+        self.assertIn('Insufficient data', haplogroup_line({}, 'en'))
+
+    def test_maternal_competing_h_branches_resolve_only_to_h(self):
+        # The same sparse observation fits H3p* and H39: do not pick the first.
+        data = reference('mt')
+        positions = {pos for _, _, changes in data['nodes'] for pos, _ in changes}
+        calls = {p: data['reference'][p - 1] for p in positions
+                 if 1 <= p <= 16569 and p not in {6776, 16222, 146, 8245, 9007, 15885}}
+        for p, a in {263:'G', 8860:'G', 750:'G', 1438:'G', 4769:'G', 15326:'G', 16299:'G'}.items():
+            calls[p] = a
+        result = maternal(calls)
+        self.assertEqual(result['haplogroup'], 'H')
+        self.assertGreater(result['candidate_count'], 1)
+        self.assertIsNone(maternal({750:'G'})['haplogroup'])
+
+    def test_paternal_requires_supported_consistent_branch(self):
+        data = reference('y')
+        markers = paternal_markers()
+        target = next(i for i, n in enumerate(data['nodes']) if n[0] == 'R1b1a1b')
+        path = set(lineage_path(data['nodes'], target))
+        calls = {pos: rows[0][0] for pos, rows in markers.items()}
+        for pos, rows in markers.items():
+            if any(row[2] in path for row in rows):
+                calls[pos] = rows[0][1]
+        self.assertEqual(paternal(calls)['haplogroup'], 'R1b1a1b')
+        # Two observed derived markers from an incompatible branch reject it.
+        other = next(i for i, n in enumerate(data['nodes']) if n[0] == 'E')
+        extra = [pos for pos, rows in markers.items() if any(row[2] == other for row in rows)][:2]
+        for pos in extra:
+            calls[pos] = markers[pos][0][1]
+        self.assertIsNone(paternal(calls)['haplogroup'])
+
+    def test_same_header_in_html_png_and_json(self):
+        from ancestralidade import render_html, save_png
+        import matplotlib.axes
+        from unittest.mock import patch
+        result = dict(name='K <script>', rows=[], warnings=[], reference_manifest=[],
+                      qc=dict(n_snps=1234, n_chromosomes=22),
+                      haplogroups=dict(paternal=dict(haplogroup=None, status='insufficient_data'),
+                                       maternal=dict(haplogroup='H', status='estimated')))
+        for language in ['pt', 'en', 'es']:
+            page = render_html(result, language)
+            self.assertIn('K &lt;script&gt;', page)
+            self.assertLess(page.index('</h1>'), page.index('Paternal Haplogroup:'))
+            self.assertIn('Maternal Haplogroup: H', page)
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(matplotlib.axes.Axes, 'text', autospec=True) as text:
+                save_png(result, Path(temp)/'report.png', 'en')
+                labels = [str(call.args[3]) for call in text.call_args_list]
+                self.assertTrue(any('Paternal Haplogroup:' in s and 'Maternal Haplogroup: H' in s for s in labels))
+        self.assertEqual(json.loads(json.dumps(result))['haplogroups']['maternal']['haplogroup'], 'H')
+
+
+if __name__ == '__main__':
+    unittest.main()

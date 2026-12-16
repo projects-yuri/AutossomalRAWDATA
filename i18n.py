@@ -201,6 +201,14 @@ MESSAGES.update({'Componentes abaixo de 0,01% são ocultados. Grupos e component
 
 MESSAGES.update({'Ibérico: 172 referências continentais e 2 canárias HO. Outros Europeus — Norte/Central: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.': {'en': 'Iberian: 172 mainland and 2 HO Canary Islander references. Others Europeans — North/Central: English only (n=66); modern Irish and German references are still missing. Mediterranean: Italy only (n=37). Gulf of Guinea: Yoruba and Esan (n=29), without Igbo; Ghana, Togo and Benin are still missing. Western Bantu: Kongo, Umbundu, Nyaneka and Ganguela (n=40). Eastern Bantu: Kenya only (n=14), without Mozambique in the default. Sephardic/Mizrahi Jewish: proxy including Druze (n=79). Ashkenazi Jewish: separately under European (n=8). Modern Portuguese, Azores and Madeira references remain missing.', 'es': 'Ibérico: 172 referencias continentales y 2 canarias HO. Europeo amplio: solo ingleses (n=66); faltan referencias irlandesas y alemanas modernas. Mediterráneo: solo Italia (n=37). Golfo de Guinea: Yoruba y Esan (n=29), sin Igbo; faltan Ghana, Togo y Benín. Bantúes occidentales: Kongo, Umbundu, Nyaneka y Ganguela (n=40). Bantúes orientales: solo Kenia (n=14), sin Mozambique en el modelo predeterminado. Judío sefardí/mizrají: proxy con drusos (n=79). Judío asquenazí: separado en Europeo (n=8). Faltan referencias portuguesas modernas, de Azores y Madeira.'}, 'O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.': {'en': 'The eastern default uses only 14 Kenyan references. Mozambique appears only in optional comparison scenarios; the test measures sensitivity, not accuracy.', 'es': 'El modelo oriental predeterminado usa solo 14 referencias de Kenia. Mozambique participa únicamente en los escenarios opcionales de esta comparación; la prueba mide sensibilidad, no precisión.'}})
 
+MESSAGES.update({
+    'Dados insuficientes': {'en': 'Insufficient data', 'es': 'Datos insuficientes'},
+    'Inconclusivo': {'en': 'Inconclusive', 'es': 'No concluyente'},
+    'Não aplicável': {'en': 'Not applicable', 'es': 'No aplicable'},
+    'Não disponível': {'en': 'Unavailable', 'es': 'No disponible'},
+    'Build não suportado': {'en': 'Unsupported build', 'es': 'Build no compatible'},
+})
+
 _TEMPLATES=[]
 for key,translations in MESSAGES.items():
     if '{v' in key:

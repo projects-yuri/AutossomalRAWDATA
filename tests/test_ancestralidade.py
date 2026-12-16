@@ -75,6 +75,8 @@ class Tests(unittest.TestCase):
         self.assertAlmostEqual(actual.sum(),100,places=8)
         self.assertTrue(np.max(np.abs(actual-[55,35,10]))<12,actual)
         self.assertTrue(r['optimizer']['converged'])
+        self.assertEqual(set(r['haplogroups']), {'paternal', 'maternal'})
+        self.assertTrue(all(row['haplogroup'] is None for row in r['haplogroups'].values()))
         with tempfile.TemporaryDirectory() as tmp:
             archive=export_result(r,Path(tmp)/'result')
             with zipfile.ZipFile(archive) as z:

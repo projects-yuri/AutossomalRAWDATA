@@ -1,5 +1,7 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
+Na versão 1.6.0, o resultado inclui abaixo do nome: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**, no aplicativo, HTML e PNG. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. Empates retornam o ramo comum; falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. O JSON registra cobertura e suporte. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
 ## Publicar no Streamlit Community Cloud

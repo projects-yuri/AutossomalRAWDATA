@@ -20,6 +20,8 @@ def run_analysis(panel, raw, filename, name, config, simulation=False, progress=
                    spacing_cm=config['spacing_cm'],generations=config['generations'],
                    coverage=config['reference_min_coverage'],progress=progress)
     if simulation:
+        from haplogrupos import estimate_haplogroups
+        result['haplogroups']=estimate_haplogroups('',simulation=True)
         result['simulation']=True
         result['warnings'].insert(0,'DEMONSTRAÇÃO: genótipos simulados sob as hipóteses do próprio modelo; sem significado pessoal.')
     return result,prepare_downloads(result,language=language)
