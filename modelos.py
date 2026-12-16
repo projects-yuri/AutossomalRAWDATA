@@ -13,11 +13,16 @@ def configure_population(panel, sources, population, action='replace', target=0)
         if not isinstance(target,int) or not 0<=target<len(sources):
             raise ValueError('Escolha uma fonte para substituir.')
         sources[target].update(label=info['label'],section=info['region'],populations=[population])
+        sources[target].pop('optional_populations',None)
         for i,s in enumerate(sources):
             if i!=target:
+                if population in s['populations']:
+                    s.pop('optional_populations',None)
                 s['populations']=[p for p in s['populations'] if p!=population]
     elif action=='add':
         for s in sources:
+            if population in s['populations']:
+                s.pop('optional_populations',None)
             s['populations']=[p for p in s['populations'] if p!=population]
         sources=[s for s in sources if s['populations']]
         if len(sources)>=16:
@@ -38,7 +43,8 @@ def validate_config(panel, payload):
         raise ValueError('O JSON precisa conter uma lista de fontes em sources.')
     sources=deepcopy(payload['sources'])
     # Retain only supported fields; do not import arbitrary app state.
-    clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations'])) for s in sources]
+    clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations']),
+        **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {})) for s in sources]
     panel.validate_sources(clean)
     build=str(payload.get('build','37'))
     if build!='37':

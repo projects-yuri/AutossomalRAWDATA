@@ -28,7 +28,7 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
-        _,coverage,_=panel.frequencies(sources)
+        _,coverage,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
         common &= (coverage[ids] >= config['reference_min_coverage']).all(1)
     common_ids=ids[common]
     if len(common_ids)<200:

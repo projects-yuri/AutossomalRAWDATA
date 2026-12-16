@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.7.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.7.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.7.0'
+VERSION = '1.7.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -23,8 +23,11 @@ SECTIONS = {
  'Oceania':'#5f72b4', 'Outras referências':'#5b6776',
 }
 
-def source(label, pops, section):
-    return dict(label=label, populations=list(pops), section=section)
+def source(label, pops, section, optional_populations=None):
+    result = dict(label=label, populations=list(pops), section=section)
+    if optional_populations:
+        result['optional_populations'] = list(optional_populations)
+    return result
 
 def african_sources():
     return [
@@ -71,7 +74,7 @@ LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyane
 DISPLAY_THRESHOLD = 0.01
 DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: Calábria e Sicília (n=17), sem norte da Itália. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
 
 
@@ -82,7 +85,7 @@ def presets(catalog):
     broad=LATAM_BROAD_POPULATIONS
     latin=[
         source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
-        source('Alemanha & Europa Central',broad,'Europeu'),
+        source('Alemanha & Europa Central',broad,'Europeu',optional_populations=['German_GSE73996']),
         source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
@@ -149,21 +152,53 @@ class Panel:
             overlap=seen.intersection(pops)
             if overlap:
                 raise ValueError('Uma população está em duas fontes: '+', '.join(sorted(overlap)))
+            optional=s.get('optional_populations', [])
+            if (not isinstance(optional,list) or any(not isinstance(x,str) for x in optional) or len(optional)!=len(set(optional))
+                    or not set(optional)<=set(pops) or set(optional)==set(pops)):
+                raise ValueError('Referências opcionais precisam pertencer à fonte e deixar uma população obrigatória.')
             seen.update(pops)
         return sources
 
-    def frequencies(self, sources):
+    def frequencies(self, sources, coverage=.8):
         self.validate_sources(sources)
         p,cov,manifest=[],[],[]
         for s in sources:
             cols = [self.index[x] for x in s['populations']]
-            a = self.z['ac'][:,cols].sum(axis=1,dtype=np.float64)
-            n = self.z['called'][:,cols].sum(axis=1,dtype=np.float64)
+            population_n=np.array([self.catalog_by_id[x]['n'] for x in s['populations']])
+            called=self.z['called'][:,cols].astype(np.float64)
+            counts=self.z['ac'][:,cols].astype(np.float64)
+            optional=np.array([x in s.get('optional_populations', []) for x in s['populations']])
+            use=(~optional)[None,:] | (called/population_n>=coverage)
+            a = np.where(use,counts,0).sum(axis=1)
+            n = np.where(use,called,0).sum(axis=1)
             total = sum(self.catalog_by_id[x]['n'] for x in s['populations'])
             p.append((a+0.5)/(2*n+1))
-            cov.append(n/total)
-            manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']]))
+            # Supplemental arrays cannot veto the markers measured by the
+            # required populations. Their missing calls contribute no alleles.
+            cov.append(called[:,~optional].sum(axis=1)/population_n[~optional].sum())
+            manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']],
+                coverage_populations=[x for x in s['populations'] if x not in s.get('optional_populations',[])],
+                frequency_estimator='observed individual counts; (A1 + 0.5) / (2 * called + 1)'))
         return np.stack(p,1),np.stack(cov,1),manifest
+
+    def reference_metrics(self, sources, ids, coverage=.8):
+        """Actual support per fitted locus, independent of ancestry weights."""
+        result=[]
+        for s in sources:
+            cols=[self.index[x] for x in s['populations']]
+            sizes=np.array([self.catalog_by_id[x]['n'] for x in s['populations']])
+            called=self.z['called'][np.ix_(ids,cols)].astype(np.float64)
+            rate=called/sizes
+            optional=np.array([x in s.get('optional_populations',[]) for x in s['populations']])
+            used=(~optional)[None,:] | (rate>=coverage)
+            support=np.where(used,called,0).sum(1)
+            result.append(dict(source=s['label'],selected_individuals=int(sizes.sum()),
+                called_individuals_min=int(support.min()),called_individuals_median=float(np.median(support)),
+                called_individuals_max=int(support.max()),
+                populations=[dict(id=x,n=int(sizes[j]),required=not bool(optional[j]),
+                    covered_snps=int((rate[:,j]>=coverage).sum()),
+                    coverage_percent=float(100*(rate[:,j]>=coverage).mean())) for j,x in enumerate(s['populations'])]))
+        return result
 
 def unpack_raw(data: bytes, filename: str):
     if len(data)>MAX_RAW_BYTES:
@@ -346,8 +381,14 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             progress(s)
     say('Conferindo o RAW e harmonizando alelos…')
     sources=json.loads(json.dumps(sources))
-    P,cov,manifest=panel.frequencies(sources)
+    P,cov,manifest=panel.frequencies(sources,coverage=coverage)
     ids,g,qc=harmonize(panel,raw,filename,build)
+    strict=np.ones(len(ids),dtype=bool)
+    for s in sources:
+        cols=[panel.index[x] for x in s['populations']]
+        total=sum(panel.catalog_by_id[x]['n'] for x in s['populations'])
+        strict &= panel.z['called'][np.ix_(ids,cols)].sum(1,dtype=float)/total>=coverage
+    qc['after_strict_reference_coverage']=int((strict & (panel.z['map_morgans'][ids]>0)).sum())
     ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
     if marker_ids is not None:
         ok &= np.isin(ids,marker_ids)
@@ -422,7 +463,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     if spread>2:
         warnings.append(f'Os pontos iniciais produziram pesos com diferença de até {spread:.1f} pontos percentuais.')
     qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()),
-              analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest())
+              analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest(),
+              reference_metrics=panel.reference_metrics(sources,ids,coverage=coverage))
     haplogroups = estimate_haplogroups(unpack_raw(raw, filename), build=build)
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,

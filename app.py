@@ -147,7 +147,10 @@ def app():
                 if edited_label != t(s['label']):
                     s['label'] = edited_label
                 s['section'] = c2.selectbox(t('Categoria do relatório'), list(SECTIONS), index=list(SECTIONS).index(s['section']), key=f'e{epoch}_s{i}_section', format_func=t)
+                previous_populations = s['populations'].copy()
                 s['populations'] = st.multiselect('Populações desta fonte', options=[p['id'] for p in panel.catalog], default=s['populations'], key=f'e{epoch}_s{i}_pops', format_func=lambda p: f"{t(panel.catalog_by_id[p]['label'])} · n={panel.catalog_by_id[p]['n']} [{t(panel.catalog_by_id[p]['region'])}]", help=t('Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.'))
+                if s['populations'] != previous_populations:
+                    s.pop('optional_populations',None)
                 st.caption(t('{v0} populações · {v1} referências', v0=f"{len(s['populations'])}", v1=f"{sum((panel.catalog_by_id[p]['n'] for p in s['populations']))}"))
                 if st.button(t('Remover fonte'), key=f'e{epoch}_s{i}_remove'):
                     replace_sources(sources[:i] + sources[i + 1:])
@@ -235,6 +238,12 @@ def app():
                     st.warning(t(warning))
                 st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
                 st.caption(t('{v0} SNPs usados · {v1} autossomos · otimização convergiu', v0=f"{result['qc']['n_snps']:,}", v1=f"{result['qc']['n_chromosomes']}"))
+                st.caption(t('Cobertura das referências nos SNPs usados'))
+                st.dataframe(pd.DataFrame([{t('Fonte'):t(m['source']),t('Referências selecionadas'):m['selected_individuals'],
+                    t('Indivíduos medidos por SNP (mínimo)'):m['called_individuals_min'],
+                    t('Indivíduos medidos por SNP (mediana)'):m['called_individuals_median'],
+                    t('Indivíduos medidos por SNP (máximo)'):m['called_individuals_max']}
+                    for m in result['qc'].get('reference_metrics',[])]),hide_index=True,width='stretch')
                 c1, c2 = st.columns(2)
                 c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')
                 c2.download_button(t('Baixar resultado JSON'), downloads['resultado.json'], 'resultado.json', 'application/json')
