@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
@@ -150,6 +150,7 @@ def app():
                     st.error(t(str(e)))
         if st.session_state.preset == 'América Latina':
             st.info(t(LATAM_REFERENCE_NOTE))
+            st.caption(t(SEPHARDIC_IBERIA_LABEL)+': '+t(SEPHARDIC_IBERIA_REASON))
         if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                 s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
             st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
@@ -258,7 +259,7 @@ def app():
                 st.caption(t(JEWISH_PROXY_NOTE))
                 for warning in result['warnings']:
                     st.warning(t(warning))
-                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
+                st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['report_section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
                 st.caption(t('{v0} SNPs usados · {v1} autossomos · otimização convergiu', v0=f"{result['qc']['n_snps']:,}", v1=f"{result['qc']['n_chromosomes']}"))
                 st.caption(t('Cobertura das referências nos SNPs usados'))
                 st.dataframe(pd.DataFrame([{t('Fonte'):t(m['source']),t('Referências selecionadas'):m['selected_individuals'],
@@ -300,7 +301,10 @@ def app():
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
             with st.expander(t('Comparar referências judaicas')):
-                st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))
+                if any(s['label']==SEPHARDIC_BALKAN_LABEL for s in result['config']['sources']):
+                    st.caption(t(JEWISH_PROXY_NOTE))
+                else:
+                    st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))
                 try:
                     jewish_variants(result['config']['sources'])
                     jewish_eligible = True

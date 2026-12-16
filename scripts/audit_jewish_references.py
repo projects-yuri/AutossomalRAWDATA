@@ -16,11 +16,11 @@ root=Path(__file__).resolve().parents[1];p=Panel(root/'referencias')
 # Preserve the v1.8 historical audit recipe offline. These Druze-containing
 # controls are never offered by the active app or its current presets.
 from ancestralidade import levantine_comparison_source
-baseline=deepcopy(p.models['América Latina'])
+baseline=deepcopy(json.loads((p.folder/'modelo_v112_historico.json').read_text())['sources'])
 next(s for s in baseline if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Italian_Calabria.HO','Sicilian.HO']
 for s in baseline:
     if s['label']=='Ibérico':
-        s['populations']=[x for x in s['populations'] if x not in {'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}]
+        s['populations']=[x for x in s['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca')) and x not in {'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}]
     if s['label']=='Judeu Sefardita/Mizharim':
         s['populations']=['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO']
 historical=deepcopy(baseline)

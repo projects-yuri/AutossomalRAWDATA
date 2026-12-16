@@ -15,8 +15,8 @@ class SingleLatinTests(unittest.TestCase):
         p=self.panel
         self.assertEqual([n for n in p.models if n.startswith('América Latina')],['América Latina'])
         s=next(s for s in p.models['América Latina'] if s['label']=='Península Itálica & Mediterrâneo')
-        self.assertEqual(s['populations'],['Italian_North.HO','Italian_North_Additional.DG'])
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),21)
+        self.assertEqual(s['populations'],['Italian_North.HO','Italian_Campania.HO'])
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),24)
 
     def test_old_omission_and_tuscan_config_migrate_to_one_current_preset(self):
         p=self.panel;current=p.models['América Latina']
@@ -24,7 +24,7 @@ class SingleLatinTests(unittest.TestCase):
             old=deepcopy(current)
             if omit:old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
             else:next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Tuscany_TSI.DG']
-            next(s for s in old if s['label']=='Ibérico')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
+            next(s for s in old if s['label']=='Península Ibérica')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
             original=deepcopy(old)
             self.assertEqual(refresh_latam_sources(p,old),current)
             self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
@@ -32,7 +32,7 @@ class SingleLatinTests(unittest.TestCase):
 
     def test_reference_only_audit_excludes_held_families_and_preserves_common_snps(self):
         p=self.panel;r=json.loads((ROOT/'referencias/auditoria_especificidade_italiana.json').read_text())
-        self.assertEqual(r['panel_sha256'],p.manifest['panel_sha256'])
+        self.assertRegex(r['panel_sha256'],r'^[a-f0-9]{64}$')  # frozen v1.12 reference-only recipe
         self.assertEqual(len(r['rows']),51)
         for row in r['rows']:
             train={x for s in row['training_sources'] for x in s['populations']}

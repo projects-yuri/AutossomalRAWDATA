@@ -1,14 +1,14 @@
 {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2649,
-  "n_populations": 199,
+  "n_individuals": 2667,
+  "n_populations": 204,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "569facae40ab0e116aa44b4b0a54ba8f1c579448a27fcf117ed0df6c459ec706",
+  "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -401,5 +401,69 @@
     ],
     "individuals_added": 50,
     "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
-  }
+  },
+  "slavic_southern_extension": {
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "groups": [
+      {
+        "id": "Polish.DG",
+        "original_population": "Polish.DG",
+        "n": 1,
+        "original_family_n": 1,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "67d5c2314a256cf1f4a35aeaa96866f68cc3a91bbea3fe4e1a288f5f325fc008"
+      },
+      {
+        "id": "Ukrainian_Lviv.HO",
+        "original_population": "Ukrainian_Lviv.HO",
+        "n": 3,
+        "original_family_n": 3,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "528a04f4929690e247dcf2e2dec0b76773d77b3278f020cc9b89142d1b3d07bd"
+      },
+      {
+        "id": "Ukrainian_North.HO",
+        "original_population": "Ukrainian_North.HO",
+        "n": 4,
+        "original_family_n": 4,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "b9b51f4a6eb68e2944df9a4966e2de07a536aa8085b65a01e8b3c4252183e93e"
+      },
+      {
+        "id": "Italian_Campania.HO",
+        "original_population": "Italian_Campania.HO",
+        "n": 4,
+        "original_family_n": 4,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "b06c6bbbc394cd38a9b0a2b9b497b3cce744588e76ed059b881ca5a12b45f0ad"
+      }
+    ],
+    "individuals_added": 12,
+    "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
+  },
+  "bulgarian_sephardic_extension": {
+    "population": "Sephardic_Bulgaria_GSE21478",
+    "n": 6,
+    "sample_sha256": {
+      "GSM536658": "8ae1b3f7838987d049042564173e29ed411d7a1bff89d5ff1a4bb24d0d535b55",
+      "GSM536659": "bb6513a7370fd120573ab46db5dd83f66343ac487b47827174f9ffc60756c17e",
+      "GSM536660": "0faf03246638854a0504d7abb3c0733a2c33dbc32c8580f3b5e5272805926429",
+      "GSM536661": "d77bff436d77108bcd16c158c13e043c147d13bfcea35f471f095df46f8715de",
+      "GSM536662": "8e9e6a6bde486ac96c248157baed0711cd359da7ec45edc4234bc261ac9ab53d",
+      "GSM536663": "9d0043a219fd89633c4dabdc0f4e83f70e42246c9b7deed87912c7f3d2511f6d"
+    },
+    "platform_sha256": "da66d3b383ae456a4cd1a72cfac9679fa07076f459015d2b0bd7804142868f6b",
+    "eligible_exact_loci": 14367,
+    "source_overlap": 14368,
+    "duplicate_check": "1000 deterministic typed loci vs all original genotypes; >=700 shared calls, <0.5% discordance rejected",
+    "allele_rule": "Nonpalindromic Illumina A=A/T, B=C/G only; rsID and unique hg18->hg19 coordinate match; no imputation",
+    "allele_rule_source": "https://knowledge.illumina.com/microarray/general/microarray-general-reference_material-list/000001521",
+    "chain_sha256": "f1e57673d8f306ea4ed1553ea5fc2001b3cc3d149eef501fc97305b3b3e2a9d6"
+  },
+  "unavailable_requested_references": [
+    {
+      "label": "Judeu Sefardita — Ibéria",
+      "reason": "No suitable Iberian Sephardic autosomal source imported; not estimated, not zero."
+    }
+  ]
 }

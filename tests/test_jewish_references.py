@@ -16,7 +16,7 @@ class JewishReferenceTests(unittest.TestCase):
 
     def test_only_jewish_populations_enter_jewish_pools_in_every_preset(self):
         p=self.panel
-        for sources in p.models.values():
+        for sources in [p.models['Norte da África'],p.models['Oriente Médio — experimental']]:
             p.validate_sources(sources)
             group=next(s for s in sources if s['label']=='Judeu Sefardita/Mizharim')
             self.assertEqual(group['populations'],JEWISH_POPULATIONS)
@@ -28,7 +28,7 @@ class JewishReferenceTests(unittest.TestCase):
             self.assertEqual(druze,[])
 
     def test_known_previous_pool_migrates_without_changing_custom_jewish_selection(self):
-        current=self.panel.models['América Latina'];old=deepcopy(current)
+        current=self.panel.models['Norte da África'];old=deepcopy(current)
         old=[s for s in old if s['label']!='Levante — proxy druso']
         next(s for s in old if s['label']=='Judeu Sefardita/Mizharim')['populations'].append('Druze.HO')
         old.append(dict(label='Levante — proxy druso',section='Ásia Ocidental e Norte da África',populations=['Druze.HO']))
@@ -40,7 +40,7 @@ class JewishReferenceTests(unittest.TestCase):
         self.assertEqual(refresh_latam_sources(self.panel,custom),custom)
 
     def test_comparison_changes_only_jewish_pool_and_ashkenazi_control(self):
-        sources=self.panel.models['América Latina'];original=deepcopy(sources)
+        sources=self.panel.models['Norte da África'];original=deepcopy(sources)
         for _,variant in jewish_variants(sources):
             self.panel.validate_sources(variant)
             other=lambda s:[r for r in s if r['label'] not in ('Judeu Sefardita/Mizharim','Judeu Ashkenazi')]
@@ -53,7 +53,7 @@ class JewishReferenceTests(unittest.TestCase):
 
     def test_real_sensitivity_runs_on_identical_snps_and_preserves_main_config(self):
         raw=b'\n'.join(simulated_raw(self.panel).splitlines()[:3003])+b'\n'
-        config=dict(sources=deepcopy(self.panel.models['América Latina']),build='37',
+        config=dict(sources=deepcopy(self.panel.models['Norte da África']),build='37',
                     spacing_cm=.02,generations=8,reference_min_coverage=.8)
         original=deepcopy(config)
         result=compare_jewish(self.panel,raw,config)

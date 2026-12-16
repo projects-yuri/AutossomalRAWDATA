@@ -43,7 +43,7 @@ def evaluate(panel):
         common&=~np.isin(np.char.add(panel.z['a1'],panel.z['a2']),['AT','TA','CG','GC'])
         training=[]
         for candidate,italians in CANDIDATES.items():
-            src=deepcopy(panel.models['América Latina'])
+            src=deepcopy(json.loads((panel.folder/'modelo_v112_historico.json').read_text())['sources'])
             next(s for s in src if s['label']=='Península Itálica & Mediterrâneo')['populations']=italians.copy()
             for s in src:s['populations']=[p for p in s['populations'] if p not in pops]
             src=[s for s in src if s['populations']]

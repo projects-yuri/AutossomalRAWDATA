@@ -23,12 +23,12 @@ class ExtensionTests(unittest.TestCase):
 
     def test_expanded_groups_and_provenance_totals(self):
         p=self.panel;groups={s['label']:s for s in p.models['América Latina']}
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibérico']['populations']),222)
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita/Mizharim']['populations']),54)
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),220)
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — Balcãs']['populations']),6)
         ledger=p.manifest['iberian_jewish_extension']
         self.assertEqual(ledger['individuals_added'],25)
         self.assertEqual(sum(g['n'] for g in ledger['groups']),25)
         for g in ledger['groups']:
             self.assertEqual(g['original_family_n']-g['excluded_duplicate_n'],g['n'])
-        self.assertIn('Iraqi_Jew.HO',groups['Judeu Sefardita/Mizharim']['populations'])
+        self.assertNotIn('Iraqi_Jew.HO',{x for g in groups.values() for x in g['populations']})
 

@@ -65,7 +65,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL
     cleaned=deepcopy(sources)
     # Explicitly remove Druze from active configurations, including old saved
     # separate controls. Other custom reference selections remain untouched.
@@ -75,6 +75,8 @@ def refresh_latam_sources(panel, sources):
             src['optional_populations']=[p for p in src['optional_populations'] if p!='Druze.HO']
     cleaned=[src for src in cleaned if src['populations']]
     for src in cleaned:
+        if src['label'] in ('Ibérico','Ibéria'):
+            src['label']='Península Ibérica'
         if src['label']=='Broadly European':
             src['label']='Outros Europeus — Norte/Central'
         if src['label']=='Costa da Mina':
@@ -96,11 +98,13 @@ def refresh_latam_sources(panel, sources):
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
     latin=any(s['label'] in broad_labels for s in cleaned)
-    regional_iberian={p for p in defaults['Ibérico']['populations'] if p.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))}
-    previous_191=set(defaults['Ibérico']['populations'])-regional_iberian
+    regional_iberian={p for p in defaults['Península Ibérica']['populations'] if p.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))}
+    previous_191=set(defaults['Península Ibérica']['populations'])-regional_iberian
     previous_iberian=previous_191-{'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}
-    ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
-        and set(s['populations']) in (mainland,previous_iberian,previous_191,set(defaults['Ibérico']['populations']))]
+    ib=[s for s in cleaned if s['label'] in ('Península Ibérica','Ibérico — Peninsular')
+        and set(s['populations']) in (mainland,previous_iberian,previous_191,set(defaults['Península Ibérica']['populations']),
+            set(defaults['Península Ibérica']['populations'])|{'IBS_CanaryIslands.HO'},
+            previous_191|{'IBS_CanaryIslands.HO'},previous_iberian|{'IBS_CanaryIslands.HO'})]
     broad=[s for s in cleaned if s['label'] in broad_labels
         and set(s['populations']) in (pan,pan-{'German_GSE73996'},pan-{'Tuscany_TSI.DG'},
             pan-{'German_GSE73996','Tuscany_TSI.DG'},broad95,english66,set(defaults[broad_label]['populations']))]
@@ -113,7 +117,7 @@ def refresh_latam_sources(panel, sources):
     for src in cleaned:
         pops=set(src['populations'])
         if latin and src in ib:
-            src=deepcopy(defaults['Ibérico'])
+            src=deepcopy(defaults['Península Ibérica'])
         elif latin and src in broad:
             src=deepcopy(defaults[broad_label])
         elif latin and src['label']=='Ibérico — Atlântico' and all(
@@ -121,17 +125,20 @@ def refresh_latam_sources(panel, sources):
             continue
         elif latin and src['label'] in ('Mediterrâneo',med_label) and pops in (
                 old_med,{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'},
-                {'Italian_Calabria.HO','Sicilian.HO'},{'Tuscany_TSI.DG'},set(defaults[med_label]['populations'])):
+                {'Italian_Calabria.HO','Sicilian.HO'},{'Tuscany_TSI.DG'},
+                {'Italian_North.HO','Italian_North_Additional.DG'},set(defaults[med_label]['populations'])):
             src=deepcopy(defaults[med_label])
         elif latin and src['label']=='Golfo da Guiné' and pops=={'Yoruba.HO','Igbo.DG'}:
             src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
             src=deepcopy(defaults['Bantos Ocidentais'])
+        elif latin and src['label']=='Judeu Sefardita/Mizharim' and pops in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}):
+            src=deepcopy(defaults[SEPHARDIC_BALKAN_LABEL])
         elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}:
             src=jewish_source()
         elif src['label']=='Judeu sefardita — proxy judaico amplo' and pops in (
                 old_jew,old_jew|{'Moroccan_Jew.HO','Tunisian_Jew.HO'}):
-            src=jewish_source()
+            src=deepcopy(defaults[SEPHARDIC_BALKAN_LABEL]) if latin else jewish_source()
             split_jew=True
         updated.append(src)
     if split_jew:
@@ -139,6 +146,8 @@ def refresh_latam_sources(panel, sources):
             updated.append(ashkenazi_source())
     if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
         updated.append(deepcopy(defaults[med_label]))
+    if latin and not any(s['label']=='Povos Eslavos & Polacos' for s in updated):
+        updated.append(deepcopy(defaults['Povos Eslavos & Polacos']))
     if latin and all(s['label'] in defaults for s in updated):
         order={label:i for i,label in enumerate(defaults)}
         updated.sort(key=lambda s:order[s['label']])

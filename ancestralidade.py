@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.12.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.13.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.12.0'
+VERSION = '1.13.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -41,7 +41,7 @@ def african_sources():
 def european_sources(catalog):
     available={p['id'] for p in catalog}
     iberia=sorted(p for p in available if p.startswith('Spanish_') or p=='Basque_Spanish.HO')
-    return [source('Ibérico',iberia,'Europeu'),
+    return [source('Península Ibérica',iberia,'Europeu'),
         source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
         source('Broadly Northern European — proxy',['Orcadian.HO','French_Brittany.HO','Norwegian.HO'],'Europeu')]
 
@@ -72,16 +72,22 @@ def demonstration_sources(catalog):
 
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
-    'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura','IBS_CanaryIslands.HO',
+    'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura',
     'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia']
 LATAM_BROAD_POPULATIONS = ['German_GSE73996','Czech.HO']
-LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_North_Additional.DG']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Campania.HO']
+LATAM_SLAVIC_POPULATIONS = ['Polish.DG','Ukrainian.HO','Ukrainian_Lviv.HO','Ukrainian_North.HO','Belarusian.HO']
 LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
+SEPHARDIC_BALKAN_LABEL = 'Judeu Sefardita — Balcãs'
+SEPHARDIC_BALKAN_POPULATIONS = ['Sephardic_Bulgaria_GSE21478']
+SEPHARDIC_IBERIA_LABEL = 'Judeu Sefardita — Ibéria'
+SEPHARDIC_IBERIA_REASON = 'Não estimado: faltam referências autossômicas sefarditas ibéricas adequadas.'
 DISPLAY_THRESHOLD = 0.01
-DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
-JEWISH_PROXY_NOTE = 'Sefardita/Mizharim usa somente referências judaicas, ainda heterogêneas. Druze não participa dos modelos prontos nem da comparação interativa. Ashkenazi tem apenas oito referências; afinidade com populações europeias e mediterrâneas próximas pode gerar atribuições ambíguas. Os pesos não confirmam origem genealógica judaica. Afinidade com a referência italiana também não demonstra origem italiana recente.'
-LATAM_REFERENCE_NOTE = 'Ibérico: 189 referências continentais, 31 baleares e 2 canárias HO. Alemanha & Europa Central: referências alemãs e tchecas, sem ingleses no padrão. Os alemães complementam apenas os SNPs medidos; a cobertura obrigatória é tcheca. Península Itálica & Mediterrâneo: norte da Itália (n=21), sem Toscana, Calábria ou Sicília no padrão. É afinidade regional, não confirmação de origem italiana recente. Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: somente referências judaicas (n=54). Druze fora dos modelos prontos. Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
+TRACE_THRESHOLD = 1.0
+DISPLAY_NOTE = 'Componentes de 0,01% até menos de 1% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
+JEWISH_PROXY_NOTE = 'No modelo América Latina, Judeu Sefardita — Balcãs usa seis referências sefarditas da Bulgária. Judeu Sefardita — Ibéria não é estimado por falta de referências autossômicas adequadas. Não se deve interpretar a referência balcânica como medida específica da origem sefardita ibérica. Ashkenazi permanece separado. Os pesos são condicionais ao painel e não confirmam genealogia.'
+LATAM_REFERENCE_NOTE = 'Península Ibérica: 220 referências modernas espanholas, continentais e baleares, sem Canárias ou Açores. São coortes geográficas completas, sem seleção por pureza genética e sem adicionar genomas romanos ou germânicos antigos artificialmente. Faltam portugueses modernos. Península Itálica & Mediterrâneo: uma população do norte (20 indivíduos) e Campânia, no sul (4); não há garantia de ausência de afinidades MENA ou judaicas. Povos Eslavos & Polacos: polonês (1), ucranianos (15) e bielorrussos (10); a cobertura polonesa ainda é limitada. Alemanha & Europa Central: alemães e tchecos; os alemães complementam SNPs medidos e a cobertura obrigatória é tcheca. Judeu Sefardita — Balcãs: seis búlgaros; a nova fonte reduz a interseção de SNPs utilizáveis. Judeu Sefardita — Ibéria: sem estimativa disponível. As fontes africanas e indígenas permanecem disponíveis. Druze não participa do padrão.'
 
 
 
@@ -91,16 +97,18 @@ def presets(catalog):
     mena='Ásia Ocidental e Norte da África'
     broad=LATAM_BROAD_POPULATIONS
     latin=[
-        source('Ibérico',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
+        source('Península Ibérica',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Alemanha & Europa Central',broad,'Europeu',optional_populations=['German_GSE73996']),
-        source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),ashkenazi_source(),
+        source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
+        source('Povos Eslavos & Polacos',LATAM_SLAVIC_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
-        source('Norte da África',['Moroccan.HO'],mena),jewish_source()]
+        source('Norte da África',['Moroccan.HO'],mena),
+        source(SEPHARDIC_BALKAN_LABEL,SEPHARDIC_BALKAN_POPULATIONS,'Europeu')]
     north=eu+[ashkenazi_source()]+africa+[
         source('Marrocos',['Moroccan.HO'],mena),
         source('Mozabita',['Mozabite.HO'],mena),
@@ -456,6 +464,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
         if covered:
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
+    unavailable_references=([dict(label=SEPHARDIC_IBERIA_LABEL,reason=SEPHARDIC_IBERIA_REASON)]
+        if any(s['label']==SEPHARDIC_BALKAN_LABEL for s in sources) else [])
     warnings=[]
     if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
             s['label']=='Península Itálica & Mediterrâneo' for s in sources):
@@ -479,7 +489,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
                 reference_min_coverage=coverage,build='37'),reference_manifest=manifest,
-                panel=panel.manifest,warnings=warnings,chromosomes=chromosomes,
+                panel=panel.manifest,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
                 optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
                     mixture_parameters_percent=(100*w).tolist(),
                     starts=[dict(converged=bool(f.success),message=str(f.message),
@@ -499,23 +509,30 @@ def reference_description(row, result,language='pt'):
 def percent(value,language='pt'):
     if value < DISPLAY_THRESHOLD:
         return ''
+    if .995 <= value < TRACE_THRESHOLD:
+        return '<1%'
     value_string=f'{value:.2f}%'.replace('.',',')
     return value_string.replace(',','.') if language=='en' else value_string
 
 def report_sections(result):
-    """Visible rows sorted by raw percentage; totals still include hidden rows."""
+    """Move small components to a final Trace section without changing the fit."""
     sections=[]
     for section,color in SECTIONS.items():
-        all_rows=[r for r in result['rows'] if r['section']==section]
+        all_rows=[r for r in result['rows'] if r['section']==section and r['percent']>=TRACE_THRESHOLD]
         rows=sorted((r for r in all_rows if r['percent']>=DISPLAY_THRESHOLD),
                     key=lambda r:-r['percent'])
         if rows:
             sections.append((section,color,rows,sum(r['percent'] for r in all_rows)))
-    return sorted(sections,key=lambda item:-item[3])
+    sections=sorted(sections,key=lambda item:-item[3])
+    small=[r for r in result['rows'] if r['percent']<TRACE_THRESHOLD]
+    visible=sorted((r for r in small if r['percent']>=DISPLAY_THRESHOLD),key=lambda r:-r['percent'])
+    if visible:
+        sections.append(('Trace','#697386',visible,sum(r['percent'] for r in small)))
+    return sections
 
 
 def report_rows(result):
-    return [r for _,_,rows,_ in report_sections(result) for r in rows]
+    return [dict(r,report_section=section) for section,_,rows,_ in report_sections(result) for r in rows]
 
 
 def _render_html_pt(result,language='pt'):
@@ -528,6 +545,8 @@ def _render_html_pt(result,language='pt'):
         cards.append(header+body)
     warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])
     warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
+    unavailable=''.join(f'<p><strong>{esc(translate(x["label"],language))}</strong>: {esc(translate(x["reason"],language))}</p>' for x in result.get('unavailable_references',[]))
+    unavailable_box=f'<div class="aa-notice">{unavailable}</div>' if unavailable else ''
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(result['name'])} · Ancestralidade Aberta</title><style>
 .aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
@@ -539,7 +558,7 @@ def _render_html_pt(result,language='pt'):
 </style><article class="aa-report"><header class="aa-head"><div class="aa-badge">Ancestralidade Aberta · modelo exploratório</div>
 <h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
-{warning_box}{''.join(cards)}</article></html>'''
+{warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
 def render_html(result, language='pt'):
     from copy import deepcopy
@@ -566,7 +585,10 @@ def save_png(result,path,language='pt'):
     haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=88))
     haplo_height=.26*len(haplo_lines.splitlines())
     start_y=2.0+.4*(title_lines-1)+haplo_height+.12
-    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)
+    unavailable_lines=[]
+    for item in result.get('unavailable_references',[]):
+        unavailable_lines.extend(textwrap.wrap(t(item['label'])+': '+t(item['reason']),width=110))
+    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+.25*len(unavailable_lines)
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
@@ -588,14 +610,16 @@ def save_png(result,path,language='pt'):
             desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
             ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
             ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
+    for line in unavailable_lines:
+        ax.text(.45,y+.1,line,fontsize=9,color=gray,va='top');y+=.25
     fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
 
 def export_result(result, folder,language='pt'):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     (folder/'relatorio.html').write_text(render_html(result,language=language),encoding='utf-8')
-    (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language),ensure_ascii=False,indent=2),encoding='utf-8')
+    (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD)),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
-    frame=pd.DataFrame(report_rows(result),columns=['source','section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
+    frame=pd.DataFrame(report_rows(result),columns=['source','section','report_section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language)

@@ -552,6 +552,19 @@
     "n": 6
   },
   {
+    "id": "Italian_Campania.HO",
+    "label": "Italian Campania",
+    "region": "Europeu",
+    "n": 4,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Italian_Campania.HO",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "b06c6bbbc394cd38a9b0a2b9b497b3cce744588e76ed059b881ca5a12b45f0ad"
+    }
+  },
+  {
     "id": "Italian_Emilia.HO",
     "label": "Emilia",
     "region": "Europeu",
@@ -951,6 +964,19 @@
     "n": 14
   },
   {
+    "id": "Polish.DG",
+    "label": "Polish",
+    "region": "Europeu",
+    "n": 1,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Polish.DG",
+    "deduplication": {
+      "original_family_n": 1,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "67d5c2314a256cf1f4a35aeaa96866f68cc3a91bbea3fe4e1a288f5f325fc008"
+    }
+  },
+  {
     "id": "Romanian.HO",
     "label": "Romanian",
     "region": "Europeu",
@@ -1099,6 +1125,14 @@
     "n": 20,
     "source": "10.1093/molbev/msz224",
     "compatible_snps": 18229
+  },
+  {
+    "id": "Sephardic_Bulgaria_GSE21478",
+    "label": "Sephardic Jewish Bulgaria — Balkans",
+    "region": "Europeu",
+    "n": 6,
+    "source": "Behar et al. 2010; GEO GSE21478; six Bulgarian Sephardic samples",
+    "source_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE21478"
   },
   {
     "id": "Serbian.HO",
@@ -1393,6 +1427,32 @@
     "label": "Ukrainian",
     "region": "Europeu",
     "n": 8
+  },
+  {
+    "id": "Ukrainian_Lviv.HO",
+    "label": "Ukrainian Lviv",
+    "region": "Europeu",
+    "n": 3,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Ukrainian_Lviv.HO",
+    "deduplication": {
+      "original_family_n": 3,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "528a04f4929690e247dcf2e2dec0b76773d77b3278f020cc9b89142d1b3d07bd"
+    }
+  },
+  {
+    "id": "Ukrainian_North.HO",
+    "label": "Ukrainian North",
+    "region": "Europeu",
+    "n": 4,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Ukrainian_North.HO",
+    "deduplication": {
+      "original_family_n": 4,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "b9b51f4a6eb68e2944df9a4966e2de07a536aa8085b65a01e8b3c4252183e93e"
+    }
   },
   {
     "id": "Uyghur.HO",
