@@ -61,6 +61,8 @@ def refresh_latam_sources(panel, sources):
     from ancestralidade import jewish_source, ashkenazi_source
     cleaned=deepcopy(sources)
     for src in cleaned:
+        if src['label']=='Broadly European':
+            src['label']='Outros Europeus — Norte/Central'
         if src['label']=='Costa da Mina':
             src['label']='Golfo da Guiné'
     defaults={s['label']:s for s in panel.models['América Latina']}
@@ -74,11 +76,11 @@ def refresh_latam_sources(panel, sources):
     pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
-    latin=any(s['label']=='Broadly European' for s in cleaned)
+    latin=any(s['label']=='Outros Europeus — Norte/Central' for s in cleaned)
     ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
         and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
-    broad=[s for s in cleaned if s['label']=='Broadly European'
-        and set(s['populations']) in (pan,broad95,set(defaults['Broadly European']['populations']))]
+    broad=[s for s in cleaned if s['label']=='Outros Europeus — Norte/Central'
+        and set(s['populations']) in (pan,broad95,set(defaults['Outros Europeus — Norte/Central']['populations']))]
     if latin and not (ib and broad):
         return cleaned
     old_jew={'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'}
@@ -90,7 +92,7 @@ def refresh_latam_sources(panel, sources):
         if latin and src in ib:
             src=deepcopy(defaults['Ibérico'])
         elif latin and src in broad:
-            src=deepcopy(defaults['Broadly European'])
+            src=deepcopy(defaults['Outros Europeus — Norte/Central'])
         elif latin and src['label']=='Ibérico — Atlântico' and all(
                 p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in pops):
             continue

@@ -34,7 +34,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Composição das fontes |
 |---|---|
-| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Broadly European apenas com ingleses disponíveis; Mediterrâneo (somente Itália); Ashkenazi separado em Europeu; Golfo da Guiné; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
+| América Latina | Ibérico continental com duas referências canárias HO no mesmo grupo; Outros Europeus — Norte/Central apenas com ingleses disponíveis; Mediterrâneo (somente Itália); Ashkenazi separado em Europeu; Golfo da Guiné; Bantos Ocidentais; Bantos Orientais; caçadores-coletores da África Central e Austral; Suruí/Pima/Mixtec; Marrocos; proxy judaico amplo. |
 | Norte da África | Marrocos, Mozabita, Saaraui e Egípcio separados; fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 | Oriente Médio — experimental | Proxy árabe beduíno, Levantino, Iraniano, Cáucaso e Anatólia; Norte da África agregado, fontes europeias, quatro grupos africanos e proxy judaico amplo. |
 
@@ -49,7 +49,7 @@ Os modelos antigos Brasil/Global foram substituídos por estas três opções. M
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
 | Ibérico | 172 continentais (150 anteriores + 22 indivíduos modernos adicionais sem duplicatas) + 2 canários HO; **n=174** | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
-| Broadly European | Apenas ingleses modernos: English, Cornwall, Kent e Cornwall/Devon; **n=66** | Irlandeses e alemães modernos solicitados ainda ausentes; sem substituição por franceses, nórdicos, antigos ou CEU |
+| Outros Europeus — Norte/Central | Apenas ingleses modernos: English, Cornwall, Kent e Cornwall/Devon; **n=66** | Irlandeses e alemães modernos solicitados ainda ausentes; sem substituição por franceses, nórdicos, antigos ou CEU |
 | Mediterrâneo | Italian North, Italian Calabria e Sicilian; **n=37** | Sem referências gregas no padrão |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
 | Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |

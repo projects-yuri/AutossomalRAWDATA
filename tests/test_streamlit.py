@@ -90,6 +90,9 @@ class StreamlitTests(unittest.TestCase):
 
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
+        previous_broad=deepcopy(current)
+        next(s for s in previous_broad if s['label']=='Outros Europeus — Norte/Central')['label']='Broadly European'
+        self.assertEqual(refresh_latam_sources(self.panel,previous_broad),current)
         v153=deepcopy(current)
         next(s for s in v153 if s['label']=='Golfo da Guiné')['label']='Costa da Mina'
         self.assertEqual(refresh_latam_sources(self.panel,v153),current)
