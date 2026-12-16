@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
@@ -36,8 +36,14 @@ def initialize(panel):
     for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=0.02, generations=8, coverage=0.8, build='37').items():
         if key not in st.session_state:
             st.session_state[key] = value
-    if st.session_state.get('preset','América Latina') not in panel.models:
-        st.session_state.preset='América Latina'
+    retired=st.session_state.get('preset',BRAZIL_NO_RECENT)
+    if retired not in panel.models:
+        st.session_state.preset=BRAZIL_RECENT if any(s['label'] in IMMIGRANT_SOURCE_LABELS for s in st.session_state.sources) else BRAZIL_NO_RECENT
+        if retired=='América Latina — sem fonte italiana':
+            st.session_state.preset=BRAZIL_NO_RECENT
+            replace_sources(panel.models[BRAZIL_NO_RECENT])
+        elif retired in ('Norte da África','Oriente Médio — experimental'):
+            replace_sources(panel.models[st.session_state.preset])
     if st.session_state.get('model_version') != VERSION:
         updated = refresh_latam_sources(panel, st.session_state.sources)
         if updated != st.session_state.sources:
@@ -60,8 +66,8 @@ def load_demo(panel):
     st.session_state.demo_raw = simulated_raw(panel)
     st.session_state.input_mode = 'Demonstração'
     st.session_state.sample_name = 'Demonstração simulada'
-    st.session_state.preset = 'América Latina'
-    replace_sources(panel.models['América Latina'])
+    st.session_state.preset = BRAZIL_NO_RECENT
+    replace_sources(panel.models[BRAZIL_NO_RECENT])
 
 def clear_session():
     for key in list(st.session_state):
@@ -148,9 +154,8 @@ def app():
                     st.rerun()
                 except ValueError as e:
                     st.error(t(str(e)))
-        if st.session_state.preset == 'América Latina':
+        if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT):
             st.info(t(LATAM_REFERENCE_NOTE))
-            st.caption(t(SEPHARDIC_IBERIA_LABEL)+': '+t(SEPHARDIC_IBERIA_REASON))
         if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                 s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
             st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
@@ -301,7 +306,7 @@ def app():
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
             with st.expander(t('Comparar referências judaicas')):
-                if any(s['label']==SEPHARDIC_BALKAN_LABEL for s in result['config']['sources']):
+                if any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
                     st.caption(t(JEWISH_PROXY_NOTE))
                 else:
                     st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))
@@ -324,7 +329,7 @@ def app():
                 if comparison and st.session_state.get('jewish_comparison_fingerprint') == current == st.session_state.result_fingerprint:
                     st.dataframe(pd.DataFrame([{t('Cenário'):t(r['variant']),
                         t('Judeu Ashkenazi')+' (%)':('—' if r['ashkenazi'] is None else round(r['ashkenazi'],2)),
-                        t('Judeu Sefardita/Mizharim')+' (%)':round(r['sephardic_mizrahi'],2),
+                        t(SEPHARDIC_MENA_EUROPE_LABEL)+' (%)':round(r['sephardic_mizrahi'],2),
                         t('Total dos proxies judaicos')+' (%)':round(r['jewish_total'],2),
                         'SNPs':r['snps']}
                         for r in comparison['rows']]),hide_index=True,width='stretch')

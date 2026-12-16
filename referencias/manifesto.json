@@ -1,5 +1,5 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
@@ -460,10 +460,18 @@
     "allele_rule_source": "https://knowledge.illumina.com/microarray/general/microarray-general-reference_material-list/000001521",
     "chain_sha256": "f1e57673d8f306ea4ed1553ea5fc2001b3cc3d149eef501fc97305b3b3e2a9d6"
   },
-  "unavailable_requested_references": [
+  "unavailable_requested_references": [],
+  "current_model_profiles": [
     {
-      "label": "Judeu Sefardita — Ibéria",
-      "reason": "No suitable Iberian Sephardic autosomal source imported; not estimated, not zero."
+      "name": "Brasil - Sem Amostras de Imigrantes Recentes",
+      "iberian_n": 220,
+      "recent_european_sources": false
+    },
+    {
+      "name": "Brasil - Amostra com Imigrantes Recentes",
+      "iberian_n": 20,
+      "recent_european_sources": true,
+      "iberian_selection": "Modern Galicia, Andalucia and Extremadura; geographic subset, no genetic purity claim"
     }
   ]
 }

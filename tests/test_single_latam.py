@@ -11,17 +11,20 @@ class SingleLatinTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
-    def test_one_latin_preset_keeps_northern_italian_reference(self):
+    def test_two_brazil_presets_keep_italian_in_immigrant_profile(self):
         p=self.panel
-        self.assertEqual([n for n in p.models if n.startswith('América Latina')],['América Latina'])
-        s=next(s for s in p.models['América Latina'] if s['label']=='Península Itálica & Mediterrâneo')
+        self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes'})
+        s=next(s for s in p.models['Brasil - Amostra com Imigrantes Recentes'] if s['label']=='Península Itálica & Mediterrâneo')
         self.assertEqual(s['populations'],['Italian_North.HO','Italian_Campania.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),24)
 
     def test_old_omission_and_tuscan_config_migrate_to_one_current_preset(self):
-        p=self.panel;current=p.models['América Latina']
+        p=self.panel;current=p.models['Brasil - Amostra com Imigrantes Recentes']
         for omit in (True,False):
             old=deepcopy(current)
+            from ancestralidade import european_sources,LATAM_IBERIAN_ADDITIONS
+            old[0]['populations']=european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS
+            next(s for s in old if s['label']=='Judeu Sefardita — MENA & Europa').update(label='Judeu Sefardita — Balcãs',populations=['Sephardic_Bulgaria_GSE21478'])
             if omit:old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
             else:next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Tuscany_TSI.DG']
             next(s for s in old if s['label']=='Península Ibérica')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
@@ -43,12 +46,12 @@ class SingleLatinTests(unittest.TestCase):
     def test_previous_session_with_removed_preset_is_upgraded(self):
         from streamlit.testing.v1 import AppTest
         at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
-        old=deepcopy(self.panel.models['América Latina'])
+        old=deepcopy(self.panel.models['Brasil - Amostra com Imigrantes Recentes'])
         old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
         at.session_state.sources=old
         at.session_state.preset='América Latina — sem fonte italiana'
         at.session_state.model_version='1.11.0'
         at.run()
         self.assertFalse(at.exception)
-        self.assertEqual(at.selectbox(key='preset').value,'América Latina')
-        self.assertEqual(at.session_state.sources,self.panel.models['América Latina'])
+        self.assertEqual(at.selectbox(key='preset').value,'Brasil - Sem Amostras de Imigrantes Recentes')
+        self.assertEqual(at.session_state.sources,self.panel.models['Brasil - Sem Amostras de Imigrantes Recentes'])

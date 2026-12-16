@@ -22,9 +22,9 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(groups[0][4]['excluded_duplicate_n'],1)
 
     def test_expanded_groups_and_provenance_totals(self):
-        p=self.panel;groups={s['label']:s for s in p.models['América Latina']}
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),220)
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — Balcãs']['populations']),6)
+        p=self.panel;groups={s['label']:s for s in p.models['Brasil - Amostra com Imigrantes Recentes']}
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),20)
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — MENA & Europa']['populations']),36)
         ledger=p.manifest['iberian_jewish_extension']
         self.assertEqual(ledger['individuals_added'],25)
         self.assertEqual(sum(g['n'] for g in ledger['groups']),25)

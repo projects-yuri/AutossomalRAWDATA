@@ -56,7 +56,7 @@ class ReferenceCoverageTests(unittest.TestCase):
             with self.assertRaises(ValueError):panel.validate_sources(changed)
 
     def test_model_round_trip_migration_and_custom_edit_preserve_policy(self):
-        panel=Panel(ROOT/'referencias');sources=panel.models['América Latina']
+        panel=Panel(ROOT/'referencias');sources=panel.models['Brasil - Amostra com Imigrantes Recentes']
         self.assertEqual(validate_config(panel,dict(sources=sources))['sources'],sources)
         previous=deepcopy(sources);previous[1].pop('optional_populations')
         self.assertEqual(refresh_latam_sources(panel,previous),sources)
@@ -67,7 +67,7 @@ class ReferenceCoverageTests(unittest.TestCase):
         self.assertFalse(any(s.get('optional_populations') for s in changed))
 
     def test_partial_german_coverage_keeps_czech_loci_and_other_sources_strict(self):
-        panel=Panel(ROOT/'referencias');sources=panel.models['América Latina']
+        panel=Panel(ROOT/'referencias');sources=panel.models['Brasil - Amostra com Imigrantes Recentes']
         p,c,_=panel.frequencies(sources)
         old=deepcopy(sources);old[1].pop('optional_populations')
         old_p,old_c,_=panel.frequencies(old)

@@ -20,14 +20,14 @@ class ItalianReferenceTests(unittest.TestCase):
         self.assertEqual(record['n'],107)
         self.assertEqual(record['deduplication']['original_family_n'],107)
         self.assertEqual(record['deduplication']['excluded_duplicate_n'],0)
-        for sources in p.models.values():
+        for sources in [p.models['Brasil - Amostra com Imigrantes Recentes']]:
             p.validate_sources(sources)
             italian=next(s for s in sources if s['label']=='Península Itálica & Mediterrâneo')
             self.assertEqual(italian['populations'],['Italian_North.HO','Italian_Campania.HO'])
             self.assertFalse(any('Druze.HO' in s['populations'] for s in sources))
 
     def test_old_southern_pool_and_separate_druze_control_migrate_on_import(self):
-        current=self.panel.models['América Latina'];old=deepcopy(current)
+        current=self.panel.models['Brasil - Amostra com Imigrantes Recentes'];old=deepcopy(current)
         next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Italian_Calabria.HO','Sicilian.HO']
         old.append(dict(label='Levante — proxy druso',section='Ásia Ocidental e Norte da África',populations=['Druze.HO']))
         original=deepcopy(old)
@@ -36,7 +36,7 @@ class ItalianReferenceTests(unittest.TestCase):
         self.assertEqual(old,original)
 
     def test_reference_description_discloses_recent_origin_limit_in_each_language(self):
-        p=self.panel;s=next(s for s in p.models['América Latina'] if s['label']=='Península Itálica & Mediterrâneo')
+        p=self.panel;s=next(s for s in p.models['Brasil - Amostra com Imigrantes Recentes'] if s['label']=='Península Itálica & Mediterrâneo')
         result=dict(name='Example',rows=[dict(source=s['label'],section=s['section'],percent=10,
             reference_n=24,populations=s['populations'])],warnings=[],qc=dict(n_snps=1000,n_chromosomes=22),
             reference_manifest=[dict(**s,n=24,population_details=[p.catalog_by_id[x] for x in s['populations']])])

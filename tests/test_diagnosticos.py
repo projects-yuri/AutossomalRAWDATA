@@ -14,7 +14,7 @@ class DiagnosticTests(unittest.TestCase):
         cls.panel = Panel(ROOT / 'referencias')
 
     def test_reference_variants_change_only_the_eastern_pool(self):
-        sources = self.panel.models['América Latina']
+        sources = self.panel.models['Brasil - Amostra com Imigrantes Recentes']
         original = deepcopy(sources)
         variants = bantu_variants(sources)
         self.assertEqual(len(variants), 3)
@@ -36,7 +36,7 @@ class DiagnosticTests(unittest.TestCase):
         # A short simulated RAW makes three complete fits inexpensive. This
         # checks comparison mechanics, not external ancestry accuracy.
         raw = b'\n'.join(simulated_raw(self.panel).splitlines()[:3003]) + b'\n'
-        config = dict(sources=deepcopy(self.panel.models['América Latina']), build='37',
+        config = dict(sources=deepcopy(self.panel.models['Brasil - Amostra com Imigrantes Recentes']), build='37',
             spacing_cm=.02, generations=8, reference_min_coverage=.8)
         original = deepcopy(config)
         result = compare_bantu(self.panel, raw, config)

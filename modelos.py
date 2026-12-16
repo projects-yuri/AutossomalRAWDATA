@@ -65,7 +65,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS
     cleaned=deepcopy(sources)
     # Explicitly remove Druze from active configurations, including old saved
     # separate controls. Other custom reference selections remain untouched.
@@ -81,7 +81,10 @@ def refresh_latam_sources(panel, sources):
             src['label']='Outros Europeus — Norte/Central'
         if src['label']=='Costa da Mina':
             src['label']='Golfo da Guiné'
-    defaults={s['label']:s for s in panel.models['América Latina']}
+    defaults={s['label']:s for s in panel.models[BRAZIL_RECENT]}
+    defaults[SEPHARDIC_BALKAN_LABEL]=defaults[SEPHARDIC_MENA_EUROPE_LABEL]
+    full_iberian=set(european_sources(panel.catalog)[0]['populations'])|set(LATAM_IBERIAN_ADDITIONS)
+    legacy=any(s['label'] in ('Judeu Sefardita/Mizharim',SEPHARDIC_BALKAN_LABEL,'Judeu sefardita — proxy judaico amplo','Ibérico','Ibérico — Peninsular','Outros Europeus — Norte/Central') for s in sources)
     from diagnosticos import KENYA, MOZAMBIQUE
     for src in cleaned:
         if src['label']=='Bantos Orientais' and set(src['populations'])==set(KENYA+MOZAMBIQUE):
@@ -98,12 +101,12 @@ def refresh_latam_sources(panel, sources):
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
     latin=any(s['label'] in broad_labels for s in cleaned)
-    regional_iberian={p for p in defaults['Península Ibérica']['populations'] if p.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))}
-    previous_191=set(defaults['Península Ibérica']['populations'])-regional_iberian
+    regional_iberian={p for p in full_iberian if p.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))}
+    previous_191=full_iberian-regional_iberian
     previous_iberian=previous_191-{'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}
     ib=[s for s in cleaned if s['label'] in ('Península Ibérica','Ibérico — Peninsular')
-        and set(s['populations']) in (mainland,previous_iberian,previous_191,set(defaults['Península Ibérica']['populations']),
-            set(defaults['Península Ibérica']['populations'])|{'IBS_CanaryIslands.HO'},
+        and set(s['populations']) in (mainland,previous_iberian,previous_191,full_iberian,set(defaults['Península Ibérica']['populations']),
+            full_iberian|{'IBS_CanaryIslands.HO'},
             previous_191|{'IBS_CanaryIslands.HO'},previous_iberian|{'IBS_CanaryIslands.HO'})]
     broad=[s for s in cleaned if s['label'] in broad_labels
         and set(s['populations']) in (pan,pan-{'German_GSE73996'},pan-{'Tuscany_TSI.DG'},
@@ -132,7 +135,9 @@ def refresh_latam_sources(panel, sources):
             src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
             src=deepcopy(defaults['Bantos Ocidentais'])
-        elif latin and src['label']=='Judeu Sefardita/Mizharim' and pops in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}):
+        elif src['label']==SEPHARDIC_BALKAN_LABEL and pops=={'Sephardic_Bulgaria_GSE21478'}:
+            src=jewish_source()
+        elif src['label']=='Judeu Sefardita/Mizharim' and pops in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}):
             src=deepcopy(defaults[SEPHARDIC_BALKAN_LABEL])
         elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}:
             src=jewish_source()
@@ -144,9 +149,9 @@ def refresh_latam_sources(panel, sources):
     if split_jew:
         if not any(s['label']=='Judeu Ashkenazi' for s in updated):
             updated.append(ashkenazi_source())
-    if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
+    if latin and legacy and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
         updated.append(deepcopy(defaults[med_label]))
-    if latin and not any(s['label']=='Povos Eslavos & Polacos' for s in updated):
+    if latin and legacy and not any(s['label']=='Povos Eslavos & Polacos' for s in updated):
         updated.append(deepcopy(defaults['Povos Eslavos & Polacos']))
     if latin and all(s['label'] in defaults for s in updated):
         order={label:i for i,label in enumerate(defaults)}

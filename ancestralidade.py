@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.13.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.14.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.13.0'
+VERSION = '1.14.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -54,7 +54,7 @@ JEWISH_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Irania
 def jewish_source():
     # Only actually Jewish reference populations belong in this pool. Regional
     # heterogeneity still prevents treating it as a validated genealogical test.
-    return source('Judeu Sefardita/Mizharim',JEWISH_POPULATIONS,'Ásia Ocidental e Norte da África')
+    return source(SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,'Ásia Ocidental e Norte da África')
 
 
 def levantine_comparison_source():
@@ -83,11 +83,17 @@ SEPHARDIC_BALKAN_LABEL = 'Judeu Sefardita — Balcãs'
 SEPHARDIC_BALKAN_POPULATIONS = ['Sephardic_Bulgaria_GSE21478']
 SEPHARDIC_IBERIA_LABEL = 'Judeu Sefardita — Ibéria'
 SEPHARDIC_IBERIA_REASON = 'Não estimado: faltam referências autossômicas sefarditas ibéricas adequadas.'
+BRAZIL_NO_RECENT = 'Brasil - Sem Amostras de Imigrantes Recentes'
+BRAZIL_RECENT = 'Brasil - Amostra com Imigrantes Recentes'
+IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos'}
+REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
+SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
+SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
 DISPLAY_THRESHOLD = 0.01
-TRACE_THRESHOLD = 1.0
-DISPLAY_NOTE = 'Componentes de 0,01% até menos de 1% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'No modelo América Latina, Judeu Sefardita — Balcãs usa seis referências sefarditas da Bulgária. Judeu Sefardita — Ibéria não é estimado por falta de referências autossômicas adequadas. Não se deve interpretar a referência balcânica como medida específica da origem sefardita ibérica. Ashkenazi permanece separado. Os pesos são condicionais ao painel e não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Península Ibérica: 220 referências modernas espanholas, continentais e baleares, sem Canárias ou Açores. São coortes geográficas completas, sem seleção por pureza genética e sem adicionar genomas romanos ou germânicos antigos artificialmente. Faltam portugueses modernos. Península Itálica & Mediterrâneo: uma população do norte (20 indivíduos) e Campânia, no sul (4); não há garantia de ausência de afinidades MENA ou judaicas. Povos Eslavos & Polacos: polonês (1), ucranianos (15) e bielorrussos (10); a cobertura polonesa ainda é limitada. Alemanha & Europa Central: alemães e tchecos; os alemães complementam SNPs medidos e a cobertura obrigatória é tcheca. Judeu Sefardita — Balcãs: seis búlgaros; a nova fonte reduz a interseção de SNPs utilizáveis. Judeu Sefardita — Ibéria: sem estimativa disponível. As fontes africanas e indígenas permanecem disponíveis. Druze não participa do padrão.'
+TRACE_THRESHOLD = 0.5
+DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
+JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa reúne referências sefarditas da Bulgária e Turquia e comunidades judaicas norte-africanas disponíveis como aproximação sefardita: 36 indivíduos. O pool não é uma medida específica de sefarditas ibéricos. Ashkenazi permanece separado; judeus iranianos, iraquianos e georgianos não são classificados como sefarditas. Os pesos não confirmam genealogia.'
+LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes mantém os 220 ibéricos e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes e usa 20 ibéricos da Galícia, Andaluzia e Extremadura. Esse recorte é geográfico, não pureza genética nem ausência comprovada de contribuições romanas, visigóticas ou francesas. Os nomes dos modelos descrevem a seleção de referências, não datam ancestrais. Judeu Sefardita — MENA & Europa usa 36 indivíduos; Druze permanece fora. Trace reúne componentes abaixo de 0,50%, respeitando a visibilidade mínima de 0,01%.'
 
 
 
@@ -108,20 +114,12 @@ def presets(catalog):
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
         source('Norte da África',['Moroccan.HO'],mena),
-        source(SEPHARDIC_BALKAN_LABEL,SEPHARDIC_BALKAN_POPULATIONS,'Europeu')]
-    north=eu+[ashkenazi_source()]+africa+[
-        source('Marrocos',['Moroccan.HO'],mena),
-        source('Mozabita',['Mozabite.HO'],mena),
-        source('Saaraui',['Saharawi.HO'],mena),
-        source('Egípcio',['Egyptian.HO'],mena),jewish_source()]
-    middle=eu+[ashkenazi_source()]+africa+[
-        source('Árabe peninsular — proxy beduíno',['BedouinA.HO','BedouinB.HO'],mena),
-        source('Levantino',['Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'],mena),
-        source('Iraniano',['Iranian.HO','Iranian_Persian_Shiraz.HO'],mena),
-        source('Cáucaso',['Armenian.HO','Georgian.HO'],mena),
-        source('Anatólia',['Turkish_West.HO','Turkish_Kayseri.HO'],mena),
-        source('Norte da África',['Moroccan.HO','Mozabite.HO','Saharawi.HO','Egyptian.HO'],mena),jewish_source()]
-    models={'América Latina':latin,'Norte da África':north,'Oriente Médio — experimental':middle}
+        jewish_source()]
+    from copy import deepcopy
+    without=[deepcopy(src) for src in latin if src['label'] not in IMMIGRANT_SOURCE_LABELS]
+    with_recent=deepcopy(latin)
+    next(src for src in with_recent if src['label']=='Península Ibérica')['populations']=REDUCED_IBERIAN_POPULATIONS.copy()
+    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -464,8 +462,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
         if covered:
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
-    unavailable_references=([dict(label=SEPHARDIC_IBERIA_LABEL,reason=SEPHARDIC_IBERIA_REASON)]
-        if any(s['label']==SEPHARDIC_BALKAN_LABEL for s in sources) else [])
+    unavailable_references=[]
     warnings=[]
     if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
             s['label']=='Península Itálica & Mediterrâneo' for s in sources):
@@ -509,8 +506,8 @@ def reference_description(row, result,language='pt'):
 def percent(value,language='pt'):
     if value < DISPLAY_THRESHOLD:
         return ''
-    if .995 <= value < TRACE_THRESHOLD:
-        return '<1%'
+    if .495 <= value < TRACE_THRESHOLD:
+        return '<0.50%' if language=='en' else '<0,50%'
     value_string=f'{value:.2f}%'.replace('.',',')
     return value_string.replace(',','.') if language=='en' else value_string
 

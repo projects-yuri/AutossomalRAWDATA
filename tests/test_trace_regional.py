@@ -35,12 +35,12 @@ class TraceRegionalTests(unittest.TestCase):
             np.testing.assert_array_equal(calls,[2,-1,-1])
 
     def test_regional_sources_use_actual_cohorts_without_island_or_ancient_proxies(self):
-        p=self.panel;s={s['label']:s for s in p.models['América Latina']}
+        p=self.panel;s={s['label']:s for s in p.models['Brasil - Amostra com Imigrantes Recentes']}
         self.assertNotIn('IBS_CanaryIslands.HO',s['Península Ibérica']['populations'])
         self.assertEqual(s['Península Itálica & Mediterrâneo']['populations'],['Italian_North.HO','Italian_Campania.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['Povos Eslavos & Polacos']['populations']),26)
         self.assertEqual(p.catalog_by_id['Polish.DG']['n'],1)
-        self.assertEqual(s['Judeu Sefardita — Balcãs']['populations'],['Sephardic_Bulgaria_GSE21478'])
+        self.assertEqual(s['Judeu Sefardita — MENA & Europa']['populations'],['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478'])
         self.assertNotIn('Judeu Sefardita — Ibéria',s)
         meta=p.manifest['bulgarian_sephardic_extension'];self.assertEqual(meta['n'],6)
         self.assertEqual(len(meta['sample_sha256']),6)
@@ -50,15 +50,16 @@ class TraceRegionalTests(unittest.TestCase):
 
     def test_previous_model_migration_adds_slavic_and_real_balkan_references(self):
         from ancestralidade import JEWISH_POPULATIONS
-        p=self.panel;current=p.models['América Latina'];old=deepcopy(current)
+        p=self.panel;current=p.models['Brasil - Amostra com Imigrantes Recentes'];old=deepcopy(current)
         old=[s for s in old if s['label']!='Povos Eslavos & Polacos']
-        old[0]['label']='Ibérico';old[0]['populations'].append('IBS_CanaryIslands.HO')
+        from ancestralidade import european_sources,LATAM_IBERIAN_ADDITIONS
+        old[0]['label']='Ibérico';old[0]['populations']=european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS+['IBS_CanaryIslands.HO']
         next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Italian_North.HO','Italian_North_Additional.DG']
-        next(s for s in old if s['label']=='Judeu Sefardita — Balcãs').update(label='Judeu Sefardita/Mizharim',populations=JEWISH_POPULATIONS.copy(),section='Ásia Ocidental e Norte da África')
+        next(s for s in old if s['label']=='Judeu Sefardita — MENA & Europa').update(label='Judeu Sefardita/Mizharim',populations=JEWISH_POPULATIONS.copy(),section='Ásia Ocidental e Norte da África')
         original=deepcopy(old);self.assertEqual(refresh_latam_sources(p,old),current);self.assertEqual(old,original)
 
     def test_trace_threshold_totals_and_exports_preserve_original_ancestry(self):
-        entries=[('Main','Europeu',97.59999),('Small EU','Europeu',.8),('Small SSA','Subsaariano',.6),
+        entries=[('Main','Europeu',98.49999),('Small EU','Europeu',.3),('Small SSA','Subsaariano',.2),
                  ('Boundary','Ásia Oriental',1.),('Dust','Europeu',.00001)]
         pop=self.panel.catalog_by_id['Spanish_Galicia.HO']
         rows=[dict(source=n,section=s,percent=v,reference_n=pop['n'],populations=[pop['id']]) for n,s,v in entries]
@@ -69,7 +70,7 @@ class TraceRegionalTests(unittest.TestCase):
         self.assertEqual([s[0] for s in sections],['Europeu','Ásia Oriental','Trace'])
         self.assertAlmostEqual(sum(s[3] for s in sections),100,places=8)
         self.assertEqual([x['source'] for x in sections[-1][2]],['Small EU','Small SSA'])
-        self.assertEqual(percent(.9999),'<1%');self.assertEqual(percent(1.),'1,00%')
+        self.assertEqual(percent(.4999),'<0,50%');self.assertEqual(percent(1.),'1,00%')
         self.assertEqual(report_rows(r)[-1]['report_section'],'Trace')
         with tempfile.TemporaryDirectory() as tmp:
             zpath=export_result(r,Path(tmp)/'result')
@@ -80,9 +81,9 @@ class TraceRegionalTests(unittest.TestCase):
                 self.assertEqual(item['section'],'Subsaariano');self.assertEqual(item['report_section'],'Trace')
         self.assertEqual(r,original)
 
-    def test_missing_iberian_sephardic_reference_is_not_a_zero_percentage(self):
+    def test_combined_sephardic_source_has_no_separate_iberian_placeholder(self):
         p=self.panel;raw=b'\n'.join(simulated_raw(p).splitlines()[:3003])+b'\n'
-        r=analyze(p,raw,p.models['América Latina'])
+        r=analyze(p,raw,p.models['Brasil - Amostra com Imigrantes Recentes'])
         self.assertNotIn('Judeu Sefardita — Ibéria',{x['source'] for x in r['rows']})
-        self.assertEqual(r['unavailable_references'][0]['label'],'Judeu Sefardita — Ibéria')
-        self.assertIn('Not estimated:',render_html(r,'en'))
+        self.assertEqual(r['unavailable_references'],[])
+        self.assertIn('Sephardic Jewish',render_html(r,'en'))

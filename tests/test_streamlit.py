@@ -27,7 +27,7 @@ class StreamlitTests(unittest.TestCase):
 
     def test_initial_view_and_missing_raw(self):
         at=self.app()
-        self.assertEqual(len(at.session_state.sources),13)
+        self.assertEqual(len(at.session_state.sources),10)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
         self.assertEqual(len(at.dataframe[0].value),204)
@@ -35,7 +35,7 @@ class StreamlitTests(unittest.TestCase):
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),13)
+        self.assertEqual(len(at.session_state.sources),10)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result
@@ -52,7 +52,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(at.session_state.result,original)
         self.assertEqual(at.session_state.bantu_comparison,diagnostic)
 
-        self.assertTrue(next(b for b in at.button if b.label=='Executar comparação judaica').disabled)
+        self.assertFalse(next(b for b in at.button if b.label=='Executar comparação judaica').disabled)
 
         next(t for t in at.text_input if t.label=='Nome no relatório').set_value('Nome alterado').run()
         self.assertTrue(any('análise anterior' in w.value for w in at.warning))
@@ -66,7 +66,7 @@ class StreamlitTests(unittest.TestCase):
     def test_raw_upload_and_separate_session(self):
         at=self.app()
         at.file_uploader(key='raw_upload_0').set_value(('meu_raw.txt',self.raw,'text/plain')).run()
-        next(s for s in at.selectbox if s.label=='Modelo pronto').select('América Latina').run()
+        next(s for s in at.selectbox if s.label=='Modelo pronto').select('Brasil - Amostra com Imigrantes Recentes').run()
         self.click(at,'Carregar modelo');self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         self.assertIsNotNone(at.session_state.result)
@@ -78,7 +78,7 @@ class StreamlitTests(unittest.TestCase):
     def test_model_import_and_population_choice(self):
         at=self.app()
         next(s for s in at.selectbox if s.label=='Versão do genoma').select('38').run()
-        payload=validate_config(self.panel,dict(sources=self.panel.models['América Latina'],spacing_cm=.05))
+        payload=validate_config(self.panel,dict(sources=self.panel.models['Brasil - Amostra com Imigrantes Recentes'],spacing_cm=.05))
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
@@ -92,7 +92,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(at.session_state.sources[0]['populations'],['Japanese.HO'])
 
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
-        current=deepcopy(self.panel.models['América Latina'])
+        current=deepcopy(self.panel.models['Brasil - Amostra com Imigrantes Recentes'])
         previous_broad=deepcopy(current)
         next(s for s in previous_broad if s['label']=='Alemanha & Europa Central')['label']='Broadly European'
         self.assertEqual(refresh_latam_sources(self.panel,previous_broad),current)
@@ -107,7 +107,7 @@ class StreamlitTests(unittest.TestCase):
         old=deepcopy(current)
         old=[s for s in old if s['label'] not in ('Península Itálica & Mediterrâneo','Judeu Ashkenazi')]
         next(s for s in old if s['label']=='Bantos Ocidentais')['populations']=['Kongo.DG','Semo2019_Umbundu']
-        jewish=next(s for s in old if s['label']=='Judeu Sefardita — Balcãs')
+        jewish=next(s for s in old if s['label']=='Judeu Sefardita — MENA & Europa')
         jewish.update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'])
         next(s for s in old if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
         old[0]=european_sources(self.panel.catalog)[0]
@@ -139,7 +139,7 @@ class StreamlitTests(unittest.TestCase):
         v150=[s for s in v150 if s['label']!='Judeu Ashkenazi']
         next(s for s in v150 if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
         next(s for s in v150 if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
-        next(s for s in v150 if s['label']=='Judeu Sefardita — Balcãs').update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'])
+        next(s for s in v150 if s['label']=='Judeu Sefardita — MENA & Europa').update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'])
         self.assertEqual(refresh_latam_sources(self.panel,v150),current)
         custom=deepcopy(old)
         custom[0]['populations']=['Spanish_Galicia.HO']

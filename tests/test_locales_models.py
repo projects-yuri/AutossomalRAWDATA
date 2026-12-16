@@ -16,26 +16,24 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_requested_model_compositions(self):
   p=self.panel
-  self.assertEqual(set(p.models),{'América Latina','Norte da África','Oriente Médio — experimental'})
-  for name,sources in p.models.items():
-   p.validate_sources(sources)
-   if not name.startswith('América Latina'):self.assertEqual([s for s in sources if s['section']=='Subsaariano'],african_sources())
-  latin=p.models['América Latina']
+  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes'})
+  for sources in p.models.values():p.validate_sources(sources)
+  latin=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Pima.HO','Mixtec.HO'])
   mena=[s for s in latin if s['section']=='Ásia Ocidental e Norte da África']
-  self.assertEqual(len(mena),1)
+  self.assertEqual(len(mena),2)
   self.assertFalse(any('Lebanese' in pop for s in mena for pop in s['populations']))
-  jewish=next(s for s in latin if s['label']=='Judeu Sefardita — Balcãs')
-  self.assertEqual(jewish['populations'],['Sephardic_Bulgaria_GSE21478'])
+  jewish=next(s for s in latin if s['label']=='Judeu Sefardita — MENA & Europa')
+  self.assertEqual(jewish['populations'],['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478'])
 
  def test_latam_regional_sources_use_actual_references(self):
-  p=self.panel;sources=p.models['América Latina']
+  p=self.panel;sources=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(len(sources),13)
   groups={s['label']:s for s in sources}
   self.assertIn('Península Ibérica',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
   self.assertNotIn('Ibérico — Atlântico',groups)
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),220)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),20)
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Península Ibérica']['populations'])
   self.assertFalse(any(x.startswith('Canary2018_') for src in sources for x in src['populations']))
   self.assertEqual(groups['Alemanha & Europa Central']['populations'],LATAM_BROAD_POPULATIONS)
@@ -44,7 +42,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertFalse(any(x.startswith('English') for src in sources for x in src['populations']))
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),24)
   self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Italian_North.HO','Italian_Campania.HO'})
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — Balcãs']['populations']),6)
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — MENA & Europa']['populations']),36)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
   # Ampersands must not split the translated category into untranslated pieces.
@@ -152,6 +150,6 @@ class LocaleModelTests(unittest.TestCase):
    self.assertFalse(at.exception)
    self.assertEqual(at.session_state.sources,original)
    self.assertEqual(at.title[0].value,translate('Seu DNA, suas referências',lang))
-   self.assertEqual(at.selectbox(key='preset').value,'América Latina')
+   self.assertEqual(at.selectbox(key='preset').value,'Brasil - Sem Amostras de Imigrantes Recentes')
 
 if __name__=='__main__':unittest.main(verbosity=2)
