@@ -90,6 +90,9 @@ class StreamlitTests(unittest.TestCase):
 
     def test_migrate_previous_latin_model_and_clear_stale_results(self):
         current=deepcopy(self.panel.models['América Latina'])
+        v153=deepcopy(current)
+        next(s for s in v153 if s['label']=='Golfo da Guiné')['label']='Costa da Mina'
+        self.assertEqual(refresh_latam_sources(self.panel,v153),current)
         v152=deepcopy(current)
         next(s for s in v152 if s['label']=='Bantos Orientais')['populations']=KENYA+MOZAMBIQUE
         previous152=deepcopy(v152)
@@ -100,7 +103,7 @@ class StreamlitTests(unittest.TestCase):
         next(s for s in old if s['label']=='Bantos Ocidentais')['populations']=['Kongo.DG','Semo2019_Umbundu']
         jewish=next(s for s in old if s['label']=='Judeu Sefardita/Mizharim')
         jewish.update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'])
-        next(s for s in old if s['label']=='Costa da Mina')['populations']=['Yoruba.HO','Igbo.DG']
+        next(s for s in old if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
         old[0]=european_sources(self.panel.catalog)[0]
         old[0]['label']='Ibérico — Peninsular'
         old[1]['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu'
@@ -122,7 +125,7 @@ class StreamlitTests(unittest.TestCase):
         v150=deepcopy(current)
         v150=[s for s in v150 if s['label']!='Judeu Ashkenazi']
         next(s for s in v150 if s['label']=='Mediterrâneo')['populations']=['Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
-        next(s for s in v150 if s['label']=='Costa da Mina')['populations']=['Yoruba.HO','Igbo.DG']
+        next(s for s in v150 if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
         next(s for s in v150 if s['label']=='Judeu Sefardita/Mizharim').update(label='Judeu sefardita — proxy judaico amplo',populations=['Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO','Moroccan_Jew.HO','Tunisian_Jew.HO'])
         self.assertEqual(refresh_latam_sources(self.panel,v150),current)
         custom=deepcopy(old)

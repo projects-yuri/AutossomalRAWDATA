@@ -46,8 +46,8 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita/Mizharim']['populations']),79)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
-  self.assertEqual(groups['Costa da Mina']['populations'],['Yoruba.HO','ESN.HO'])
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Costa da Mina']['populations']),29)
+  self.assertEqual(groups['Golfo da Guiné']['populations'],['Yoruba.HO','ESN.HO'])
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Golfo da Guiné']['populations']),29)
   self.assertEqual(groups['Judeu Ashkenazi']['populations'],['Jew_Ashkenazi.HO'])
   self.assertEqual(groups['Judeu Ashkenazi']['section'],'Europeu')
   self.assertEqual(groups['Bantos Ocidentais']['populations'],['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela'])

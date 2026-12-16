@@ -60,6 +60,9 @@ def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
     from ancestralidade import jewish_source, ashkenazi_source
     cleaned=deepcopy(sources)
+    for src in cleaned:
+        if src['label']=='Costa da Mina':
+            src['label']='Golfo da Guiné'
     defaults={s['label']:s for s in panel.models['América Latina']}
     from diagnosticos import KENYA, MOZAMBIQUE
     for src in cleaned:
@@ -93,8 +96,8 @@ def refresh_latam_sources(panel, sources):
             continue
         elif latin and src['label']=='Mediterrâneo' and pops==old_med:
             src=deepcopy(defaults['Mediterrâneo'])
-        elif latin and src['label']=='Costa da Mina' and pops=={'Yoruba.HO','Igbo.DG'}:
-            src=deepcopy(defaults['Costa da Mina'])
+        elif latin and src['label']=='Golfo da Guiné' and pops=={'Yoruba.HO','Igbo.DG'}:
+            src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
             src=deepcopy(defaults['Bantos Ocidentais'])
         elif src['label']=='Judeu sefardita — proxy judaico amplo' and pops in (
