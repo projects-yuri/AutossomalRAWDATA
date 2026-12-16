@@ -284,7 +284,7 @@ def app():
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
             with st.expander(t('Comparar referências judaicas')):
-                st.caption(t('Compara o pool histórico, somente referências judaicas e referências judaicas com uma comparação levantina separada. Os três cenários usam os mesmos SNPs. A faixa mede sensibilidade às referências, não um intervalo de confiança ou confirmação genealógica.'))
+                st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))
                 try:
                     jewish_variants(result['config']['sources'])
                     jewish_eligible = True
@@ -303,10 +303,10 @@ def app():
                 comparison = st.session_state.get('jewish_comparison')
                 if comparison and st.session_state.get('jewish_comparison_fingerprint') == current == st.session_state.result_fingerprint:
                     st.dataframe(pd.DataFrame([{t('Cenário'):t(r['variant']),
-                        t('Judeu Ashkenazi')+' (%)':round(r['ashkenazi'],2),
+                        t('Judeu Ashkenazi')+' (%)':('—' if r['ashkenazi'] is None else round(r['ashkenazi'],2)),
                         t('Judeu Sefardita/Mizharim')+' (%)':round(r['sephardic_mizrahi'],2),
                         t('Total dos proxies judaicos')+' (%)':round(r['jewish_total'],2),
-                        t('Levante — proxy druso')+' (%)':round(r['levantine'],2),'SNPs':r['snps']}
+                        'SNPs':r['snps']}
                         for r in comparison['rows']]),hide_index=True,width='stretch')
                     st.download_button(t('Baixar comparação judaica JSON'),json.dumps(comparison,ensure_ascii=False,indent=2).encode(),
                         'comparacao_judaica.json','application/json')

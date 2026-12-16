@@ -1,0 +1,69 @@
+{
+  "method": "Hudson-style finite-sample corrected reference-frequency dissimilarity; not an ancestry percentage or genealogical validation",
+  "panel_sha256": "a6c83d2b78c217278e43e7e393ee7bbb27ea1cf2fed013d99edac036dc0cfa67",
+  "rows": [
+    {
+      "candidate": "Calábria e Sicília",
+      "comparison": "Ashkenazi",
+      "snps": 27554,
+      "hudson_fst": 0.005155144814377698,
+      "n_individuals": 17
+    },
+    {
+      "candidate": "Calábria e Sicília",
+      "comparison": "Judeus da Turquia",
+      "snps": 27554,
+      "hudson_fst": 0.0016172834142331677,
+      "n_individuals": 17
+    },
+    {
+      "candidate": "Calábria e Sicília",
+      "comparison": "Marrocos",
+      "snps": 27554,
+      "hudson_fst": 0.016244867454843204,
+      "n_individuals": 17
+    },
+    {
+      "candidate": "Toscani in Italia (TSI)",
+      "comparison": "Ashkenazi",
+      "snps": 27554,
+      "hudson_fst": 0.005898155009334634,
+      "n_individuals": 107
+    },
+    {
+      "candidate": "Toscani in Italia (TSI)",
+      "comparison": "Judeus da Turquia",
+      "snps": 27554,
+      "hudson_fst": 0.0032347635266177016,
+      "n_individuals": 107
+    },
+    {
+      "candidate": "Toscani in Italia (TSI)",
+      "comparison": "Marrocos",
+      "snps": 27554,
+      "hudson_fst": 0.020307644160347974,
+      "n_individuals": 107
+    },
+    {
+      "candidate": "Norte da Itália — comparação",
+      "comparison": "Ashkenazi",
+      "snps": 27554,
+      "hudson_fst": 0.00704296080038528,
+      "n_individuals": 20
+    },
+    {
+      "candidate": "Norte da Itália — comparação",
+      "comparison": "Judeus da Turquia",
+      "snps": 27554,
+      "hudson_fst": 0.0033795449003241568,
+      "n_individuals": 20
+    },
+    {
+      "candidate": "Norte da Itália — comparação",
+      "comparison": "Marrocos",
+      "snps": 27554,
+      "hudson_fst": 0.021433650973202337,
+      "n_individuals": 20
+    }
+  ]
+}

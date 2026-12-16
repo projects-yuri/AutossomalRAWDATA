@@ -25,26 +25,27 @@ class JewishReferenceTests(unittest.TestCase):
             self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)
             druze=[s for s in sources if 'Druze.HO' in s['populations']]
-            self.assertEqual(len(druze),1)
-            self.assertNotIn('Judeu',druze[0]['label'])
+            self.assertEqual(druze,[])
 
     def test_known_previous_pool_migrates_without_changing_custom_jewish_selection(self):
         current=self.panel.models['América Latina'];old=deepcopy(current)
         old=[s for s in old if s['label']!='Levante — proxy druso']
         next(s for s in old if s['label']=='Judeu Sefardita/Mizharim')['populations'].append('Druze.HO')
+        old.append(dict(label='Levante — proxy druso',section='Ásia Ocidental e Norte da África',populations=['Druze.HO']))
         original=deepcopy(old)
         self.assertEqual(refresh_latam_sources(self.panel,old),current)
         self.assertEqual(old,original)
-        custom=deepcopy(old)
+        custom=deepcopy(current)
         next(s for s in custom if s['label']=='Judeu Sefardita/Mizharim')['populations']=['Turkish_Jew.HO']
         self.assertEqual(refresh_latam_sources(self.panel,custom),custom)
 
-    def test_comparison_changes_only_jewish_pool_and_levantine_control(self):
+    def test_comparison_changes_only_jewish_pool_and_ashkenazi_control(self):
         sources=self.panel.models['América Latina'];original=deepcopy(sources)
         for _,variant in jewish_variants(sources):
             self.panel.validate_sources(variant)
-            other=lambda s:[r for r in s if r['label'] not in ('Judeu Sefardita/Mizharim','Levante — proxy druso')]
+            other=lambda s:[r for r in s if r['label'] not in ('Judeu Sefardita/Mizharim','Judeu Ashkenazi')]
             self.assertEqual(other(variant),other(sources))
+            self.assertFalse(any('Druze.HO' in s['populations'] for s in variant))
         self.assertEqual(sources,original)
         custom=deepcopy(sources)
         next(s for s in custom if s['label']=='Judeu Sefardita/Mizharim')['populations']=['Turkish_Jew.HO']
@@ -60,10 +61,12 @@ class JewishReferenceTests(unittest.TestCase):
         self.assertEqual(len({r['qc']['analyzed_loci_sha256'] for r in result['analyses']}),1)
         self.assertEqual(len(result['rows']),3)
         for r in result['rows']:
-            self.assertAlmostEqual(r['jewish_total'],r['ashkenazi']+r['sephardic_mizrahi'])
+            self.assertAlmostEqual(r['jewish_total'],(r['ashkenazi'] or 0)+r['sephardic_mizrahi'])
+        self.assertIsNone(result['rows'][2]['ashkenazi'])
+        comparable=[r for r in result['rows'] if r['ashkenazi'] is not None]
         for name in ('ashkenazi','sephardic_mizrahi','jewish_total'):
-            self.assertEqual(result['sensitivity_range'][name],[min(r[name] for r in result['rows']),
-                                                             max(r[name] for r in result['rows'])])
+            self.assertEqual(result['sensitivity_range'][name],[min(r[name] for r in comparable),
+                                                             max(r[name] for r in comparable)])
 
 
 if __name__=='__main__':unittest.main()

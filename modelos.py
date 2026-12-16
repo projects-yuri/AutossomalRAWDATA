@@ -45,6 +45,7 @@ def validate_config(panel, payload):
     # Retain only supported fields; do not import arbitrary app state.
     clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations']),
         **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {})) for s in sources]
+    clean=refresh_latam_sources(panel,clean)
     panel.validate_sources(clean)
     build=str(payload.get('build','37'))
     if build!='37':
@@ -64,8 +65,15 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, levantine_comparison_source, JEWISH_POPULATIONS
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS
     cleaned=deepcopy(sources)
+    # Explicitly remove Druze from active configurations, including old saved
+    # separate controls. Other custom reference selections remain untouched.
+    for src in cleaned:
+        src['populations']=[p for p in src['populations'] if p!='Druze.HO']
+        if 'optional_populations' in src:
+            src['optional_populations']=[p for p in src['optional_populations'] if p!='Druze.HO']
+    cleaned=[src for src in cleaned if src['populations']]
     for src in cleaned:
         if src['label']=='Broadly European':
             src['label']='Outros Europeus — Norte/Central'
@@ -91,14 +99,14 @@ def refresh_latam_sources(panel, sources):
     ib=[s for s in cleaned if s['label'] in ('Ibérico','Ibérico — Peninsular')
         and set(s['populations']) in (mainland,set(defaults['Ibérico']['populations']))]
     broad=[s for s in cleaned if s['label'] in broad_labels
-        and set(s['populations']) in (pan,pan-{'German_GSE73996'},broad95,english66,set(defaults[broad_label]['populations']))]
+        and set(s['populations']) in (pan,pan-{'German_GSE73996'},pan-{'Tuscany_TSI.DG'},
+            pan-{'German_GSE73996','Tuscany_TSI.DG'},broad95,english66,set(defaults[broad_label]['populations']))]
     if latin and not (ib and broad):
         return cleaned
     old_jew={'Jew_Ashkenazi.HO','Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Iranian_Jew.HO'}
     old_med={'Greek.HO','Greek_Central_Macedonia.HO','Greek_WGA.HO','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'}
     updated=[]
     split_jew=False
-    separate_druze=False
     for src in cleaned:
         pops=set(src['populations'])
         if latin and src in ib:
@@ -109,7 +117,8 @@ def refresh_latam_sources(panel, sources):
                 p.startswith('Canary2018_') or p=='IBS_CanaryIslands.HO' for p in pops):
             continue
         elif latin and src['label'] in ('Mediterrâneo',med_label) and pops in (
-                old_med,{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'},set(defaults[med_label]['populations'])):
+                old_med,{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'},
+                {'Italian_Calabria.HO','Sicilian.HO'},set(defaults[med_label]['populations'])):
             src=deepcopy(defaults[med_label])
         elif latin and src['label']=='Golfo da Guiné' and pops=={'Yoruba.HO','Igbo.DG'}:
             src=deepcopy(defaults['Golfo da Guiné'])
@@ -119,23 +128,10 @@ def refresh_latam_sources(panel, sources):
                 old_jew,old_jew|{'Moroccan_Jew.HO','Tunisian_Jew.HO'}):
             src=jewish_source()
             split_jew=True
-            separate_druze=True
-        elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)|{'Druze.HO'}:
-            src=jewish_source()
-            separate_druze=True
         updated.append(src)
     if split_jew:
         if not any(s['label']=='Judeu Ashkenazi' for s in updated):
             updated.append(ashkenazi_source())
-    if separate_druze:
-        # Keep the non-Jewish comparison distinct; reuse the established Levant
-        # source in Middle East models, and avoid duplicating custom controls.
-        levant={'Lebanese.HO','Lebanese_Christian.HO','Lebanese_Muslim.HO','Palestinian.HO','Jordanian.HO','Syrian.HO'}
-        for src in updated:
-            if src['label']=='Levantino' and set(src['populations'])==levant:
-                src['populations'].insert(0,'Druze.HO')
-        if not any('Druze.HO' in s['populations'] for s in updated):
-            updated.append(levantine_comparison_source())
     if latin and not any(s['label'] in ('Mediterrâneo',med_label) for s in updated):
         updated.append(deepcopy(defaults[med_label]))
     if latin and all(s['label'] in defaults for s in updated):

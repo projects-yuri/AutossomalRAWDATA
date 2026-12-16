@@ -1,14 +1,14 @@
 {
-  "version": "1.7.0",
+  "version": "1.9.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2467,
-  "n_populations": 180,
+  "n_individuals": 2574,
+  "n_populations": 181,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "a6558e58438e2b286e6049e6ed261f81bfd18bd7f79f5e7027e72101fe9ec6c0",
+  "panel_sha256": "a6c83d2b78c217278e43e7e393ee7bbb27ea1cf2fed013d99edac036dc0cfa67",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -228,5 +228,20 @@
     ],
     "individuals_added": 56,
     "note": "56 unique modern English profiles added to the 10 HO English references. HO/DG suffixes normalized before deduplication; ten duplicates excluded. No Irish or modern German samples are present."
+  },
+  "tuscan_extension": {
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "groups": [
+      {
+        "id": "Tuscany_TSI.DG",
+        "original_population": "Tuscany.DG",
+        "n": 107,
+        "original_family_n": 107,
+        "excluded_duplicate_n": 0,
+        "normalized_ids_sha256": "3d7f0cacb7dd77fe774c1554337bdc38ed6a55f8a97885ec4bbff21ddcf756a7"
+      }
+    ],
+    "individuals_added": 107,
+    "note": "HO/DG suffixes normalized before excluding individuals already used anywhere in the original catalog. Only modern references selected; no modern Portuguese samples available."
   }
 }

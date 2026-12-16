@@ -1142,6 +1142,19 @@
     "n": 11
   },
   {
+    "id": "Tuscany_TSI.DG",
+    "label": "Toscani in Italia (TSI)",
+    "region": "Europeu",
+    "n": 107,
+    "source": "AADR v66 — original HO subset",
+    "original_population": "Tuscany.DG",
+    "deduplication": {
+      "original_family_n": 107,
+      "excluded_duplicate_n": 0,
+      "normalized_ids_sha256": "3d7f0cacb7dd77fe774c1554337bdc38ed6a55f8a97885ec4bbff21ddcf756a7"
+    }
+  },
+  {
     "id": "Ukrainian.HO",
     "label": "Ukrainian",
     "region": "Europeu",
