@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from haplogrupos import (read_lineages, estimate_haplogroups, maternal,
     paternal, paternal_markers, reference, lineage_path, haplogroup_line)
@@ -51,12 +52,65 @@ class HaplogroupTests(unittest.TestCase):
             if any(row[2] in path for row in rows):
                 calls[pos] = rows[0][1]
         self.assertEqual(paternal(calls)['haplogroup'], 'R1b1a1b')
-        # Two observed derived markers from an incompatible branch reject it.
+        # Two derived calls plus mostly ancestral calls on a rival branch are
+        # isolated discordance, not strong evidence for a second lineage.
         other = next(i for i, n in enumerate(data['nodes']) if n[0] == 'E')
         extra = [pos for pos, rows in markers.items() if any(row[2] == other for row in rows)][:2]
         for pos in extra:
             calls[pos] = markers[pos][0][1]
+        self.assertEqual(paternal(calls)['haplogroup'], 'R1b1a1b')
+        # A rival supported by multiple positives without measured negatives
+        # must remain inconclusive, even when the first lineage has more SNPs.
+        for pos, rows in markers.items():
+            if any(row[2] == other for row in rows) and pos not in extra:
+                calls.pop(pos, None)
         self.assertIsNone(paternal(calls)['haplogroup'])
+
+    def test_maternal_small_discordance_does_not_discard_supported_lineage(self):
+        from haplogrupos import maternal_profiles
+        data = reference('mt')
+        profiles, positions = maternal_profiles()
+        target = next(i for i, n in enumerate(data['nodes']) if n[0] == 'U4c1')
+        calls = {p: profiles[target].get(p, data['reference'][p - 1]) for p in positions}
+        # Synthetic errors from a public reference profile, not an individual.
+        for p in (73, 750, 1438):
+            calls[p] = next(a for a in 'ACGT' if a != calls[p])
+        result = maternal(calls)
+        self.assertIsNotNone(result['haplogroup'])
+        self.assertEqual(result['mismatches'], 3)
+        self.assertEqual(len(result['discordant_positions']), 3)
+        # Widespread discordance must still be rejected.
+        for p in list(sorted(positions))[:100]:
+            calls[p] = next(a for a in 'ACGT' if a != calls[p])
+        self.assertIsNone(maternal(calls)['haplogroup'])
+
+    def test_approximate_y_support_is_major_only_and_recurrence_is_excluded(self):
+        data = dict(source='synthetic reference',
+                    nodes=[['ROOT', -1], ['BT', 0], ['B', 1], ['B2a', 2], ['R', 1]],
+                    markers=[[3000000+i, 'A', 'G', 1, f'root{i}'] for i in range(20)],
+                    approximate_major_markers=[[4000000+i, 'C', 'T', 2, f'broad{i}'] for i in range(3)])
+        # A single stable terminal call cannot promote the major-group result.
+        data['markers'] += [[5000000, 'A', 'G', 3, 'terminal'],
+                            [6000000, 'A', 'G', 4, 'recurrentR']]
+        data['approximate_major_markers'].append([6000000, 'A', 'G', 2, 'recurrentB'])
+        calls = {r[0]: r[2] for r in data['markers'] + data['approximate_major_markers']}
+        paternal_markers.cache_clear()
+        self.addCleanup(paternal_markers.cache_clear)
+        with patch('haplogrupos.reference', return_value=data):
+            self.assertNotIn(6000000, paternal_markers())
+            result = paternal(calls)
+            self.assertEqual(result['haplogroup'], 'B')
+            self.assertEqual(result['approximate_major_support'], 3)
+            # Repeated aliases at a single site never count as three SNPs.
+            for r in data['approximate_major_markers'][:3]:
+                r[0] = 4000000
+            paternal_markers.cache_clear()
+            self.assertNotEqual(paternal(calls)['haplogroup'], 'B')
+            # A provisional alias cannot erase stable placement at that site.
+            data['markers'] += [[4000000, 'C', 'T', 2, 'stable1'],
+                                [4000001, 'C', 'T', 2, 'stable2']]
+            paternal_markers.cache_clear()
+            self.assertEqual(paternal(calls)['haplogroup'], 'B')
 
     def test_same_header_in_html_png_and_json(self):
         from ancestralidade import render_html, save_png
@@ -71,11 +125,14 @@ class HaplogroupTests(unittest.TestCase):
             self.assertIn('K &lt;script&gt;', page)
             self.assertLess(page.index('</h1>'), page.index('Paternal Haplogroup:'))
             self.assertIn('Maternal Haplogroup: H', page)
+            self.assertIn('<strong>Paternal Haplogroup:', page)
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(matplotlib.axes.Axes, 'text', autospec=True) as text:
                 save_png(result, Path(temp)/'report.png', 'en')
                 labels = [str(call.args[3]) for call in text.call_args_list]
                 self.assertTrue(any('Paternal Haplogroup:' in s and 'Maternal Haplogroup: H' in s for s in labels))
+                header = next(c for c in text.call_args_list if 'Paternal Haplogroup:' in str(c.args[3]))
+                self.assertEqual(header.kwargs['weight'], 'bold')
         self.assertEqual(json.loads(json.dumps(result))['haplogroups']['maternal']['haplogroup'], 'H')
 
 

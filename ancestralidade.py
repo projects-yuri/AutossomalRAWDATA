@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.6.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.6.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.6.0'
+VERSION = '1.6.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -484,7 +484,7 @@ def _render_html_pt(result,language='pt'):
 .aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
 @media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
 </style><article class="aa-report"><header class="aa-head"><div class="aa-badge">Ancestralidade Aberta · modelo exploratório</div>
-<h1>{esc(result['name'])}</h1><p class="aa-haplogroups">{esc(haplogroup_line(result,language))}</p><p>Composição estimada com as referências selecionadas</p>
+<h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
 {warning_box}{''.join(cards)}</article></html>'''
 
@@ -519,7 +519,7 @@ def save_png(result,path,language='pt'):
     ink='#18283f';gray='#59677c'
     ax.text(.45,.45,t('Ancestralidade Aberta · modelo exploratório'),fontsize=10,color=gray,va='top')
     ax.text(.45,.85,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
-    ax.text(.45,1.45+.4*(title_lines-1),haplo_lines,fontsize=10,color=gray,va='top',linespacing=1.3)
+    ax.text(.45,1.45+.4*(title_lines-1),haplo_lines,fontsize=10,weight='bold',color=ink,va='top',linespacing=1.3)
     ax.text(.45,1.45+.4*(title_lines-1)+haplo_height+.12,translate('{v0} SNPs · {v1} autossomos · referências selecionadas',language,v0=f"{result['qc']['n_snps']:,}",v1=result['qc']['n_chromosomes']),fontsize=11,color=gray,va='top')
     y=start_y
     for kind,obj,color,val in entries:

@@ -14,6 +14,9 @@ import re
 DATA = Path(__file__).resolve().parent / 'referencias' / 'haplogrupos'
 BASES = set('ACGT')
 MT_HOTSPOTS = {309, 310, 315, 16182, 16183, 16519}
+MAX_MT_MISMATCH_FRACTION = .2
+MIN_Y_BRANCH_AGREEMENT = .8
+MAX_Y_OFF_PATH_FRACTION = .1
 
 
 @lru_cache(maxsize=2)
@@ -155,7 +158,7 @@ def maternal(calls):
                    candidates=[data['nodes'][i][0] for i in candidates[:100]],
                    reference=data['source'], method='observed-SNP distance; common tied branch')
     ancestor = common_ancestor(data['nodes'], candidates)
-    if ancestor is None or best > 1 or best / len(observed) > .2:
+    if ancestor is None or best / len(observed) > MAX_MT_MISMATCH_FRACTION:
         return unavailable('inconclusive', **details)
     profile = profiles[ancestor]
     supporting = [str(p) + a for p, a in observed.items() if profile.get(p) == a]
@@ -167,6 +170,8 @@ def maternal(calls):
             supporting = [str(p) + a for p, a in observed.items() if profile.get(p) == a]
     if ancestor < 0:
         return unavailable('inconclusive', **details)
+    details['discordant_positions'] = sorted(
+        p for p in measured if measured[p] != profile.get(p, data['reference'][p - 1]))
     return dict(haplogroup=data['nodes'][ancestor][0], status='estimated',
                 supporting_markers=sorted(supporting), **details)
 
@@ -176,7 +181,11 @@ def paternal_markers():
     data = reference('y')
     grouped = defaultdict(list)
     for pos, ancestral, derived, node, name in data['markers']:
-        grouped[pos].append((ancestral, derived, node, name))
+        grouped[pos].append((ancestral, derived, node, name, False))
+    # Approximate ISOGG placements may only support the broad major group.
+    # A negative call at a provisional child never rejects its major group.
+    for pos, ancestral, derived, node, name in data.get('approximate_major_markers', []):
+        grouped[pos].append((ancestral, derived, node, name, True))
     result = {}
     for pos, rows in grouped.items():
         if len({r[:2] for r in rows}) != 1:
@@ -196,37 +205,68 @@ def paternal(calls):
     data = reference('y')
     markers = paternal_markers()
     derived, ancestral = defaultdict(set), defaultdict(set)
+    approximate = defaultdict(set)
+    stable_derived = defaultdict(set)
     names = {}
     for pos, allele in calls.items():
-        for anc, der, node, name in markers.get(pos, []):
+        for anc, der, node, name, provisional in markers.get(pos, []):
             if allele == der:
                 derived[node].add(pos)
                 names[pos] = name
-            elif allele == anc:
+                if provisional:
+                    approximate[node].add(pos)
+                else:
+                    stable_derived[node].add(pos)
+            elif allele == anc and not provisional:
                 ancestral[node].add(pos)
     informative = len({p for values in list(derived.values()) + list(ancestral.values()) for p in values})
     details = dict(called_positions=len(calls), informative_positions=informative,
-                   reference=data['source'], method='multiple derived SNPs; compatible measured ancestral path')
+                   reference=data['source'],
+                   method='observed-SNP path ranking; approximate placements support major groups only')
     if informative < 10:
         return unavailable(**details)
     observed = set().union(*derived.values()) if derived else set()
+    def supported(node):
+        return len(stable_derived.get(node, set())) >= 2 or len(approximate.get(node, set())) >= 3
+
+    def agreement(node):
+        d, a = len(derived.get(node, set())), len(ancestral.get(node, set()))
+        return d / (d + a) if d + a else 1.
+
     candidates = []
     for node, support in derived.items():
-        if len(support) < 2:
+        if not supported(node):
             continue
         path = lineage_path(data['nodes'], node)
-        if any(ancestral.get(parent) for parent in path):
+        if any(agreement(parent) < MIN_Y_BRANCH_AGREEMENT for parent in path):
             continue
         explained = set().union(*(derived.get(parent, set()) for parent in path))
-        if observed <= explained:
-            candidates.append(node)
-    ancestor = common_ancestor(data['nodes'], candidates)
+        conflicts = set().union(*(ancestral.get(parent, set()) for parent in path))
+        outside = observed - explained
+        if len(outside) / len(observed) > MAX_Y_OFF_PATH_FRACTION:
+            continue
+        # Strong evidence on incompatible lineages must remain inconclusive.
+        # Isolated positives or mostly ancestral rival branches are not vetoes.
+        rivals = [other for other in derived
+                  if other not in path and node not in lineage_path(data['nodes'], other)
+                  and supported(other) and agreement(other) >= MIN_Y_BRANCH_AGREEMENT]
+        if rivals:
+            continue
+        candidates.append((len(outside) + len(conflicts), node))
+    best = min((score for score, _ in candidates), default=None)
+    tied = [node for score, node in candidates if score == best]
+    details.update(candidate_count=len(tied),
+                   candidates=[data['nodes'][node][0] for node in tied], mismatches=best)
+    ancestor = common_ancestor(data['nodes'], tied)
     if ancestor is None:
         return unavailable('inconclusive', **details)
     path = lineage_path(data['nodes'], ancestor)
     support = set().union(*(derived.get(parent, set()) for parent in path))
-    if len(support) < 2 or len(derived.get(ancestor, set())) < 2:
+    if len(support) < 2 or not supported(ancestor):
         return unavailable('inconclusive', **details)
+    details['off_path_positions'] = sorted(observed - support)
+    details['discordant_positions'] = sorted(set().union(*(ancestral.get(p, set()) for p in path)))
+    details['approximate_major_support'] = len(set().union(*(approximate.get(p, set()) for p in path)))
     return dict(haplogroup=data['nodes'][ancestor][0], status='estimated',
                 supporting_markers=[names[p] for p in sorted(support)], **details)
 
