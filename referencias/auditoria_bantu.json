@@ -1,0 +1,463 @@
+{
+  "method": "Leave-one-population-out independent-allele likelihood; not HMM or personal-ancestry validation",
+  "panel_sha256": "d9b2f83a8548a4b5e7eb251eb5944a6436747a206fca7133afca53f57d3a3aac",
+  "rows": [
+    {
+      "population": "Kongo.DG",
+      "expected_group": "Bantos Ocidentais",
+      "n": 1,
+      "snps": 14098,
+      "individual_pool": {
+        "Costa da Mina": 15.039907276969561,
+        "Bantos Ocidentais": 31.84439827493643,
+        "Bantos Orientais": 46.19666790835749,
+        "Caçadores-coletores da África Central": 6.919026539736501,
+        "Caçadores-coletores da África Austral": 0.0
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 19.15816090428968,
+        "Bantos Ocidentais": 39.83962007998114,
+        "Bantos Orientais": 33.034057174363646,
+        "Caçadores-coletores da África Central": 7.9681618413655455,
+        "Caçadores-coletores da África Austral": 2.274792838805446e-16
+      }
+    },
+    {
+      "population": "Semo2019_Umbundu",
+      "expected_group": "Bantos Ocidentais",
+      "n": 20,
+      "snps": 14225,
+      "individual_pool": {
+        "Costa da Mina": 17.784425205745016,
+        "Bantos Ocidentais": 21.002074214221327,
+        "Bantos Orientais": 56.52292532511668,
+        "Caçadores-coletores da África Central": 4.6905752549169755,
+        "Caçadores-coletores da África Austral": 0.0
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 25.249247991372435,
+        "Bantos Ocidentais": 27.47157020552774,
+        "Bantos Orientais": 40.398997273596834,
+        "Caçadores-coletores da África Central": 6.880184529502989,
+        "Caçadores-coletores da África Austral": 0.0
+      }
+    },
+    {
+      "population": "Semo2019_Nyaneka",
+      "expected_group": "Bantos Ocidentais",
+      "n": 13,
+      "snps": 14224,
+      "individual_pool": {
+        "Costa da Mina": 15.779067576163502,
+        "Bantos Ocidentais": 27.88394043452162,
+        "Bantos Orientais": 48.67502341385805,
+        "Caçadores-coletores da África Central": 5.4470387373659195,
+        "Caçadores-coletores da África Austral": 2.2149298380909186
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 20.607231662798895,
+        "Bantos Ocidentais": 34.591618912315056,
+        "Bantos Orientais": 35.73081332515884,
+        "Caçadores-coletores da África Central": 6.690349124271309,
+        "Caçadores-coletores da África Austral": 2.379986975455902
+      }
+    },
+    {
+      "population": "Semo2019_Ganguela",
+      "expected_group": "Bantos Ocidentais",
+      "n": 6,
+      "snps": 14243,
+      "individual_pool": {
+        "Costa da Mina": 16.141371640555427,
+        "Bantos Ocidentais": 30.38360853207438,
+        "Bantos Orientais": 48.95506266922268,
+        "Caçadores-coletores da África Central": 4.519957158147521,
+        "Caçadores-coletores da África Austral": 0.0
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 21.307837816549778,
+        "Bantos Ocidentais": 38.117442991504575,
+        "Bantos Orientais": 34.68243812478589,
+        "Caçadores-coletores da África Central": 5.89228106715976,
+        "Caçadores-coletores da África Austral": 0.0
+      }
+    },
+    {
+      "population": "BantuKenya.HO",
+      "expected_group": "Bantos Orientais",
+      "n": 6,
+      "snps": 14201,
+      "individual_pool": {
+        "Costa da Mina": 15.890627324962809,
+        "Bantos Ocidentais": 18.245373860990128,
+        "Bantos Orientais": 58.07823061729851,
+        "Caçadores-coletores da África Central": 4.6380149175508,
+        "Caçadores-coletores da África Austral": 3.1477532791977585
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 19.70820574316732,
+        "Bantos Ocidentais": 26.30261173981064,
+        "Bantos Orientais": 45.62802451497341,
+        "Caçadores-coletores da África Central": 5.510683218022702,
+        "Caçadores-coletores da África Austral": 2.8504747840259372
+      }
+    },
+    {
+      "population": "LWK.HO",
+      "expected_group": "Bantos Orientais",
+      "n": 7,
+      "snps": 14225,
+      "individual_pool": {
+        "Costa da Mina": 15.613743767237576,
+        "Bantos Ocidentais": 20.6915580288269,
+        "Bantos Orientais": 54.42894553514767,
+        "Caçadores-coletores da África Central": 6.318041728422988,
+        "Caçadores-coletores da África Austral": 2.94771094036487
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 20.30792569146428,
+        "Bantos Ocidentais": 30.281469554703428,
+        "Bantos Orientais": 38.91561308009497,
+        "Caçadores-coletores da África Central": 7.8949278364299715,
+        "Caçadores-coletores da África Austral": 2.6000638373073324
+      }
+    },
+    {
+      "population": "Luhya.HO",
+      "expected_group": "Bantos Orientais",
+      "n": 1,
+      "snps": 14240,
+      "individual_pool": {
+        "Costa da Mina": 25.177485385643806,
+        "Bantos Ocidentais": 21.949170030354484,
+        "Bantos Orientais": 45.02161878629554,
+        "Caçadores-coletores da África Central": 3.8028315247814906,
+        "Caçadores-coletores da África Austral": 4.048894272924667
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 25.3473615535862,
+        "Bantos Ocidentais": 22.892634180093864,
+        "Bantos Orientais": 44.41637989843226,
+        "Caçadores-coletores da África Central": 3.8282591218398117,
+        "Caçadores-coletores da África Austral": 3.5153652460478644
+      }
+    },
+    {
+      "population": "Semo2019_Bitonga",
+      "expected_group": "Bantos Orientais",
+      "n": 17,
+      "snps": 13812,
+      "individual_pool": {
+        "Costa da Mina": 5.264779388988465,
+        "Bantos Ocidentais": 6.720569754877967,
+        "Bantos Orientais": 87.6036327687849,
+        "Caçadores-coletores da África Central": 0.4110180873486754,
+        "Caçadores-coletores da África Austral": 4.45481402510639e-17
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 17.00844281748947,
+        "Bantos Ocidentais": 27.456199410452655,
+        "Bantos Orientais": 51.40583711069393,
+        "Caçadores-coletores da África Central": 3.9270005475906777,
+        "Caçadores-coletores da África Austral": 0.20252011377327175
+      }
+    },
+    {
+      "population": "Semo2019_Changana",
+      "expected_group": "Bantos Orientais",
+      "n": 9,
+      "snps": 13579,
+      "individual_pool": {
+        "Costa da Mina": 6.154765037833009,
+        "Bantos Ocidentais": 8.645748796067304,
+        "Bantos Orientais": 83.03324993432173,
+        "Caçadores-coletores da África Central": 1.624625562924552,
+        "Caçadores-coletores da África Austral": 0.5416106688534092
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 15.688370201089752,
+        "Bantos Ocidentais": 25.956181586584066,
+        "Bantos Orientais": 53.520387733453866,
+        "Caçadores-coletores da África Central": 3.8890824285538668,
+        "Caçadores-coletores da África Austral": 0.9459780503184477
+      }
+    },
+    {
+      "population": "Semo2019_Chopi",
+      "expected_group": "Bantos Orientais",
+      "n": 13,
+      "snps": 12571,
+      "individual_pool": {
+        "Costa da Mina": 0.7382634453922984,
+        "Bantos Ocidentais": 9.097761010236887,
+        "Bantos Orientais": 89.72948835122011,
+        "Caçadores-coletores da África Central": 0.43448719315070966,
+        "Caçadores-coletores da África Austral": 4.788121654283623e-16
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 13.032418038296159,
+        "Bantos Ocidentais": 30.253717333027595,
+        "Bantos Orientais": 52.60905259927531,
+        "Caçadores-coletores da África Central": 4.104812029400942,
+        "Caçadores-coletores da África Austral": 7.600193102037498e-17
+      }
+    },
+    {
+      "population": "Semo2019_Makhuwa",
+      "expected_group": "Bantos Orientais",
+      "n": 19,
+      "snps": 14136,
+      "individual_pool": {
+        "Costa da Mina": 5.7464459027451795,
+        "Bantos Ocidentais": 11.69048087364776,
+        "Bantos Orientais": 78.48943846091969,
+        "Caçadores-coletores da África Central": 2.0007524079436836,
+        "Caçadores-coletores da África Austral": 2.0728823547437005
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 14.534346008887075,
+        "Bantos Ocidentais": 27.026412680142837,
+        "Bantos Orientais": 51.91535665799526,
+        "Caçadores-coletores da África Central": 4.171793279652617,
+        "Caçadores-coletores da África Austral": 2.352091373322211
+      }
+    },
+    {
+      "population": "Semo2019_Manyika",
+      "expected_group": "Bantos Orientais",
+      "n": 15,
+      "snps": 14015,
+      "individual_pool": {
+        "Costa da Mina": 6.1826021454382545,
+        "Bantos Ocidentais": 10.75001890004823,
+        "Bantos Orientais": 82.8417028781313,
+        "Caçadores-coletores da África Central": 0.22567607638221818,
+        "Caçadores-coletores da África Austral": 2.584065654692754e-16
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 16.633848825045614,
+        "Bantos Ocidentais": 28.491547201089645,
+        "Bantos Orientais": 51.668514058317264,
+        "Caçadores-coletores da África Central": 3.2060899155474822,
+        "Caçadores-coletores da África Austral": 3.432345271887902e-18
+      }
+    },
+    {
+      "population": "Semo2019_Mwani",
+      "expected_group": "Bantos Orientais",
+      "n": 5,
+      "snps": 14233,
+      "individual_pool": {
+        "Costa da Mina": 11.367987210978443,
+        "Bantos Ocidentais": 12.260179683357087,
+        "Bantos Orientais": 71.63717443559399,
+        "Caçadores-coletores da África Central": 1.8659336807821436,
+        "Caçadores-coletores da África Austral": 2.8687249892883115
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 18.56457524173835,
+        "Bantos Ocidentais": 24.7675699045455,
+        "Bantos Orientais": 49.90622804319821,
+        "Caçadores-coletores da África Central": 3.961566644580973,
+        "Caçadores-coletores da África Austral": 2.8000601659369515
+      }
+    },
+    {
+      "population": "Semo2019_Ndau",
+      "expected_group": "Bantos Orientais",
+      "n": 18,
+      "snps": 13566,
+      "individual_pool": {
+        "Costa da Mina": 7.258054678972813,
+        "Bantos Ocidentais": 9.838579412543348,
+        "Bantos Orientais": 82.46893338265407,
+        "Caçadores-coletores da África Central": 0.4344325258297581,
+        "Caçadores-coletores da África Austral": 7.234828347815281e-20
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 16.827047108199064,
+        "Bantos Ocidentais": 26.969272348182244,
+        "Bantos Orientais": 52.94503418655571,
+        "Caçadores-coletores da África Central": 3.063509218749067,
+        "Caçadores-coletores da África Austral": 0.19513713831391838
+      }
+    },
+    {
+      "population": "Semo2019_Nyanja",
+      "expected_group": "Bantos Orientais",
+      "n": 16,
+      "snps": 14197,
+      "individual_pool": {
+        "Costa da Mina": 7.5126715454349124,
+        "Bantos Ocidentais": 13.561079995316083,
+        "Bantos Orientais": 76.33630542665145,
+        "Caçadores-coletores da África Central": 2.5705166079138095,
+        "Caçadores-coletores da África Austral": 0.019426424683747872
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 15.639935668805055,
+        "Bantos Ocidentais": 28.27937979355192,
+        "Bantos Orientais": 51.02042172487796,
+        "Caçadores-coletores da África Central": 4.810032226621454,
+        "Caçadores-coletores da África Austral": 0.250230586143597
+      }
+    },
+    {
+      "population": "Semo2019_Ronga",
+      "expected_group": "Bantos Orientais",
+      "n": 3,
+      "snps": 12300,
+      "individual_pool": {
+        "Costa da Mina": 3.547722185381758,
+        "Bantos Ocidentais": 3.7958275009957005,
+        "Bantos Orientais": 89.8485088273124,
+        "Caçadores-coletores da África Central": 0.6174137458935113,
+        "Caçadores-coletores da África Austral": 2.1905277404166164
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 15.829502283505262,
+        "Bantos Ocidentais": 25.186574098953713,
+        "Bantos Orientais": 52.30183483216582,
+        "Caçadores-coletores da África Central": 3.6896558817312584,
+        "Caçadores-coletores da África Austral": 2.9924329036439485
+      }
+    },
+    {
+      "population": "Semo2019_Sena",
+      "expected_group": "Bantos Orientais",
+      "n": 20,
+      "snps": 14070,
+      "individual_pool": {
+        "Costa da Mina": 6.448353856646513,
+        "Bantos Ocidentais": 12.919344020848147,
+        "Bantos Orientais": 78.11261027777626,
+        "Caçadores-coletores da África Central": 2.071137988485988,
+        "Caçadores-coletores da África Austral": 0.44855385624309463
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 15.35871679155257,
+        "Bantos Ocidentais": 27.993419642831068,
+        "Bantos Orientais": 51.51573176705041,
+        "Caçadores-coletores da África Central": 4.473417623391401,
+        "Caçadores-coletores da África Austral": 0.6587141751745524
+      }
+    },
+    {
+      "population": "Semo2019_Tswa",
+      "expected_group": "Bantos Orientais",
+      "n": 6,
+      "snps": 13453,
+      "individual_pool": {
+        "Costa da Mina": 3.587744969366962,
+        "Bantos Ocidentais": 7.58009577669224,
+        "Bantos Orientais": 86.92472171534705,
+        "Caçadores-coletores da África Central": 1.9074375385937592,
+        "Caçadores-coletores da África Austral": 4.413015349570159e-18
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 14.827846213466565,
+        "Bantos Ocidentais": 26.813861997509203,
+        "Bantos Orientais": 53.11440941983431,
+        "Caçadores-coletores da África Central": 5.0523725989922195,
+        "Caçadores-coletores da África Austral": 0.19150977019770105
+      }
+    },
+    {
+      "population": "Semo2019_Yao",
+      "expected_group": "Bantos Orientais",
+      "n": 20,
+      "snps": 14136,
+      "individual_pool": {
+        "Costa da Mina": 8.070905460773997,
+        "Bantos Ocidentais": 11.69456800792068,
+        "Bantos Orientais": 76.51144289681827,
+        "Caçadores-coletores da África Central": 2.8406480639949803,
+        "Caçadores-coletores da África Austral": 0.8824355704920819
+      },
+      "equal_kenya_mozambique": {
+        "Costa da Mina": 16.633285378180183,
+        "Bantos Ocidentais": 27.170068372729574,
+        "Bantos Orientais": 49.878498682453085,
+        "Caçadores-coletores da África Central": 5.152192989176166,
+        "Caçadores-coletores da África Austral": 1.1659545774609965
+      }
+    }
+  ],
+  "mean_matching_reference_weight": {
+    "individual_pool": {
+      "Bantos Ocidentais": 27.77850536393844,
+      "Bantos Orientais": 76.07106695295154
+    },
+    "equal_kenya_mozambique": {
+      "Bantos Ocidentais": 35.00506304733213,
+      "Bantos Orientais": 50.05075495395811
+    }
+  },
+  "original_count_check": {
+    "compatible_snps": 18229,
+    "populations": [
+      {
+        "population": "Semo2019_Bitonga",
+        "n": 17
+      },
+      {
+        "population": "Semo2019_Changana",
+        "n": 9
+      },
+      {
+        "population": "Semo2019_Chopi",
+        "n": 13
+      },
+      {
+        "population": "Semo2019_Ganguela",
+        "n": 6
+      },
+      {
+        "population": "Semo2019_Makhuwa",
+        "n": 19
+      },
+      {
+        "population": "Semo2019_Manyika",
+        "n": 15
+      },
+      {
+        "population": "Semo2019_Mwani",
+        "n": 5
+      },
+      {
+        "population": "Semo2019_Ndau",
+        "n": 18
+      },
+      {
+        "population": "Semo2019_Nyaneka",
+        "n": 13
+      },
+      {
+        "population": "Semo2019_Nyanja",
+        "n": 16
+      },
+      {
+        "population": "Semo2019_Ronga",
+        "n": 3
+      },
+      {
+        "population": "Semo2019_Sena",
+        "n": 20
+      },
+      {
+        "population": "Semo2019_Tswa",
+        "n": 6
+      },
+      {
+        "population": "Semo2019_Umbundu",
+        "n": 20
+      },
+      {
+        "population": "Semo2019_Yao",
+        "n": 20
+      }
+    ],
+    "unique_individuals": 200,
+    "result": "All 15 Semo population count columns exactly reproduce the original PLINK, including zero calls outside typed markers"
+  }
+}

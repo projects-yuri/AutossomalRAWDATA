@@ -7,6 +7,7 @@ import streamlit as st
 from ancestralidade import LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
+from diagnosticos import compare_bantu, bantu_variants
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -36,6 +37,8 @@ def initialize(panel):
         st.session_state.result = None
         st.session_state.downloads = None
         st.session_state.result_fingerprint = None
+        st.session_state.bantu_comparison = None
+        st.session_state.bantu_comparison_fingerprint = None
         st.session_state.model_version = VERSION
 
 
@@ -57,6 +60,8 @@ def clear_session():
     st.session_state.result = None
     st.session_state.downloads = None
     st.session_state.result_fingerprint = None
+    st.session_state.bantu_comparison = None
+    st.session_state.bantu_comparison_fingerprint = None
     st.session_state.demo_raw = None
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
@@ -184,6 +189,8 @@ def app():
         st.subheader(t('3. Gere seu relatório'))
         st.caption(t(JEWISH_PROXY_NOTE))
         if st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or config_error is not None):
+            st.session_state.bantu_comparison = None
+            st.session_state.bantu_comparison_fingerprint = None
             st.session_state.result = None
             st.session_state.downloads = None
             st.session_state.result_fingerprint = None
@@ -221,8 +228,9 @@ def app():
             c2.download_button(t('Baixar relatório HTML'), downloads['relatorio.html'], 'relatorio.html', 'text/html', width='stretch')
             c3.download_button(t('Baixar todos os arquivos'), downloads['analise.zip'], 'ancestralidade_resultados.zip', 'application/zip', width='stretch')
             st.iframe(render_html(result, language=lang), height='content')
-            st.caption(t(DISPLAY_NOTE))
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
+                st.caption(t(DISPLAY_NOTE))
+                st.caption(t(JEWISH_PROXY_NOTE))
                 for warning in result['warnings']:
                     st.warning(t(warning))
                 st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
@@ -230,6 +238,36 @@ def app():
                 c1, c2 = st.columns(2)
                 c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')
                 c2.download_button(t('Baixar resultado JSON'), downloads['resultado.json'], 'resultado.json', 'application/json')
+            with st.expander(t('Comparar referências bantu')):
+                st.caption(t('Compara Quênia + Moçambique, Quênia somente e Moçambique somente, com os mesmos SNPs. O relatório principal permanece independente dessa comparação.'))
+                st.caption(t('A comparação refaz os três ajustes nos SNPs comuns; o cenário completo pode diferir do relatório principal.'))
+                st.caption(t('O grupo oriental tem 14 referências do Quênia e 161 de Moçambique. A auditoria encontrou dificuldade para separar os grupos ocidental e oriental; esta comparação mede sensibilidade, não acurácia.'))
+                try:
+                    bantu_variants(result['config']['sources'])
+                    eligible = True
+                except ValueError:
+                    eligible = False
+                if st.button(t('Executar comparação bantu'), disabled=not eligible or current != st.session_state.result_fingerprint):
+                    st.session_state.bantu_comparison = None
+                    st.session_state.bantu_comparison_fingerprint = None
+                    try:
+                        with st.spinner(t('Comparando referências bantu…')):
+                            diagnostic = compare_bantu(panel, raw, result['config'], filename=filename)
+                        st.session_state.bantu_comparison = diagnostic
+                        st.session_state.bantu_comparison_fingerprint = current
+                    except (ValueError, RuntimeError) as e:
+                        st.error(t(str(e)))
+                diagnostic = st.session_state.get('bantu_comparison')
+                if diagnostic and st.session_state.get('bantu_comparison_fingerprint') == current == st.session_state.result_fingerprint:
+                    table = [{t('Referências orientais'): t(r['variant']),
+                        t('Bantos Ocidentais') + ' (%)': round(r['western_bantu'], 2),
+                        t('Bantos Orientais') + ' (%)': round(r['eastern_bantu'], 2),
+                        t('Total bantu') + ' (%)': round(r['bantu_total'], 2),
+                        t('Total subsaariano') + ' (%)': round(r['ssa_total'], 2),
+                        'SNPs': r['snps']} for r in diagnostic['rows']]
+                    st.dataframe(pd.DataFrame(table), hide_index=True, width='stretch')
+                    st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
+                        'comparacao_bantu.json', 'application/json')
     with refs_tab:
         st.subheader(t('Referências já salvas'))
         st.write(t('O catálogo contém {v0} populações de {v1} indivíduos. Você envia apenas seu RAW; as referências acompanham o aplicativo.', v0=f'{len(panel.catalog)}', v1=f"{panel.manifest['n_individuals']:,}"))

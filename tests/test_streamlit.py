@@ -1,6 +1,7 @@
 from pathlib import Path
 import json, unittest
 from copy import deepcopy
+from unittest.mock import patch
 from streamlit.testing.v1 import AppTest
 from ancestralidade import Panel, simulated_raw, read_raw, MAX_RAW_BYTES, european_sources
 from modelos import configure_population, validate_config, refresh_latam_sources
@@ -40,11 +41,23 @@ class StreamlitTests(unittest.TestCase):
         self.assertTrue(result['simulation'])
         self.assertAlmostEqual(sum(r['percent'] for r in result['rows']),100,places=6)
         self.assertTrue(at.session_state.downloads['ancestralidade.png'].startswith(b'\x89PNG'))
+        diagnostic=dict(rows=[dict(variant='Quênia + Moçambique',western_bantu=12.,eastern_bantu=18.,
+            bantu_total=30.,ssa_total=35.,snps=result['qc']['n_snps'])])
+        original=deepcopy(result)
+        with patch('diagnosticos.compare_bantu',return_value=diagnostic) as compare:
+            self.click(at,'Executar comparação bantu')
+            compare.assert_called_once()
+        self.assertFalse(at.exception)
+        self.assertEqual(at.session_state.result,original)
+        self.assertEqual(at.session_state.bantu_comparison,diagnostic)
+
         next(t for t in at.text_input if t.label=='Nome no relatório').set_value('Nome alterado').run()
         self.assertTrue(any('análise anterior' in w.value for w in at.warning))
+        self.assertTrue(next(b for b in at.button if b.label=='Executar comparação bantu').disabled)
         self.click(at,'Limpar esta análise')
         self.assertIsNone(at.session_state.result)
         self.assertIsNone(at.session_state.demo_raw)
+        self.assertIsNone(at.session_state.bantu_comparison)
 
     def test_raw_upload_and_separate_session(self):
         at=self.app()

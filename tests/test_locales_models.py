@@ -101,6 +101,8 @@ class LocaleModelTests(unittest.TestCase):
   original=deepcopy(result)
   page=render_html(result)
   self.assertNotIn('<strong>Minimum</strong>',page)
+  self.assertNotIn('<footer',page)
+  self.assertNotIn('Pesos exploratórios condicionais',page)
   self.assertLess(page.index('<strong>Main</strong>'),page.index('<strong>Second</strong>'))
   with tempfile.TemporaryDirectory() as tmp:
    archive=export_result(result,Path(tmp)/'blank',language='en')

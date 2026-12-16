@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.5.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.5.2: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,7 +13,7 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 
-VERSION = '1.5.1'
+VERSION = '1.5.2'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -68,7 +68,7 @@ LATAM_BROAD_POPULATIONS = ['English_Cornwall.HO','English_Kent.HO','EnglishV66_E
 LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Calabria.HO','Sicilian.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
 DISPLAY_THRESHOLD = 0.01
-DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados; os demais aparecem em ordem decrescente dentro de cada grupo. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
+DISPLAY_NOTE = 'Componentes abaixo de 0,01% são ocultados. Grupos e componentes aparecem do maior para o menor. Totais e valores integrais permanecem sem renormalização no JSON de auditoria.'
 JEWISH_PROXY_NOTE = 'Judeu Sefardita/Mizharim é um proxy heterogêneo e inclui Druze como comparação não judaica; não é uma referência sefardita validada. Judeu Ashkenazi usa uma referência judaica própria, separada.'
 LATAM_REFERENCE_NOTE = 'Ibérico: 172 referências continentais e 2 canárias HO. Broadly European: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Costa da Mina: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.'
 
@@ -337,7 +337,7 @@ def emissions(P,g):
             np.where(g[:,None,None]==0,(1-a)*(1-b),a*(1-b)+(1-a)*b)),dtype=np.float64)
 
 def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', build='37',
-            spacing_cm=0.02, generations=8, coverage=0.8, progress=None):
+            spacing_cm=0.02, generations=8, coverage=0.8, progress=None, marker_ids=None):
     if not .005<=spacing_cm<=.2 or not 1<=generations<=30 or not .5<=coverage<=1:
         raise ValueError('Parâmetros avançados fora dos limites permitidos.')
     def say(s):
@@ -348,6 +348,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     P,cov,manifest=panel.frequencies(sources)
     ids,g,qc=harmonize(panel,raw,filename,build)
     ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
+    if marker_ids is not None:
+        ok &= np.isin(ids,marker_ids)
     ids,g=ids[ok],g[ok]
     order=np.lexsort((panel.z['pos'][ids],panel.z['chr'][ids]))
     ids,g=ids[order],g[order]
@@ -418,7 +420,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     spread=float(np.max(np.abs(fits[0].x-fits[1].x))*100)
     if spread>2:
         warnings.append(f'Os pontos iniciais produziram pesos com diferença de até {spread:.1f} pontos percentuais.')
-    qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()))
+    qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()),
+              analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest())
     return dict(version=VERSION,name=str(name)[:100],method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
                 reference_min_coverage=coverage,build='37'),reference_manifest=manifest,
@@ -452,7 +455,7 @@ def report_sections(result):
                     key=lambda r:-r['percent'])
         if rows:
             sections.append((section,color,rows,sum(r['percent'] for r in all_rows)))
-    return sections
+    return sorted(sections,key=lambda item:-item[3])
 
 
 def report_rows(result):
@@ -480,8 +483,7 @@ def _render_html_pt(result,language='pt'):
 </style><article class="aa-report"><header class="aa-head"><div class="aa-badge">Ancestralidade Aberta · modelo exploratório</div>
 <h1>{esc(result['name'])}</h1><p>Composição estimada com as referências selecionadas</p>
 <p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
-{warning_box}{''.join(cards)}<footer class="aa-foot"><strong>As proporções dependem do painel e do modelo selecionado.</strong><p>{esc(result['interpretation'])}</p>
-<p>{esc(DISPLAY_NOTE)}</p><p>{esc(JEWISH_PROXY_NOTE)}</p><p>Painel HO reduzido: {result['panel']['n_snps']:,} marcadores disponíveis. Build 37 conforme metadados herdados. O grupo judaico amplo é um proxy heterogêneo, sem validação como referência sefardita.</p></footer></article></html>'''
+{warning_box}{''.join(cards)}</article></html>'''
 
 def render_html(result, language='pt'):
     from copy import deepcopy
@@ -506,12 +508,7 @@ def save_png(result,path,language='pt'):
     title='\n'.join(textwrap.wrap(result['name'],width=45))
     title_lines=max(1,len(title.splitlines()))
     start_y=2.0+.4*(title_lines-1)
-    footer='Pesos exploratórios condicionais às referências. Sem validação externa ou intervalos de confiança.\nNão confirmam etnia, religião ou origem familiar. O grupo judaico amplo é um proxy heterogêneo, não uma referência sefardita validada.'
-    footer+='\n'+JEWISH_PROXY_NOTE+'\n'+DISPLAY_NOTE
-    if result['warnings']:
-        footer+='\nHá alertas de qualidade; consulte o relatório HTML/JSON.'
-    footer_height=max(2.2,.8+.24*sum(max(1,len(textwrap.wrap(t(line),width=115))) for line in footer.splitlines()))
-    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+footer_height
+    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
@@ -532,8 +529,6 @@ def save_png(result,path,language='pt'):
             desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
             ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
             ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
-    ax.add_patch(Rectangle((0,y+.1),10,height-y,color='#f1f4f8'))
-    ax.text(.45,y+.42,'\n'.join(textwrap.fill(t(line),width=115) for line in footer.splitlines()),fontsize=9,color=gray,va='top',linespacing=1.8)
     fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
 
 def export_result(result, folder,language='pt'):
