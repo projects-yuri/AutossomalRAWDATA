@@ -16,7 +16,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_requested_model_compositions(self):
   p=self.panel
-  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes'})
+  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados'})
   for sources in p.models.values():p.validate_sources(sources)
   latin=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Pima.HO','Mixtec.HO'])

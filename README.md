@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.20.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.21.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -29,7 +29,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **204 populações**, provenientes de **2.667 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
+- **205 populações**, provenientes de **2.671 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
@@ -37,13 +37,14 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Modelo pronto | Península Ibérica | Fontes italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
 | Brasil - Sem Amostras de Imigrantes Recentes | Ibéricos Peninsulares — Portugal & Espanha: 220 referências em uma fonte única | Excluídas |
-| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas |
+| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas: Alemanha/Central 32, Itália 24, Eslavos/Polacos 26 |
+| Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Reduzidas: Alemanha/Central 14, Itália 7, Eslavos/Polacos 4 |
 
-São as únicas duas opções prontas. As fontes africanas, indígenas, Ashkenazi,
-Norte da África e o grupo sefardita combinado permanecem em ambas. Os nomes
+São as três opções prontas. As fontes africanas, indígenas, Ashkenazi,
+Norte da África e o grupo sefardita combinado permanecem nas três. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
-**Judeu Sefardita — MENA & Europa:** no modelo **sem imigrantes**, mantém
+**Judeu Sefardita — MENA & Europa:** nos modelos **sem imigrantes** e **Imigrantes Controlados**, mantém
 36 indivíduos: Bulgária (6), Turquia (8), Líbia (9), Marrocos (6) e Tunísia (7).
 As comunidades judaicas norte-africanas entram como aproximação sefardita.
 No modelo **com imigrantes**, o núcleo é reduzido a **14**: Turquia (8) e
@@ -55,13 +56,13 @@ específico de origem sefardita ibérica. Ashkenazi permanece separado (8).
 Iranianos, iraquianos e georgianos não são reclassificados como sefarditas.
 Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade.
 
-**Druze:** removido dos dois modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
+**Druze:** removido dos três modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
 
 **Referências e lacunas dos modelos Brasil:**
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibéricos Peninsulares — Portugal & Espanha | Sem imigrantes: **n=220** (189 continentais + 31 baleares); com imigrantes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
+| Ibéricos Peninsulares — Portugal & Espanha | Sem imigrantes e controlados: **n=220** (189 continentais + 31 baleares); com imigrantes recentes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
 | Ibéricos Atlânticos — Açores & Madeira | Nome reservado, sem fonte ativa nos modelos prontos | Canários não são reclassificados como açorianos/madeirenses; não recebe percentual |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
@@ -73,7 +74,7 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
-| Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=36**; com imigrantes: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
+| Judeu Sefardita — MENA & Europa | Sem imigrantes e controlados: **n=36**; com imigrantes recentes: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
 
 Entre as versões 1.9.0 e 1.11.0, Península Itálica & Mediterrâneo usou Toscani in Italia (TSI); na 1.12.0 usou norte da Itália (21 indivíduos); na 1.13.0 usa norte (20) e Campânia (4); Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina; na 1.9.0, foi removido dos modelos prontos e dos cenários interativos, preservando as contagens originais no catálogo. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
@@ -378,7 +379,7 @@ sem que seus percentuais sejam usados como alvos de ajuste.
 
 ### Histórico: dois modelos Brasil e Trace abaixo de 0,50% (v1.14.0)
 
-A interface oferece somente os dois modelos da tabela inicial. O primeiro é o
+Na v1.14.0, a interface oferecia os dois modelos originais da tabela inicial. O primeiro é o
 padrão e usa 220 ibéricos; não inclui as fontes Itália, Alemanha & Europa Central
 ou Povos Eslavos & Polacos. O segundo mantém essas fontes e reduz o ibérico a
 20 indivíduos modernos, em cinco grupos: Galícia HO (5) e adicionais DG (3),
@@ -623,3 +624,37 @@ apenas um SNP positivo (`not_resolved`). Empates maternos mostram quais posiçõ
 não tipadas distinguem os candidatos. Posições ausentes continuam ausentes;
 não se atribui a base de referência nem um subclado por expectativa. Esses
 diagnósticos também ficam no JSON e não incluem RAWs no repositório.
+
+
+### Brasil - Imigrantes Controlados (v1.21.0)
+
+Terceira opção pronta, mantendo as 220 referências ibéricas e todas as fontes
+não imigrantes do modelo sem imigrantes recentes, inclusive o grupo sefardita
+(36), Ashkenazi (8), Norte da África, africanos subsaarianos e indígenas.
+Os dois modelos anteriores e suas frequências permanecem inalterados.
+
+| Fonte adicional | Coortes selecionadas | Indivíduos |
+|---|---|---|
+| Alemanha & Europa Central | Subamostra alemã fixa de GSE73996 (4), Czech.HO (10) | 14 |
+| Península Itálica & Mediterrâneo | Lombardy (3), Campania (4) | 7 |
+| Povos Eslavos & Polacos | Polish.DG (1), Ukrainian_Lviv.HO (3) | 4 |
+
+As pequenas coortes italianas e eslavas são mantidas completas, sem seleção
+por resultados pessoais. Os quatro alemães são selecionados pela ordenação
+SHA-256 dos IDs públicos com semente fixa, independentemente de genótipos ou
+estimativas. A receita está em `scripts/extend_controlled_immigrant_references.py`.
+A subamostra é alternativa à população alemã completa, não constitui novos
+participantes; a validação proíbe combinar ambas em qualquer fonte do mesmo
+modelo. O total de perfis no catálogo inclui essa sobreposição declarada.
+Os alelos e genótipos chamados são contados novamente a partir do PLINK
+original, sem escalar as frequências da coorte completa. Os alemães continuam
+opcionais: só complementam loci adequadamente medidos, com cobertura
+obrigatória definida pelos tchecos; dados ausentes não são imputados.
+
+Este recorte oferece uma comparação com maior diversidade ibérica e menor
+número de indivíduos de referência imigrantes. Contagem de referências não é
+prior, teto de percentual nem estimativa da geração de um ancestral. Coortes
+menores podem aumentar ruído e perder representatividade. Não há validação
+que torne este preset específico para tataravós ou assegure maior acurácia.
+O modelo é preservado ao importar JSON, recarregar a sessão ou trocar idioma.
+Trace continua estritamente abaixo de 0,50%, sem alteração de pesos.

@@ -2,7 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json,unittest
-from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,IMMIGRANT_SOURCE_LABELS,
+from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,IMMIGRANT_SOURCE_LABELS,
     SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent,SEPHARDIC_RECENT_POPULATIONS,regional_iberian_sources,IBERIAN_PENINSULAR_LABEL)
 from modelos import validate_config,config_bytes,refresh_latam_sources
 
@@ -13,7 +13,7 @@ class BrazilProfileTests(unittest.TestCase):
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
     def test_both_profiles_round_trip_without_reintroducing_excluded_sources(self):
-        p=self.panel;self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT])
+        p=self.panel;self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED])
         for name,expected in p.models.items():
             original=deepcopy(expected);config=validate_config(p,dict(sources=expected))
             restored=validate_config(p,json.loads(config_bytes(config)))
@@ -21,7 +21,7 @@ class BrazilProfileTests(unittest.TestCase):
             self.assertEqual(refresh_latam_sources(p,expected),expected)
             self.assertEqual(expected,original)
             labels={s['label'] for s in restored['sources']}
-            self.assertEqual(bool(labels & IMMIGRANT_SOURCE_LABELS),name==BRAZIL_RECENT)
+            self.assertEqual(bool(labels & IMMIGRANT_SOURCE_LABELS),name!=BRAZIL_NO_RECENT)
         groups=[{s['label']:s for s in p.models[name]} for name in p.models]
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[0][IBERIAN_PENINSULAR_LABEL]['populations']),220)
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[1][IBERIAN_PENINSULAR_LABEL]['populations']),20)

@@ -1,6 +1,6 @@
 {
   "method": "Public reference-only comparison; no personal RAW or ancestry targets.\n\nWhole held-out population families (including HO/DG aliases) are removed before\nfitting. Population-mean conditional weights are descriptive, not individual\nHMM false-positive rates. All candidates use the same loci within each target.\n",
-  "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
+  "panel_sha256": "ed409453ae4281ccd731057395c2fa79af6d770d0fb574f700ce42e78ae12596",
   "candidates": {
     "Amplo 36": [
       "Turkish_Jew.HO",

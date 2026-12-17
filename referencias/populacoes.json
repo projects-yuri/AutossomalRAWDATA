@@ -326,6 +326,17 @@
     "n": 7
   },
   {
+    "id": "German_Controlled4_GSE73996",
+    "label": "German — controlled subset (4)",
+    "region": "Europeu",
+    "n": 4,
+    "source": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE73996",
+    "compatible_snps": 8497,
+    "subset_of": "German_GSE73996",
+    "selection_seed": "controlled-immigrants-v1",
+    "selection_method": "deterministic SHA-256 public-ID ordering; no genotype selection"
+  },
+  {
     "id": "German_GSE73996",
     "label": "German",
     "region": "Europeu",

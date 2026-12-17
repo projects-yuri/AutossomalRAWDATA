@@ -82,6 +82,11 @@ def refresh_latam_sources(panel, sources):
             src['label']='Outros Europeus — Norte/Central'
         if src['label']=='Costa da Mina':
             src['label']='Golfo da Guiné'
+    # Controlled subsets are intentional selections, not legacy broad-European
+    # pools. Preserve their complete configuration (including manual edits).
+    from ancestralidade import CONTROLLED_GERMAN_POPULATION
+    if any(CONTROLLED_GERMAN_POPULATION in src['populations'] for src in cleaned):
+        return cleaned
     # Collapse only recognized, unchanged regional preset cohorts. Custom
     # population choices are preserved. Canary cohorts are retired from this
     # preset, never renamed as Azorean/Madeiran references.
@@ -111,7 +116,7 @@ def refresh_latam_sources(panel, sources):
     broad_label='Alemanha & Europa Central'
     med_label='Península Itálica & Mediterrâneo'
     broad_labels={'Outros Europeus — Norte/Central',broad_label}
-    pan={p['id'] for p in panel.catalog if p['region']=='Europeu'
+    pan={p['id'] for p in panel.catalog if p['region']=='Europeu' and not p.get('subset_of')
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
     latin=any(s['label'] in broad_labels for s in cleaned)

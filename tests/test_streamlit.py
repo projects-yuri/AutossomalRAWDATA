@@ -30,7 +30,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(at.session_state.sources),10)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),204)
+        self.assertEqual(len(at.dataframe[0].value),205)
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
@@ -112,7 +112,7 @@ class StreamlitTests(unittest.TestCase):
         next(s for s in old if s['label']=='Golfo da Guiné')['populations']=['Yoruba.HO','Igbo.DG']
         old[0]=european_sources(self.panel.catalog)[0]
         old[0]['label']='Ibérico — Peninsular'
-        old[1]['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu'
+        old[1]['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu' and not p.get('subset_of')
             and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
             and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO'])
         old.insert(1,dict(label='Ibérico — Atlântico',section='Europeu',

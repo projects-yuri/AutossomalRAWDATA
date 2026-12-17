@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.20.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.21.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.20.0'
+VERSION = '1.21.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -88,6 +88,13 @@ SEPHARDIC_IBERIA_LABEL = 'Judeu Sefardita — Ibéria'
 SEPHARDIC_IBERIA_REASON = 'Não estimado: faltam referências autossômicas sefarditas ibéricas adequadas.'
 BRAZIL_NO_RECENT = 'Brasil - Sem Amostras de Imigrantes Recentes'
 BRAZIL_RECENT = 'Brasil - Amostra com Imigrantes Recentes'
+BRAZIL_CONTROLLED = 'Brasil - Imigrantes Controlados'
+CONTROLLED_GERMAN_POPULATION = 'German_Controlled4_GSE73996'
+CONTROLLED_IMMIGRANT_POPULATIONS = {
+    'Alemanha & Europa Central': [CONTROLLED_GERMAN_POPULATION, 'Czech.HO'],
+    'Península Itálica & Mediterrâneo': ['Italian_Lombardy.HO', 'Italian_Campania.HO'],
+    'Povos Eslavos & Polacos': ['Polish.DG', 'Ukrainian_Lviv.HO'],
+}
 IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos'}
 REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
@@ -135,8 +142,8 @@ def unavailable_iberian_references(sources):
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: sem imigrantes usa 36 indivíduos da Bulgária, Turquia e comunidades judaicas norte-africanas como aproximação sefardita; com imigrantes usa somente Turquia (8) e Bulgária (6). Neste último, Bulgária complementa apenas SNPs com cobertura suficiente, sem imputação; Turquia define a cobertura obrigatória. O nome amplo não significa cobertura de toda MENA e Europa nem mede especificamente origem sefardita ibérica. Ashkenazi permanece separado. Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade. Os pesos não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes reúne 220 referências em Ibéricos Peninsulares — Portugal & Espanha e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes, usa 20 referências peninsulares e um núcleo sefardita de 14 indivíduos. Os nomes são agrupamentos do relatório; as populações efetivamente usadas estão listadas em cada fonte. Os modelos descrevem a seleção de referências, não datam ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.'
+JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: sem imigrantes e Imigrantes Controlados usam 36 indivíduos da Bulgária, Turquia e comunidades judaicas norte-africanas como aproximação sefardita; Amostra com Imigrantes Recentes usa somente Turquia (8) e Bulgária (6). Neste último, Bulgária complementa apenas SNPs com cobertura suficiente, sem imputação; Turquia define a cobertura obrigatória. O nome amplo não significa cobertura de toda MENA e Europa nem mede especificamente origem sefardita ibérica. Ashkenazi permanece separado. Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade. Os pesos não confirmam genealogia.'
+LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes reúne 220 referências em Ibéricos Peninsulares — Portugal & Espanha e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes usa 20 referências peninsulares e um núcleo sefardita de 14 indivíduos. Imigrantes Controlados mantém as 220 referências peninsulares e as fontes africanas, indígenas e judaicas do modelo sem imigrantes; acrescenta Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Reduzir referências não limita percentuais nem determina gerações de ancestrais. As populações efetivamente usadas estão listadas em cada fonte. Trace mantém componentes de 0,01% até menos de 0,50%.'
 
 
 
@@ -163,7 +170,14 @@ def presets(catalog):
     without=[deepcopy(src) for src in latin if src['label'] not in IMMIGRANT_SOURCE_LABELS]
     with_recent=[jewish_source(recent=True) if src['label']==SEPHARDIC_MENA_EUROPE_LABEL else deepcopy(src) for src in latin]
     next(src for src in with_recent if src['label']=='Península Ibérica')['populations']=REDUCED_IBERIAN_POPULATIONS.copy()
-    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent}
+    controlled=deepcopy(latin)
+    for src in controlled:
+        if src['label'] in CONTROLLED_IMMIGRANT_POPULATIONS:
+            src['populations']=CONTROLLED_IMMIGRANT_POPULATIONS[src['label']].copy()
+            src.pop('optional_populations',None)
+            if src['label']=='Alemanha & Europa Central':
+                src['optional_populations']=[CONTROLLED_GERMAN_POPULATION]
+    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -215,6 +229,12 @@ class Panel:
                     or not set(optional)<=set(pops) or set(optional)==set(pops)):
                 raise ValueError('Referências opcionais precisam pertencer à fonte e deixar uma população obrigatória.')
             seen.update(pops)
+        # A sampled subset and its parent are alternative views of the same
+        # participants, never independent cohorts, including across sources.
+        for population in seen:
+            parent=self.catalog_by_id[population].get('subset_of')
+            if parent in seen:
+                raise ValueError(translate('Uma subamostra e sua população original estão no mesmo modelo: {v0}',v0=population))
         return sources
 
     def frequencies(self, sources, coverage=.8):

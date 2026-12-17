@@ -1,14 +1,14 @@
 {
-  "version": "1.14.0",
+  "version": "1.21.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2667,
-  "n_populations": 204,
+  "n_individuals": 2671,
+  "n_populations": 205,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
+  "panel_sha256": "ed409453ae4281ccd731057395c2fa79af6d770d0fb574f700ce42e78ae12596",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -16,7 +16,8 @@
     "Grupos pequenos aparecem com seus tamanhos reais; sem garantia de representatividade.",
     "Dados de terceiros: consultar termos e atribuições das fontes originais. A licença do código não relicencia o painel.",
     "Contagens por população; totais do catálogo não constituem deduplicação entre estudos externos. O modelo não combina o painel canário moderno com os dois indivíduos HO antigos.",
-    "Sem portugueses modernos, Açores, Madeira ou Romani próprios; Angola e Moçambique estão disponíveis em Semo 2019."
+    "Sem portugueses modernos, Açores, Madeira ou Romani próprios; Angola e Moçambique estão disponíveis em Semo 2019.",
+    "German_Controlled4_GSE73996 is a four-person subset of German_GSE73996, not four new independent participants. These two populations cannot enter the same model."
   ],
   "missing_requested_populations": [
     "Açores",
@@ -133,6 +134,46 @@
         "German_GSE73996"
       ],
       "individuals_added": 22
+    },
+    {
+      "doi": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE73996",
+      "name": "Fixed German subset for controlled-immigrant comparisons",
+      "source_sha256": {
+        "bed": "4895f6134de59578383d13c7762ce2a02ae399152fea9c1cc342ca85e3d4ec24",
+        "bim": "e102f9b2377f1329b48551698319e7e8dd3f889c274d336afe60ce056953ee17",
+        "fam": "6ec3cf046d23f11a16b1d27b64782be27612f0f8fad1863ab6a6024588c79034"
+      },
+      "chain_sha256": "f1e57673d8f306ea4ed1553ea5fc2001b3cc3d149eef501fc97305b3b3e2a9d6",
+      "selection": {
+        "method": "first four SHA-256(seed + colon + public ID)",
+        "seed": "controlled-immigrants-v1",
+        "public_ids": [
+          "GRC10044057",
+          "GRC10044063",
+          "GRC10044055",
+          "GRC10044045"
+        ],
+        "eligible_n": 22,
+        "genotype_independent": true
+      },
+      "build_conversion": "hg18 to hg19; unique chain mapping + exact rsID/chr/position agreement",
+      "subset_of": "German_GSE73996",
+      "note": "Not independent of parent; never combine in one model. Missing loci stay uncalled.",
+      "qc": {
+        "position_and_rsid_matches": 8497,
+        "compatible": 8497,
+        "allele_mismatch": 0,
+        "ambiguous": 0,
+        "direct": 8013,
+        "swapped": 484,
+        "complement": 0,
+        "complement_swapped": 0,
+        "duplicate_markers_excluded": 0
+      },
+      "groups": [
+        "German_Controlled4_GSE73996"
+      ],
+      "individuals_added": 4
     }
   ],
   "european_extension": {
