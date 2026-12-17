@@ -30,11 +30,11 @@ class LocaleModelTests(unittest.TestCase):
   p=self.panel;sources=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(len(sources),13)
   groups={s['label']:s for s in sources}
-  self.assertIn('Península Ibérica',groups)
+  self.assertIn('Ibéricos Peninsulares — Portugal & Espanha',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
   self.assertNotIn('Ibérico — Atlântico',groups)
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Ibérica']['populations']),20)
-  self.assertNotIn('IBS_CanaryIslands.HO',groups['Península Ibérica']['populations'])
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Ibéricos Peninsulares — Portugal & Espanha']['populations']),20)
+  self.assertNotIn('IBS_CanaryIslands.HO',groups['Ibéricos Peninsulares — Portugal & Espanha']['populations'])
   self.assertFalse(any(x.startswith('Canary2018_') for src in sources for x in src['populations']))
   self.assertEqual(groups['Alemanha & Europa Central']['populations'],LATAM_BROAD_POPULATIONS)
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Alemanha & Europa Central']['populations']),32)
@@ -67,7 +67,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(groups['Bantos Orientais']['populations'],['BantuKenya.HO','LWK.HO','Luhya.HO'])
   self.assertFalse(any(x.startswith('Semo2019_') for x in groups['Bantos Orientais']['populations']))
   self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
-  self.assertFalse(set(groups['Alemanha & Europa Central']['populations']) & set(groups['Península Ibérica']['populations']))
+  self.assertFalse(set(groups['Alemanha & Europa Central']['populations']) & set(groups['Ibéricos Peninsulares — Portugal & Espanha']['populations']))
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Alemanha & Europa Central']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)
   self.assertEqual(p.catalog_by_id['IBS_CanaryIslands.HO']['n'],2)

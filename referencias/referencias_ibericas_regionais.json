@@ -1,67 +1,13 @@
 {
-  "version": "1.17.0",
-  "status": "experimental; Portuguese and Azorean references pending",
-  "method": "No modelo sem imigrantes, Ibérico Penínsular separa Basco, Galícia e Espanholas provisórias. Esta última aguarda substituição por uma referência portuguesa moderna adequada, em uma fonte única: Ibérico Penínsular — Portugal. A divisão norte/sul foi retirada; o modelo atual permanece até obter os dados. Ibérico Atlântico — Açores & Canárias contém apenas os 416 canários modernos disponíveis, sem misturar as duas referências HO por possível sobreposição. Açores permanece sem dados e não recebe percentual específico. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
+  "version": "1.18.0",
+  "status": "Unified peninsular preset restored; regional source recipe retained only as history",
+  "method": "Group the former mainland/Balearic reference pool into one peninsular report source. Keep original catalog identities. Do not relabel Canary genotypes as Azorean/Madeiran.",
   "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
   "active_sources": [
     {
-      "label": "Ibérico Penínsular — Basco",
+      "label": "Ibéricos Peninsulares — Portugal & Espanha",
       "populations": [
-        "Basque_Spanish.HO"
-      ],
-      "section": "Europeu",
-      "n": 9,
-      "population_details": [
-        {
-          "id": "Basque_Spanish.HO",
-          "label": "Basque Spanish",
-          "region": "Europeu",
-          "n": 9
-        }
-      ],
-      "coverage_populations": [
-        "Basque_Spanish.HO"
-      ],
-      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
-    },
-    {
-      "label": "Ibérico Penínsular — Galícia",
-      "populations": [
-        "Spanish_Galicia.HO",
-        "IberiaV66_Galicia"
-      ],
-      "section": "Europeu",
-      "n": 8,
-      "population_details": [
-        {
-          "id": "Spanish_Galicia.HO",
-          "label": "Galician (Galícia)",
-          "region": "Europeu",
-          "n": 5
-        },
-        {
-          "id": "IberiaV66_Galicia",
-          "label": "Galician — adicionais",
-          "region": "Europeu",
-          "n": 3,
-          "source": "AADR v66 — original HO subset",
-          "original_population": "Spanish_Galicia.DG",
-          "deduplication": {
-            "original_family_n": 8,
-            "excluded_duplicate_n": 5,
-            "normalized_ids_sha256": "662ef61080fc8f6c4640848609cb95c7bfed86a16889938573f8cc048166b347"
-          }
-        }
-      ],
-      "coverage_populations": [
-        "Spanish_Galicia.HO",
-        "IberiaV66_Galicia"
-      ],
-      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
-    },
-    {
-      "label": "Ibérico Penínsular — Espanholas provisórias",
-      "populations": [
+        "Basque_Spanish.HO",
         "Spanish_Alacant.HO",
         "Spanish_Andalucia.HO",
         "Spanish_Aragon.HO",
@@ -77,6 +23,7 @@
         "Spanish_Catalunya_Central.HO",
         "Spanish_Eivissa.HO",
         "Spanish_Extremadura.HO",
+        "Spanish_Galicia.HO",
         "Spanish_Girona.HO",
         "Spanish_Lleida.HO",
         "Spanish_Mallorca.HO",
@@ -88,6 +35,7 @@
         "Spanish_Terres_de_l'Ebre.HO",
         "Spanish_Valencia.HO",
         "IberiaV66_Spanish",
+        "IberiaV66_Galicia",
         "IberiaV66_Castilla_y_Leon",
         "IberiaV66_Extremadura",
         "IberiaV66_Castilla_la_Mancha",
@@ -96,8 +44,14 @@
         "IberiaV66_Valencia"
       ],
       "section": "Europeu",
-      "n": 203,
+      "n": 220,
       "population_details": [
+        {
+          "id": "Basque_Spanish.HO",
+          "label": "Basque Spanish",
+          "region": "Europeu",
+          "n": 9
+        },
         {
           "id": "Spanish_Alacant.HO",
           "label": "Spanish Alacant",
@@ -210,6 +164,12 @@
           "n": 5
         },
         {
+          "id": "Spanish_Galicia.HO",
+          "label": "Galician (Galícia)",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
           "id": "Spanish_Girona.HO",
           "label": "Spanish Girona",
           "region": "Europeu",
@@ -297,6 +257,19 @@
           }
         },
         {
+          "id": "IberiaV66_Galicia",
+          "label": "Galician — adicionais",
+          "region": "Europeu",
+          "n": 3,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Galicia.DG",
+          "deduplication": {
+            "original_family_n": 8,
+            "excluded_duplicate_n": 5,
+            "normalized_ids_sha256": "662ef61080fc8f6c4640848609cb95c7bfed86a16889938573f8cc048166b347"
+          }
+        },
+        {
           "id": "IberiaV66_Castilla_y_Leon",
           "label": "Castilla y León — adicionais",
           "region": "Europeu",
@@ -376,6 +349,7 @@
         }
       ],
       "coverage_populations": [
+        "Basque_Spanish.HO",
         "Spanish_Alacant.HO",
         "Spanish_Andalucia.HO",
         "Spanish_Aragon.HO",
@@ -391,6 +365,7 @@
         "Spanish_Catalunya_Central.HO",
         "Spanish_Eivissa.HO",
         "Spanish_Extremadura.HO",
+        "Spanish_Galicia.HO",
         "Spanish_Girona.HO",
         "Spanish_Lleida.HO",
         "Spanish_Mallorca.HO",
@@ -402,6 +377,7 @@
         "Spanish_Terres_de_l'Ebre.HO",
         "Spanish_Valencia.HO",
         "IberiaV66_Spanish",
+        "IberiaV66_Galicia",
         "IberiaV66_Castilla_y_Leon",
         "IberiaV66_Extremadura",
         "IberiaV66_Castilla_la_Mancha",
@@ -410,94 +386,13 @@
         "IberiaV66_Valencia"
       ],
       "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
-    },
-    {
-      "label": "Ibérico Atlântico — Açores & Canárias",
-      "populations": [
-        "Canary2018_El_Hierro",
-        "Canary2018_Fuerteventura",
-        "Canary2018_Gran_Canaria",
-        "Canary2018_La_Gomera",
-        "Canary2018_La_Palma",
-        "Canary2018_Lanzarote",
-        "Canary2018_Tenerife"
-      ],
-      "section": "Europeu",
-      "n": 416,
-      "population_details": [
-        {
-          "id": "Canary2018_El_Hierro",
-          "label": "Canárias 2018 — El Hierro",
-          "region": "Europeu",
-          "n": 34,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_Fuerteventura",
-          "label": "Canárias 2018 — Fuerteventura",
-          "region": "Europeu",
-          "n": 32,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_Gran_Canaria",
-          "label": "Canárias 2018 — Gran Canaria",
-          "region": "Europeu",
-          "n": 117,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_La_Gomera",
-          "label": "Canárias 2018 — La Gomera",
-          "region": "Europeu",
-          "n": 78,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_La_Palma",
-          "label": "Canárias 2018 — La Palma",
-          "region": "Europeu",
-          "n": 35,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_Lanzarote",
-          "label": "Canárias 2018 — Lanzarote",
-          "region": "Europeu",
-          "n": 56,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        },
-        {
-          "id": "Canary2018_Tenerife",
-          "label": "Canárias 2018 — Tenerife",
-          "region": "Europeu",
-          "n": 64,
-          "source": "10.1093/molbev/msy190",
-          "compatible_snps": 4291
-        }
-      ],
-      "coverage_populations": [
-        "Canary2018_El_Hierro",
-        "Canary2018_Fuerteventura",
-        "Canary2018_Gran_Canaria",
-        "Canary2018_La_Gomera",
-        "Canary2018_La_Palma",
-        "Canary2018_Lanzarote",
-        "Canary2018_Tenerife"
-      ],
-      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
     }
   ],
-  "panel_snps_before_raw_filters": 3460,
+  "panel_snps_before_raw_filters": 17574,
   "unavailable_regions": [
     "Portugal",
-    "Açores"
+    "Açores",
+    "Madeira"
   ],
   "searched_primary_sources": [
     {
@@ -571,18 +466,19 @@
     }
   ],
   "atlantic_reference_scope": {
-    "label": "Ibérico Atlântico — Açores & Canárias",
-    "status": "partial",
-    "represented_regions": [
-      "Canárias"
-    ],
-    "missing_regions": [
-      "Açores"
-    ],
-    "note": "Somente Canárias disponíveis; Açores ainda sem dados no painel."
+    "label": "Ibéricos Atlânticos — Açores & Madeira",
+    "status": "reserved; no active source or percentage",
+    "represented_regions": [],
+    "available_selected_individuals": 0,
+    "note": "The catalog contains Canary samples, which are not Azorean or Madeiran samples. Canary samples remain selectable under their original identities, outside both default presets."
   },
-  "replacement_policy": "Retain the current working reference selection until a suitable modern Portuguese autosomal genotype cohort has been obtained, harmonized and verified. Replace the provisional Spanish pool with a single Portuguese source; no north/south split and no relabeling of Spanish individuals.",
-  "requested_portuguese_source": {
+  "replacement_policy": "Use the unified peninsular grouping with original catalog identities. Future cohort additions require actual compatible genotype data; report label changes alone do not change sample origin.",
+  "display_policy": {
+    "missing_region_notices": false,
+    "peninsular_label": "Ibéricos Peninsulares — Portugal & Espanha"
+  },
+  "regional_recipe_status": "The former Basque/Galicia/other-Spanish/Canary split is retired. Recognized exact presets merge back into 220 peninsular references; custom selections remain editable.",
+  "previous_portuguese_request": {
     "label": "Ibérico Penínsular — Portugal",
     "regional_split": false,
     "status": "not imported; working reference selection retained",

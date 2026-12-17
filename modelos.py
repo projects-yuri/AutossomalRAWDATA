@@ -65,7 +65,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources, IBERIAN_REGIONAL_ALIASES
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources, IBERIAN_REGIONAL_ALIASES, IBERIAN_PENINSULAR_LABEL, source
     cleaned=deepcopy(sources)
     # Explicitly remove Druze from active configurations, including old saved
     # separate controls. Other custom reference selections remain untouched.
@@ -76,13 +76,26 @@ def refresh_latam_sources(panel, sources):
     cleaned=[src for src in cleaned if src['populations']]
     for src in cleaned:
         src['label']=IBERIAN_REGIONAL_ALIASES.get(src['label'],src['label'])
-        if src['label'] in ('Ibérico','Ibéria'):
-            src['label']='Península Ibérica'
+        if src['label'] in ('Ibérico','Ibéria','Península Ibérica'):
+            src['label']=IBERIAN_PENINSULAR_LABEL
         if src['label']=='Broadly European':
             src['label']='Outros Europeus — Norte/Central'
         if src['label']=='Costa da Mina':
             src['label']='Golfo da Guiné'
+    # Collapse only recognized, unchanged regional preset cohorts. Custom
+    # population choices are preserved. Canary cohorts are retired from this
+    # preset, never renamed as Azorean/Madeiran references.
+    regional=regional_iberian_sources(panel.catalog)
+    known={s['label']:s for s in regional}
+    present={s['label']:s for s in cleaned if s['label'] in known}
+    if (set(known)<=set(present) and all(present[k]==known[k] for k in known)
+            and not any(s['label']==IBERIAN_PENINSULAR_LABEL for s in cleaned)):
+        full=source(IBERIAN_PENINSULAR_LABEL,european_sources(panel.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu')
+        first=next(i for i,s in enumerate(cleaned) if s['label'] in known)
+        cleaned=[s for s in cleaned if s['label'] not in known]
+        cleaned.insert(first,full)
     defaults={s['label']:s for s in panel.models[BRAZIL_RECENT]}
+    defaults['Península Ibérica']=defaults[IBERIAN_PENINSULAR_LABEL]
     defaults[SEPHARDIC_BALKAN_LABEL]=defaults[SEPHARDIC_MENA_EUROPE_LABEL]
     full_iberian=set(european_sources(panel.catalog)[0]['populations'])|set(LATAM_IBERIAN_ADDITIONS)
     legacy=any(s['label'] in ('Judeu Sefardita/Mizharim',SEPHARDIC_BALKAN_LABEL,'Judeu sefardita — proxy judaico amplo','Ibérico','Ibérico — Peninsular','Outros Europeus — Norte/Central') for s in sources)
@@ -105,7 +118,7 @@ def refresh_latam_sources(panel, sources):
     regional_iberian={p for p in full_iberian if p.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))}
     previous_191=full_iberian-regional_iberian
     previous_iberian=previous_191-{'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia'}
-    ib=[s for s in cleaned if s['label'] in ('Península Ibérica','Ibérico — Peninsular')
+    ib=[s for s in cleaned if s['label'] in (IBERIAN_PENINSULAR_LABEL,'Península Ibérica','Ibérico — Peninsular')
         and set(s['populations']) in (mainland,previous_iberian,previous_191,full_iberian,set(defaults['Península Ibérica']['populations']),
             full_iberian|{'IBS_CanaryIslands.HO'},
             previous_191|{'IBS_CanaryIslands.HO'},previous_iberian|{'IBS_CanaryIslands.HO'})]
@@ -121,7 +134,7 @@ def refresh_latam_sources(panel, sources):
     for src in cleaned:
         pops=set(src['populations'])
         if not latin and src in ib and pops==full_iberian:
-            updated.extend(regional_iberian_sources(panel.catalog))
+            updated.append(source(IBERIAN_PENINSULAR_LABEL,european_sources(panel.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'))
             continue
         if latin and src in ib:
             src=deepcopy(defaults['Península Ibérica'])

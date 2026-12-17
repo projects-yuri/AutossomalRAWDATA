@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, IMMIGRANT_SOURCE_LABELS, IBERIAN_REGIONAL_NOTE, unavailable_iberian_references, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
@@ -156,11 +156,6 @@ def app():
                     st.error(t(str(e)))
         if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT):
             st.info(t(LATAM_REFERENCE_NOTE))
-            gaps=unavailable_iberian_references(st.session_state.sources)
-            if gaps:
-                st.caption(t(IBERIAN_REGIONAL_NOTE))
-                for gap in gaps:
-                    st.caption(t(gap['label'])+': '+t(gap['reason']))
         if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                 s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
             st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))

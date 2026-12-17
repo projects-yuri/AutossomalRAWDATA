@@ -5,7 +5,7 @@ import json,unittest
 import numpy as np
 from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,SEPHARDIC_MENA_EUROPE_LABEL,
     IBERIAN_BASQUE_LABEL,IBERIAN_GALICIA_LABEL,IBERIAN_CONTINENTAL_LABEL,IBERIAN_CANARY_LABEL,
-    european_sources,LATAM_IBERIAN_ADDITIONS,unavailable_iberian_references,render_html,percent)
+    european_sources,LATAM_IBERIAN_ADDITIONS,unavailable_iberian_references,render_html,percent,IBERIAN_PENINSULAR_LABEL,IBERIAN_ATLANTIC_LABEL,regional_iberian_sources)
 from modelos import validate_config
 from i18n import translate
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,24 +14,25 @@ class IberianRegionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
-    def test_spanish_cohorts_partition_previous_pool_and_canary_cohorts_do_not_overlap(self):
+    def test_unified_cohorts_keep_all_previous_peninsular_references_without_island_substitution(self):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];g={s['label']:s for s in sources}
-        self.assertEqual(g[IBERIAN_BASQUE_LABEL]['populations'],['Basque_Spanish.HO'])
-        self.assertEqual(set(g[IBERIAN_GALICIA_LABEL]['populations']),{'Spanish_Galicia.HO','IberiaV66_Galicia'})
-        mainland=[x for label in (IBERIAN_BASQUE_LABEL,IBERIAN_GALICIA_LABEL,IBERIAN_CONTINENTAL_LABEL) for x in g[label]['populations']]
+        self.assertEqual(len(sources),10)
+        mainland=g[IBERIAN_PENINSULAR_LABEL]['populations']
         self.assertEqual(set(mainland),set(european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS))
         self.assertEqual(len(mainland),len(set(mainland)))
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in mainland),220)
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in g[IBERIAN_CANARY_LABEL]['populations']),416)
-        self.assertFalse(any(x=='IBS_CanaryIslands.HO' for s in sources for x in s['populations']))
+        self.assertNotIn(IBERIAN_ATLANTIC_LABEL,g)
+        self.assertFalse(any(x.startswith('Canary2018_') or x=='IBS_CanaryIslands.HO' for s in sources for x in s['populations']))
 
-    def test_previous_full_nonimmigrant_model_migrates_but_custom_iberian_pool_does_not(self):
+    def test_previous_full_and_regional_models_merge_but_custom_selections_remain(self):
         p=self.panel;current=p.models[BRAZIL_NO_RECENT]
         old=[dict(label='Península Ibérica',section='Europeu',populations=european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS)]
-        old += [deepcopy(s) for s in current if not s['label'].startswith(('Ibérico Penínsular','Ibérico Atlântico'))]
+        old += deepcopy(current[1:])
         self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
-        old[0]['populations']=['Spanish_Andalucia.HO']
-        self.assertEqual(validate_config(p,dict(sources=old))['sources'],old)
+        regional=regional_iberian_sources(p.catalog)+deepcopy(current[1:])
+        self.assertEqual(validate_config(p,dict(sources=regional))['sources'],current)
+        custom=deepcopy(current);custom[0]['populations']=['Spanish_Andalucia.HO']
+        self.assertEqual(validate_config(p,dict(sources=custom))['sources'],custom)
 
     def test_old_immigrant_pool_reduces_only_sephardic_cohorts(self):
         from ancestralidade import SEPHARDIC_MENA_EUROPE_POPULATIONS
@@ -45,18 +46,12 @@ class IberianRegionTests(unittest.TestCase):
         np.testing.assert_array_equal(coverage[:,j],turkey)
         self.assertTrue(np.any((coverage[:,j]>=.8)&(p.z['called'][:,p.index['Sephardic_Bulgaria_GSE21478']]==0)))
 
-    def test_missing_portuguese_and_azorean_regions_never_receive_zero_percentages(self):
-        p=self.panel;sources=p.models[BRAZIL_NO_RECENT];gaps=unavailable_iberian_references(sources)
-        self.assertEqual(len(gaps),2)
-        self.assertFalse(any('Portugal' in s['label'] for s in sources))
-        self.assertTrue(all(x.startswith('Canary2018_') for x in next(s for s in sources if s['label']==IBERIAN_CANARY_LABEL)['populations']))
-        self.assertEqual(unavailable_iberian_references(p.models[BRAZIL_RECENT]),[])
-        r=dict(name='Example',rows=[dict(source='Main',section='Europeu',percent=100,reference_n=1,populations=[])],
-            qc=dict(n_snps=3000,n_chromosomes=22),warnings=[],reference_manifest=[dict(label='Main',populations=['Basque_Spanish.HO'],n=9,population_details=[p.catalog_by_id['Basque_Spanish.HO']])],unavailable_references=gaps)
-        for lang in ('pt','en','es'):
-            page=render_html(r,lang)
-            for x in gaps:self.assertIn(translate(x['label'],lang),page)
-            self.assertTrue(all('percent' not in x for x in gaps))
+    def test_unified_presets_have_no_missing_region_cards_or_fabricated_atlantic_percentages(self):
+        p=self.panel
+        for sources in p.models.values():
+            self.assertEqual(unavailable_iberian_references(sources),[])
+            self.assertNotIn(IBERIAN_ATLANTIC_LABEL,{s['label'] for s in sources})
+            self.assertEqual(sum(s['label']==IBERIAN_PENINSULAR_LABEL for s in sources),1)
 
     def test_public_comparison_excludes_heldout_families_and_uses_same_loci(self):
         r=json.loads((ROOT/'referencias/auditoria_competicao_sefardita.json').read_text())

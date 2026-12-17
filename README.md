@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.17.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.18.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -36,7 +36,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Península Ibérica | Fontes italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
-| Brasil - Sem Amostras de Imigrantes Recentes | Basco (9), Galícia (8), demais espanholas (203), Canárias (416); separação experimental | Excluídas |
+| Brasil - Sem Amostras de Imigrantes Recentes | Ibéricos Peninsulares — Portugal & Espanha: 220 referências em uma fonte única | Excluídas |
 | Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas |
 
 São as únicas duas opções prontas. As fontes africanas, indígenas, Ashkenazi,
@@ -61,13 +61,8 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibérico Penínsular — Basco | Sem imigrantes: bascos espanhóis, **n=9** | Outros espanhóis não são chamados de bascos |
-| Ibérico Penínsular — Galícia | Sem imigrantes: Galicia HO (5) + adicionais DG (3), **n=8** | Não é um substituto rotulado como norte de Portugal |
-| Ibérico Penínsular — Espanholas provisórias | Sem imigrantes: **n=203**, complementando os 220 ibéricos anteriores sem duplicação | Inclui as baleares; não são portugueses |
-| Ibérico Atlântico — Açores & Canárias | Sem imigrantes: sete ilhas Canary2018, **n=416**, em uma única fonte | Referência parcial: somente Canárias; sem açorianos; não se mistura HO n=2 devido a possível sobreposição |
-| Ibérico Penínsular — Portugal | Fonte moderna única solicitada, sem divisão norte/sul; ainda sem estimativa, pois os genótipos não foram obtidos | Não é apresentado como 0%; mantém-se a seleção funcional atual até substituir |
-| Ibérico Atlântico — Açores | Agrupamento solicitado ainda incompleto; estima-se somente Canárias, com o nome correspondente | Açores não foi substituído por espanhóis ou canários |
-| Península Ibérica | Com imigrantes: **n=20**, Galícia, Andaluzia e Extremadura | Recorte geográfico, não certificação de pureza |
+| Ibéricos Peninsulares — Portugal & Espanha | Sem imigrantes: **n=220** (189 continentais + 31 baleares); com imigrantes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
+| Ibéricos Atlânticos — Açores & Madeira | Nome reservado, sem fonte ativa nos modelos prontos | Canários não são reclassificados como açorianos/madeirenses; não recebe percentual |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
@@ -85,7 +80,7 @@ Entre as versões 1.9.0 e 1.11.0, Península Itálica & Mediterrâneo usou Tosca
 
 Componentes **estritamente abaixo de 0,01% não aparecem listados** no HTML, PNG, tabela da interface ou `percentuais.csv`. Grupos sem componentes visíveis também são ocultados. Os grupos são ordenados pelo total, e os componentes dentro deles também aparecem do maior para o menor, com desempate estável. Os cabeçalhos mantêm os totais originais, incluindo os pequenos valores ocultos. Nada é zerado ou redistribuído. `resultado.json` e `cromossomos.csv` preservam todos os valores numéricos integrais para auditoria; por isso, a soma das linhas visíveis pode diferir ligeiramente dos totais originais.
 
-Historicamente, na v1.4, o rótulo “Ibérico” reuniu 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Desde a v1.15 os 416 canários de 2018 participam do modelo sem imigrantes e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
+Historicamente, na v1.4, o rótulo “Ibérico” reuniu 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Nas versões 1.15–1.17, os 416 canários de 2018 participaram do modelo sem imigrantes e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
 
 As fontes modernas irlandesas e alemãs não constam do subconjunto autorizado do projeto. O [Irish DNA Atlas](https://www.nature.com/articles/s41598-017-17124-4) requer contato com o autor para acesso; exemplos de coortes europeias modernas em [Gretzinger et al. 2024](https://www.nature.com/articles/s41562-024-01888-7) são disponibilizados mediante acesso via EGA. Nenhum pedido foi enviado em seu nome. Essa busca não demonstra que todo conjunto possível seja fechado. O aplicativo informa a ausência e continua com as referências realmente disponíveis.
 
@@ -548,3 +543,33 @@ O registro de fontes, acessos e limitações fica em
 `referencias/referencias_ibericas_regionais.json`. A troca futura do grupo
 espanhol provisório depende da obtenção e harmonização desses dados; nenhuma
 substituição estatística foi realizada nesta revisão.
+
+
+### Agrupamento peninsular único e apresentação simplificada (v1.18.0)
+
+O modelo sem imigrantes retorna ao agrupamento único de 220 referências
+peninsulares, com o nome **Ibéricos Peninsulares — Portugal & Espanha**.
+Basco, Galícia e demais referências deixam de aparecer como fontes separadas.
+O modelo com imigrantes usa o mesmo nome de agrupamento e mantém seu recorte de
+20 referências. A seleção sefardita permanece em 36 sem imigrantes e 14 com
+imigrantes, com as demais fontes e Trace preservados.
+
+O nome funciona como um agrupamento geográfico do relatório. Não altera a
+identidade das amostras: as populações efetivamente medidas, contagens e
+procedências continuam no catálogo, na descrição da fonte e no JSON. Os cartões
+de regiões portuguesas pendentes e os avisos correspondentes foram retirados
+da interface e dos novos relatórios. O registro técnico de buscas e fontes é
+preservado para rastreabilidade, sem reescrever o histórico.
+
+**Ibéricos Atlânticos — Açores & Madeira** fica como nome reservado. Nenhuma
+fonte ou percentual com esse nome é produzido enquanto não houver referências
+adequadas. A coorte canária foi retirada dos dois modelos prontos e continua
+no catálogo com sua identidade original para seleções personalizadas. Canárias
+não é reclassificada como Açores ou Madeira. Isso também remove a restrição de
+cobertura imposta por essa coorte ao antigo modelo regional.
+
+Configurações reconhecidas das versões regionais migram automaticamente:
+reúnem as três partes peninsulares e retiram a fonte canária, sem duplicar
+indivíduos nem conservar resultados antigos como se fossem novos. Configurações
+personalizadas com populações diferentes continuam editáveis. O HMM usa as
+fontes atuais na próxima análise; nenhum percentual é transferido manualmente.
