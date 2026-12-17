@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.16.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.17.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -65,7 +65,7 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 | Ibérico Penínsular — Galícia | Sem imigrantes: Galicia HO (5) + adicionais DG (3), **n=8** | Não é um substituto rotulado como norte de Portugal |
 | Ibérico Penínsular — Espanholas provisórias | Sem imigrantes: **n=203**, complementando os 220 ibéricos anteriores sem duplicação | Inclui as baleares; não são portugueses |
 | Ibérico Atlântico — Açores & Canárias | Sem imigrantes: sete ilhas Canary2018, **n=416**, em uma única fonte | Referência parcial: somente Canárias; sem açorianos; não se mistura HO n=2 devido a possível sobreposição |
-| Ibérico Penínsular — Norte Portugal / Sul Portugal | Sem estimativa, por falta de genótipos modernos com origem regional documentada | Não se exibem como 0% |
+| Ibérico Penínsular — Portugal | Fonte moderna única solicitada, sem divisão norte/sul; ainda sem estimativa, pois os genótipos não foram obtidos | Não é apresentado como 0%; mantém-se a seleção funcional atual até substituir |
 | Ibérico Atlântico — Açores | Agrupamento solicitado ainda incompleto; estima-se somente Canárias, com o nome correspondente | Açores não foi substituído por espanhóis ou canários |
 | Península Ibérica | Com imigrantes: **n=20**, Galícia, Andaluzia e Extremadura | Recorte geográfico, não certificação de pureza |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
@@ -513,3 +513,38 @@ obter, harmonizar e verificar coortes autossômicas modernas com origem regional
 portuguesa documentada. Basco e Galícia permanecem fontes próprias. A baixa
 cobertura canária e a natureza experimental da separação regional continuam
 explícitas. O modelo com imigrantes, a estimativa e Trace não foram alterados.
+
+
+### Portugal em fonte única, mantendo o modelo funcional (v1.17.0)
+
+A referência portuguesa solicitada passa a ser **Ibérico Penínsular — Portugal**,
+sem subdivisões norte/sul. As antigas indicações regionais indisponíveis foram
+substituídas por uma única indicação de Portugal não estimado. **Não há
+portugueses importados nesta versão e não se atribui 0% ao componente ausente.**
+Até obter dados portugueses adequados, a seleção atual de referências permanece
+igual em ambos os modelos prontos, incluindo o grupo espanhol provisório. Nenhum
+peso foi recalibrado e as contagens de genótipos permanecem iguais.
+
+A busca sem restrição regional identificou uma alternativa concreta:
+[Hernández et al. 2020](https://doi.org/10.1093/molbev/msz288), com 36 portugueses
+modernos entre 142 participantes tipados em cerca de 2,5 milhões de SNPs. Os
+arquivos estão no estudo **EGAS00001003901**, conjunto
+[EGAD00010001783](https://ega-archive.org/datasets/EGAD00010001783). A página
+descreve um acordo de acesso e solicitação ao comitê **EGAC00001001336**. Os
+portugueses foram amostrados no sul; agregá-los como Portugal não provaria
+representatividade nacional nem ausência de afinidades com MENA. Os genótipos
+e metadados autorizados precisam ser obtidos antes de medir sua compatibilidade
+com o painel atual. Não houve solicitação de acesso em nome de terceiros.
+
+Outra fonte rastreada é [Bycroft et al. 2019](https://doi.org/10.1038/s41467-018-08272-w):
+117 portugueses do POPRES, agrupados em nível de país, com acesso por dbGaP
+**phs000145.v4.p2**. O estudo descreve uso autorizado; isso não significa que
+os genótipos estejam abertos para download anônimo. O rastro CANDELA também
+foi conferido sem obter uma matriz portuguesa compartilhável. Não foram usados
+ibéricos espanhóis, coordenadas G25, STRs esparsos ou DNA antigo sob o nome de
+referência portuguesa moderna.
+
+O registro de fontes, acessos e limitações fica em
+`referencias/referencias_ibericas_regionais.json`. A troca futura do grupo
+espanhol provisório depende da obtenção e harmonização desses dados; nenhuma
+substituição estatística foi realizada nesta revisão.

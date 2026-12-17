@@ -1,7 +1,7 @@
 {
-  "version": "1.16.0",
+  "version": "1.17.0",
   "status": "experimental; Portuguese and Azorean references pending",
-  "method": "No modelo sem imigrantes, Ibérico Penínsular separa Basco, Galícia e Espanholas provisórias. Esta última aguarda substituição por referências portuguesas regionais adequadas; norte e sul de Portugal ainda não são estimados. Ibérico Atlântico — Açores & Canárias contém apenas os 416 canários modernos disponíveis, sem misturar as duas referências HO por possível sobreposição. Açores permanece sem dados e não recebe percentual específico. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
+  "method": "No modelo sem imigrantes, Ibérico Penínsular separa Basco, Galícia e Espanholas provisórias. Esta última aguarda substituição por uma referência portuguesa moderna adequada, em uma fonte única: Ibérico Penínsular — Portugal. A divisão norte/sul foi retirada; o modelo atual permanece até obter os dados. Ibérico Atlântico — Açores & Canárias contém apenas os 416 canários modernos disponíveis, sem misturar as duas referências HO por possível sobreposição. Açores permanece sem dados e não recebe percentual específico. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
   "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
   "active_sources": [
     {
@@ -496,8 +496,7 @@
   ],
   "panel_snps_before_raw_filters": 3460,
   "unavailable_regions": [
-    "Norte de Portugal",
-    "Sul de Portugal",
+    "Portugal",
     "Açores"
   ],
   "searched_primary_sources": [
@@ -541,6 +540,34 @@
       "url": "https://doi.org/10.1186/s13059-025-03707-2",
       "title": "The genetic history of Portugal over the past 5,000 years",
       "status": "Ancient DNA; not imported as modern Portuguese regional references"
+    },
+    {
+      "url": "https://ega-archive.org/studies/EGAS00001003901",
+      "title": "Screening of 2.5 million SNPs in 142 samples from the western Mediterranean area",
+      "scope": "Includes 36 modern Portuguese participants sampled in southern Portugal; country-level source requested, not proof of national representativeness",
+      "status": "Controlled-access EGA study; no genotypes obtained"
+    },
+    {
+      "url": "https://ega-archive.org/datasets/EGAD00010001783",
+      "title": "WMedit_2.5",
+      "scope": "142-person dataset; Portuguese subset would need to be identified from authorized metadata",
+      "status": "Data Access Agreement and Request Access through DAC EGAC00001001336; no request submitted"
+    },
+    {
+      "url": "https://doi.org/10.1093/molbev/msz288",
+      "title": "Human Genomic Diversity Where the Mediterranean Joins the Atlantic",
+      "status": "Primary publication confirms modern genome-wide SNP genotypes deposited in EGA; no import"
+    },
+    {
+      "url": "https://doi.org/10.1038/s41467-018-08272-w",
+      "title": "Patterns of genetic differentiation and the footprints of historical migrations in the Iberian Peninsula",
+      "scope": "117 Portuguese participants drawn from POPRES, grouped at country level",
+      "status": "POPRES dbGaP phs000145.v4.p2; authors describe approved access, no Portuguese data obtained here"
+    },
+    {
+      "url": "https://doi.org/10.1038/s41467-018-07748-z",
+      "title": "Latin Americans show wide-spread Converso ancestry and imprint of local Native ancestry on physical appearance",
+      "status": "Reference data trace checked; paper states raw genotype/phenotype sharing restrictions; no Portuguese matrix obtained"
     }
   ],
   "atlantic_reference_scope": {
@@ -554,5 +581,11 @@
     ],
     "note": "Somente Canárias disponíveis; Açores ainda sem dados no painel."
   },
-  "replacement_policy": "Retain provisional Spanish references until suitable documented northern and southern Portuguese autosomal genotype cohorts have been obtained and harmonized; do not relabel Spanish cohorts as Portuguese."
+  "replacement_policy": "Retain the current working reference selection until a suitable modern Portuguese autosomal genotype cohort has been obtained, harmonized and verified. Replace the provisional Spanish pool with a single Portuguese source; no north/south split and no relabeling of Spanish individuals.",
+  "requested_portuguese_source": {
+    "label": "Ibérico Penínsular — Portugal",
+    "regional_split": false,
+    "status": "not imported; working reference selection retained",
+    "imported_individuals": 0
+  }
 }

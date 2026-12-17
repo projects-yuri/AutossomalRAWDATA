@@ -47,7 +47,7 @@ class IberianRegionTests(unittest.TestCase):
 
     def test_missing_portuguese_and_azorean_regions_never_receive_zero_percentages(self):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];gaps=unavailable_iberian_references(sources)
-        self.assertEqual(len(gaps),3)
+        self.assertEqual(len(gaps),2)
         self.assertFalse(any('Portugal' in s['label'] for s in sources))
         self.assertTrue(all(x.startswith('Canary2018_') for x in next(s for s in sources if s['label']==IBERIAN_CANARY_LABEL)['populations']))
         self.assertEqual(unavailable_iberian_references(p.models[BRAZIL_RECENT]),[])

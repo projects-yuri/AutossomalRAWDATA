@@ -4,7 +4,7 @@ from copy import deepcopy
 import html,unittest
 import numpy as np
 from ancestralidade import (Panel,BRAZIL_NO_RECENT,IBERIAN_REGIONAL_ALIASES,IBERIAN_CANARY_LABEL,
-    IBERIAN_ATLANTIC_PARTIAL_NOTE,IBERIAN_NORTH_PORTUGAL_LABEL,IBERIAN_SOUTH_PORTUGAL_LABEL,
+    IBERIAN_ATLANTIC_PARTIAL_NOTE,IBERIAN_PORTUGAL_LABEL,
     IBERIAN_AZORES_LABEL,reference_description,unavailable_iberian_references,render_html)
 from modelos import validate_config,refresh_latam_sources
 from i18n import translate
@@ -33,7 +33,7 @@ class IberianNamingTests(unittest.TestCase):
         manifest=p.frequencies([src,dict(label='Other',populations=['Yoruba.HO'],section='Subsaariano')])[2]
         row=dict(source=src['label'],section='Europeu',percent=100,reference_n=416,populations=src['populations'])
         gaps=unavailable_iberian_references(p.models[BRAZIL_NO_RECENT])
-        self.assertEqual({x['label'] for x in gaps},{IBERIAN_NORTH_PORTUGAL_LABEL,IBERIAN_SOUTH_PORTUGAL_LABEL,IBERIAN_AZORES_LABEL})
+        self.assertEqual({x['label'] for x in gaps},{IBERIAN_PORTUGAL_LABEL,IBERIAN_AZORES_LABEL})
         self.assertEqual(next(x for x in gaps if x['label']==IBERIAN_AZORES_LABEL)['component_of'],src['label'])
         r=dict(name='Example',rows=[row],warnings=[],qc=dict(n_snps=3000,n_chromosomes=22),reference_manifest=manifest,unavailable_references=gaps)
         for lang in ['pt','en','es']:
