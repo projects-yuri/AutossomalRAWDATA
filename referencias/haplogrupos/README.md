@@ -1,6 +1,6 @@
 # Referências de haplogrupos
 
-Os dois arquivos contêm somente referências públicas agregadas, sem genótipos de usuários. A leitura do RAW e a classificação acontecem no processo do aplicativo; nenhuma amostra é enviada aos serviços de HaploGrep, Yleaf ou terceiros. Não há download em tempo de execução e não é necessário Java.
+Os arquivos contêm somente referências públicas agregadas, sem genótipos de usuários. A leitura do RAW e a classificação acontecem no processo do aplicativo; nenhuma amostra é enviada aos serviços de HaploGrep, Yleaf ou terceiros. Não há download em tempo de execução e não é necessário Java.
 
 ## Materno
 
@@ -12,9 +12,63 @@ Os dois arquivos contêm somente referências públicas agregadas, sem genótipo
 - Documentação de posições cobertas em microarrays: https://github.com/seppinho/haplogrep-cmd#genotyping-arrays
 - Créditos: Sebastian Schoenherr, Hansi Weissensteiner, Lukas Forer e colaboradores; van Oven/PhyloTree; Dür et al. (2021). Licença do material distribuído pelo HaploGrep: `LICENSE-HaploGrep.txt`.
 
-O classificador Python próprio **não executa HaploGrep**. Usa distância de SNPs observados e retorna o ramo comum aos candidatos empatados. Exige pelo menos 50 posições informativas, duas variantes sustentando o ramo e discordâncias que não excedam 20% das variantes observadas. Não há veto absoluto por haver mais de uma discordância: erros ou variantes privadas não devem descartar automaticamente um ramo sustentado. O JSON registra contagem e posições discordantes. Esses filtros são heurísticas exploratórias, sem calibração de probabilidade ou validação clínica. A existência de 100% de compatibilidade em posições medidas não significa certeza de um subclado.
+O classificador Python próprio **não executa HaploGrep**. Usa distância de SNPs
+observados entre os 6.401 perfis, mantendo as bases em relação à rCRS. Os caminhos
+para ancestral comum são reorientados em **mt-MRCA**, sem alterar os perfis ou
+coordenadas: rCRS/H2a2a1 é referência de sequência, não a raiz biológica. A
+[documentação original](https://phylotree.org/rCRS-oriented_version.htm) distingue
+essa orientação das mutações da direção evolutiva.
 
-## Paterno
+Com **20–49 posições informativas**, permite somente grupos amplos convencionais,
+com pelo menos três posições independentes observadas sustentando o caminho.
+Com **50 ou mais**, permite o ramo comum sustentado dos candidatos empatados,
+com pelo menos duas posições independentes no caminho. Isso não garante resolução
+de todo subclado. O suporte inclui estados evolutivamente derivados realmente
+medidos, inclusive quando a base corresponde à rCRS. Não preenche bases ausentes.
+A chamada exige distância mínima não superior a 20% do maior entre o número de
+variantes observadas contra rCRS e o suporte medido do caminho. São heurísticas
+próprias sem calibração de probabilidade ou validação clínica.
+
+O JSON guarda o alcance (`broad_only` ou `observed_branch`), referência de
+coordenadas, raiz ancestral, candidatos e distância mínima aos perfis de melhor
+ajuste. Posições discordantes são aquelas incompatíveis com **todos** os perfis
+empatados; variantes compatíveis com descendentes não são declaradas erros
+apenas por a apresentação retornar um ancestral mais amplo. Empates entre
+linhagens sem ancestral útil ficam inconclusivos.
+
+## Paterno — YFull adicional
+
+`yfull.json.gz` é uma projeção independente da árvore **YFull v14** distribuída no
+pacote público Yleaf, snapshot `063f17e5882a9b85179bac8c229153f57cb51a8f`:
+
+- Árvore: `yleaf/data/hg_prediction_tables/tree.json`.
+- Coordenadas/alelos: `yleaf/data/hg19/new_positions.txt`.
+- **42.041 nós**, **243.553 registros de SNPs** bialélicos na região MSY b37.
+- Após excluir posições com pares de alelos ou ramos recorrentes incompatíveis,
+  **173.680 posições independentes** ficam utilizáveis. Registros com aliases
+  da mesma posição não contam como evidências independentes.
+- Fontes e SHA-256 estão no arquivo e no manifesto. Créditos: YFull e os autores
+  de Yleaf/Erasmus MC; licença distribuída pelo pacote Yleaf em `LICENSE-Yleaf.txt`.
+
+O script `scripts/extend_yfull_references.py` reproduz o arquivo a partir das duas
+fontes públicas fixadas, verifica hashes, árvore conectada e pai único, e filtra
+região e alelos. Não recebe genótipos pessoais. As referências ISOGG e materna
+anteriores permanecem intactas. O aplicativo faz classificação própria e
+**não executa Yleaf nem usa seus escores de qualidade**.
+
+YFull e ISOGG são classificados separadamente com os mesmos requisitos de
+suporte paterno descritos abaixo. YFull é preferido quando sustenta um ramo;
+ISOGG permanece no JSON e na área de detalhes do aplicativo e serve como retorno
+quando YFull não estiver disponível ou não resolver. Nomenclaturas não são
+mescladas. Grupos maiores divergentes ou duas posições independentes de suporte direto ao nó chamado
+mapeadas em ramos incompatíveis entre as árvores deixam o resultado inconclusivo.
+Um acordo de letra inicial não confirma equivalência entre subclados.
+
+A existência de um nó na referência não significa que todo RAW contenha SNPs
+suficientes para identificá-lo. O algoritmo não infere alelos de referência pela
+ausência de variante em arquivo esparso.
+
+## Paterno — ISOGG de comparação
 
 `y.json.gz`: árvore e SNPs ISOGG do **Yleaf**, snapshot `063f17e5882a9b85179bac8c229153f57cb51a8f`.
 

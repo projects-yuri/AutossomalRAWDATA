@@ -259,6 +259,25 @@ def app():
                 for s in result['config']['sources'])
             st.info(t('Este resultado inclui uma fonte italiana.' if italian_active else 'Este resultado não inclui uma fonte italiana.'))
             st.iframe(render_html(result, language=lang), height='content')
+            with st.expander(t('Haplogrupos — cobertura e suporte')):
+                st.caption(t('A resolução depende dos SNPs medidos no arquivo. As árvores paternas são comparadas separadamente; ausência de marcador não confirma subclado.'))
+                lineages=result.get('haplogroups',{})
+                rows=[]
+                def lineage_value(row):
+                    fallback={'inconclusive':'Inconclusivo','simulation':'Não aplicável','unavailable':'Não disponível','unsupported_build':'Build não suportado'}.get(row.get('status'),'Dados insuficientes')
+                    return row.get('haplogroup') or t(fallback)
+                for key,label in [('paternal','Paterna'),('maternal','Materna')]:
+                    h=lineages.get(key,{})
+                    scope='Amplo' if h.get('resolution_scope')=='broad_only' else 'Conforme os SNPs medidos'
+                    rows.append({t('Linhagem'):t(label),t('Haplogrupo'):lineage_value(h),
+                        t('Árvore'):h.get('tree','PhyloTree 17-FU1' if key=='maternal' and h.get('reference') else '—'),
+                        t('SNPs informativos'):h.get('informative_positions',0),t('Alcance'):t(scope)})
+                st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+                comparisons=lineages.get('paternal',{}).get('analyses',{})
+                if comparisons:
+                    st.dataframe(pd.DataFrame([{t('Árvore'):label,t('Haplogrupo'):lineage_value(r),
+                        t('SNPs informativos'):r.get('informative_positions',0),t('Marcadores de suporte'):len(r.get('supporting_positions',[]))}
+                        for label,r in comparisons.items()]),hide_index=True,width='stretch')
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                 st.caption(t(DISPLAY_NOTE))
                 st.caption(t(JEWISH_PROXY_NOTE))

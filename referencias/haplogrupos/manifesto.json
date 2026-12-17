@@ -2,6 +2,19 @@
   "format": "gzip JSON; public references only",
   "sha256": {
     "y.json.gz": "0d4c5542385ba3f6e85049626a3ad45cd9baae12760841f3ef8feca9f932c325",
-    "mt.json.gz": "f1986940bc94c6c002acc6a1f1dba8132efa079cf9818fca00449057a6dbe3b7"
+    "mt.json.gz": "f1986940bc94c6c002acc6a1f1dba8132efa079cf9818fca00449057a6dbe3b7",
+    "yfull.json.gz": "910183d0112a809af47963cc9ea179bbe6db28a11e073e3d3bae6324e9dbb3b7"
+  },
+  "expansion": {
+    "name": "YFull v14 independent reference",
+    "source_commit": "063f17e5882a9b85179bac8c229153f57cb51a8f",
+    "nodes": 42041,
+    "marker_records": 243553,
+    "unique_marker_positions": 180781,
+    "usable_yfull_positions": 173680,
+    "mt_nodes": 6401,
+    "mt_broad_min_informative_positions": 20,
+    "mt_fine_min_informative_positions": 50,
+    "mt_ancestry_root": "mt-MRCA"
   }
 }

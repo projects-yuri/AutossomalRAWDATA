@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.18.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.19.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -573,3 +573,36 @@ reúnem as três partes peninsulares e retiram a fonte canária, sem duplicar
 indivíduos nem conservar resultados antigos como se fossem novos. Configurações
 personalizadas com populações diferentes continuam editáveis. O HMM usa as
 fontes atuais na próxima análise; nenhum percentual é transferido manualmente.
+
+
+### Escopo ampliado de haplogrupos (v1.19.0)
+
+A análise paterna inclui agora uma referência **YFull v14** independente, com
+42.041 ramos e 173.680 posições utilizáveis após filtros, além da ISOGG anterior.
+A contagem de nós não é a quantidade de subclados que cada microarray consegue
+resolver. As duas árvores são analisadas separadamente; o cabeçalho prefere o
+ramo YFull quando sustentado, preservando ISOGG como comparação/retorno. Evidência
+incompatível entre elas permanece inconclusiva. Não há fusão de nomenclaturas
+por coincidência de letra ou nome. Os dois ajustes e posições de apoio ficam
+no JSON. O algoritmo continua próprio, sem executar Yleaf.
+
+No materno, a referência de 6.401 ramos foi preservada. Arquivos com 20–49 SNPs
+informativos podem retornar somente um grupo amplo sustentado por três estados
+independentes observados. Para resolução mais detalhada permanecem necessários
+50 ou mais SNPs e suporte no caminho. A rCRS permanece a referência de bases e
+coordenadas, mas os ancestrais comuns são calculados a partir da raiz biológica
+mt-MRCA. Estados medidos iguais à rCRS também podem ser evolutivamente derivados;
+isso não autoriza preencher posições ausentes.
+
+A nova área **Haplogrupos — cobertura e suporte** mostra as linhagens, árvore,
+SNPs informativos, alcance e comparação paterna. O cabeçalho permanece em negrito
+no aplicativo, HTML e PNG. O cálculo autossômico e seus modelos não foram alterados.
+Referências são distribuídas no repositório, com checksum verificado ao carregar;
+não há chamada a servidores de classificação nem envio de RAW para terceiros.
+
+Os testes usam perfis de referências públicas, mascaramento de posições e
+conflitos sintéticos. Verificam implementação, preservação da ancestralidade
+biológica em empates, não imputação de marcadores e comportamento de falha das
+referências; não medem acurácia populacional ou probabilidade genealógica.
+Fontes, licenças, filtros e instruções de reprodução estão em
+[referencias/haplogrupos/README.md](referencias/haplogrupos/README.md).
