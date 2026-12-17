@@ -1,14 +1,14 @@
 {
-  "version": "1.21.0",
+  "version": "1.24.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2671,
-  "n_populations": 205,
+  "n_individuals": 2679,
+  "n_populations": 206,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "ed409453ae4281ccd731057395c2fa79af6d770d0fb574f700ce42e78ae12596",
+  "panel_sha256": "1a7eec708207fcad2c2d9a41a895d2261f85311964a5b1a20d95d25b3b05d855",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -514,5 +514,14 @@
       "recent_european_sources": true,
       "iberian_selection": "Modern Galicia, Andalucia and Extremadura; geographic subset, no genetic purity claim"
     }
-  ]
+  ],
+  "mandenka_subset": {
+    "id": "Mandenka_Controlled8.HO",
+    "subset_of": "Mandenka.HO",
+    "n": 8,
+    "seed": "senegambia-reference-v1",
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "parent_counts_verified": true,
+    "note": "Alternative view of eight existing participants, not eight new independent participants. Never combine with parent; no ancestry-based selection or imputation."
+  }
 }

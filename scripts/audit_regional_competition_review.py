@@ -31,7 +31,7 @@ def evaluate(panel):
   common=(called/n>=.8)&(panel.z['map_morgans']>0)
   common&=~np.isin(np.char.add(panel.z['a1'],panel.z['a2']),['AT','TA','CG','GC'])
   variants=[]
-  for version,models in [('1.22.0',old),('1.23.0',panel.models)]:
+  for version,models in [('1.22.0',old),('1.23.0',json.loads((panel.folder/'modelo_v123_historico.json').read_text())['models'])]:
    for model,sources in models.items():
     sources=deepcopy(sources)
     for s in sources:

@@ -30,7 +30,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(at.session_state.sources),11)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),205)
+        self.assertEqual(len(at.dataframe[0].value),206)
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')

@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.23.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.24.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.23.0'
+VERSION = '1.24.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -51,13 +51,13 @@ JEWISH_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Irania
                       'Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG']
 
 
-def jewish_source(recent=False):
+def jewish_source(recent=False, intermediate=False):
     # Only actually Jewish reference populations belong in this pool. Regional
     # heterogeneity still prevents treating it as a validated genealogical test.
     return source(SEPHARDIC_MENA_EUROPE_LABEL,
-        SEPHARDIC_RECENT_POPULATIONS if recent else SEPHARDIC_MENA_EUROPE_POPULATIONS,
+        SEPHARDIC_INTERMEDIATE_POPULATIONS if intermediate else SEPHARDIC_RECENT_POPULATIONS if recent else SEPHARDIC_MENA_EUROPE_POPULATIONS,
         'Ásia Ocidental e Norte da África',
-        optional_populations=['Sephardic_Bulgaria_GSE21478'] if recent else None)
+        optional_populations=['Sephardic_Bulgaria_GSE21478'] if recent or intermediate else None)
 
 
 def levantine_comparison_source():
@@ -97,12 +97,15 @@ CONTROLLED_IMMIGRANT_POPULATIONS = {
 }
 NATIVE_AMERICAN_POPULATIONS = ['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO']
 SENEGAMBIA_LABEL = 'Senegâmbia & Mandingas'
-SENEGAMBIA_POPULATIONS = ['Mandenka.HO']
+MANDENKA_SUBSET = 'Mandenka_Controlled8.HO'
+SENEGAMBIA_POPULATIONS = [MANDENKA_SUBSET]
 IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos'}
 REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
 SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
 SEPHARDIC_RECENT_POPULATIONS = ['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
+SEPHARDIC_INTERMEDIATE_POPULATIONS = SEPHARDIC_RECENT_POPULATIONS + ['Moroccan_Jew.HO','Jew_Moroccan.HO']
+NORTH_AFRICAN_EXPANDED_POPULATIONS = ['Moroccan.HO','Mozabite.HO']
 IBERIAN_PENINSULAR_LABEL = 'Península Ibérica'
 IBERIAN_ATLANTIC_LABEL = 'Ibéricos Atlânticos — Açores & Madeira'
 IBERIAN_BASQUE_LABEL = 'Ibérico Penínsular — Basco'
@@ -145,8 +148,8 @@ def unavailable_iberian_references(sources):
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: os três modelos usam um núcleo de 14 referências, Turquia (8) e Bulgária (6). A Bulgária complementa apenas SNPs suficientemente medidos; a Turquia define a cobertura obrigatória. O grupo amplo de 36 permanece no diagnóstico de sensibilidade. O núcleo menor reduz a diversidade geográfica e pode perder sensibilidade; não impõe teto ao percentual nem garante redução individual. Ashkenazi permanece separado. Os pesos não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes reúne 220 referências em Península Ibérica e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes usa 20 referências peninsulares e um núcleo sefardita de 14 indivíduos. Imigrantes Controlados mantém as 220 referências peninsulares e as fontes africanas, indígenas e judaicas do modelo sem imigrantes; acrescenta Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Reduzir referências não limita percentuais nem determina gerações de ancestrais. As populações efetivamente usadas estão listadas em cada fonte. Trace mantém componentes de 0,01% até menos de 0,50%.'
+JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
+LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes usa 220 referências em Península Ibérica, núcleo sefardita de 20 e Norte da África com Moroccan e Mozabite. Amostra com Imigrantes Recentes usa 20 ibéricos e núcleo sefardita de 14. Imigrantes Controlados usa 220 ibéricos, núcleo sefardita de 14 e conjuntos imigrantes menores: Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Nos três, Senegâmbia & Mandingas usa uma subamostra fixa de 8 pessoas e Indígenas Americanos usa 44 referências, em um grupo único. A contagem de referências não limita percentuais nem data ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.'
 
 
 
@@ -181,6 +184,11 @@ def presets(catalog):
             src.pop('optional_populations',None)
             if src['label']=='Alemanha & Europa Central':
                 src['optional_populations']=[CONTROLLED_GERMAN_POPULATION]
+    for src in without:
+        if src['label']==SEPHARDIC_MENA_EUROPE_LABEL:
+            src.update(jewish_source(intermediate=True))
+        elif src['label']=='Norte da África':
+            src['populations']=NORTH_AFRICAN_EXPANDED_POPULATIONS.copy()
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled}
     available={p['id'] for p in catalog}
     for sources in models.values():

@@ -25,7 +25,8 @@ class ControlledImmigrantTests(unittest.TestCase):
         baseline = p.models[BRAZIL_NO_RECENT]
         controlled = p.models[BRAZIL_CONTROLLED]
         self.assertEqual(len(controlled), 14)
-        self.assertEqual([s for s in controlled if s['label'] not in IMMIGRANT_SOURCE_LABELS], baseline)
+        exempt=IMMIGRANT_SOURCE_LABELS|{'Judeu Sefardita — MENA & Europa','Norte da África'}
+        self.assertEqual([s for s in controlled if s['label'] not in exempt], [s for s in baseline if s['label'] not in exempt])
         groups = {s['label']: s for s in controlled}
         for label, n in {IBERIAN_PENINSULAR_LABEL:220, 'Alemanha & Europa Central':14,
                 'Península Itálica & Mediterrâneo':7, 'Povos Eslavos & Polacos':4}.items():

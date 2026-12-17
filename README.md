@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.23.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.24.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -29,7 +29,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **205 populações**, provenientes de **2.671 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
+- **206 populações**, provenientes de **2.679 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
@@ -44,12 +44,13 @@ São as três opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem nas três. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
-**Judeu Sefardita — MENA & Europa:** os três modelos usam o núcleo de
-**14 indivíduos**, Turquia (8) e Bulgária (6). Turquia define a cobertura
-obrigatória; Bulgária complementa somente SNPs suficientemente medidos, sem
-imputar alelos. O grupo amplo de 36 permanece como cenário de sensibilidade.
-Ashkenazi continua separado (8). A seleção menor reduz diversidade e pode
-perder sensibilidade; não limita o percentual nem confirma genealogia.
+**Judeu Sefardita — MENA & Europa:** o modelo sem imigrantes usa um grupo
+intermediário de **20 indivíduos**, Turquia (8), Bulgária (6) e comunidades
+judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm
+**14**, Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente
+medidos, sem imputação. Os grupos de 14, 20 e 36 permanecem comparáveis no
+diagnóstico do modelo sem imigrantes. Ashkenazi continua separado (8).
+As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 
 **Druze:** removido dos três modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
 
@@ -68,9 +69,9 @@ perder sensibilidade; não limita o percentual nem confirma genealogia.
 | Caçadores-coletores da África Central | Biaka + Mbuti | — |
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí (8) + Karitiana (12) + Pima (14) + Mixtec (10): **44**, sendo 20 brasileiros, em uma fonte única | Sem atribuição tribal individual |
-| Senegâmbia & Mandingas | Mandenka.HO: **17** | Coorte única; sem Fulani, sem teto de percentual |
-| Norte da África | Moroccan | — |
-| Judeu Sefardita — MENA & Europa | Nos três modelos: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
+| Senegâmbia & Mandingas | Mandenka_Controlled8.HO: **8** | Subamostra fixa de Mandenka.HO, sem Fulani ou teto de percentual; nunca combinar com a coorte original |
+| Norte da África | Sem imigrantes: Moroccan (10) + Mozabite (21); demais modelos: Moroccan (10) | Mudança de seleção, não referência universalmente superior |
+| Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=20**; demais modelos: **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
 
 Entre as versões 1.9.0 e 1.11.0, Península Itálica & Mediterrâneo usou Toscani in Italia (TSI); na 1.12.0 usou norte da Itália (21 indivíduos); na 1.13.0 usa norte (20) e Campânia (4); Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina; na 1.9.0, foi removido dos modelos prontos e dos cenários interativos, preservando as contagens originais no catálogo. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
@@ -731,3 +732,46 @@ alvo judaico turco excluído do treino. Isso documenta uma troca de sensibilidad
 não acurácia individual ou confirmação de que resultados devem atingir uma
 faixa determinada. A receita anterior fica em `modelo_v122_historico.json`;
 a auditoria da v1.22 passa a ler essa receita congelada para reprodução.
+
+
+### Grupo sefardita intermediário e subamostra Mandenka (v1.24.0)
+
+Somente o modelo **Brasil - Sem Amostras de Imigrantes Recentes** troca o
+núcleo sefardita de 14 pelo grupo intermediário de 20 e amplia Norte da África
+para Moroccan + Mozabite (31). Os modelos com imigrantes e controlado mantêm
+seus grupos sefarditas (14) e norte-africanos (10). Os 220/20/220 ibéricos,
+44 indígenas e outras fontes permanecem com as mesmas populações.
+
+A comparação de 108 ajustes de médias populacionais, em
+`auditoria_sefardita_intermediaria_na_v124.json`, avalia quatro grupos judaicos
+(14, 20, 21 e 23) e três seleções norte-africanas. Cada alvo deixado fora do
+treino usa os mesmos SNPs em todos os candidatos. O grupo intermediário
+recupera diversidade frente ao núcleo de 14, mas aumenta algumas atribuições
+cruzadas a populações não judaicas. Moroccan + Mozabite amplia a representação
+da fonte norte-africana; não elimina sobreposição nem constitui uma escolha
+universalmente superior. A receita é reproduzida por
+`scripts/audit_intermediate_jewish_na.py`, com a base congelada em
+`modelo_v123_historico.json`. Não são usados percentuais pessoais como metas.
+
+Nos três modelos, Senegâmbia & Mandingas passa de 17 para **8 Mandenka reais**.
+A receita `scripts/extend_mandenka_subset.py` confere o hash do BED original,
+todos os marcadores e alelos, e reproduz exatamente as contagens da coorte
+original de 17 antes de importar a subamostra. Os oito indivíduos são definidos
+por ordenação SHA-256 dos IDs públicos normalizados com semente fixa,
+independentemente de genótipos ou resultados. Recontam-se apenas os genótipos
+observados; nada é escalado ou imputado. A subamostra não corresponde a novos
+participantes independentes e é proibida junto com sua população original.
+A soma de perfis do catálogo inclui essa sobreposição declarada.
+
+Menos indivíduos podem aumentar ruído; esta alteração não funciona como prior
+nem garante menor peso Senegâmbia. O diagnóstico agora compara quatro cenários
+nos mesmos SNPs: subamostra, omissão, controle Mende (um indivíduo) e coorte
+completa (17). Mende e as coortes alternativas não entram silenciosamente no
+relatório principal. O diagnóstico judaico do modelo 1 compara os grupos
+20/36/14 e o controle sem Ashkenazi, sem redistribuir pesos automaticamente.
+
+A migração do modelo sem imigrantes exige reconhecer sua receita anterior
+completa; escolhas personalizadas de populações são preservadas. A receita
+Mandenka padrão é atualizada nos três modelos. Os arrays originais permanecem
+inalterados e duas auditorias históricas foram reproduzidas exatamente antes
+da atualização do hash do painel.

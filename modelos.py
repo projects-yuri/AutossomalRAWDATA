@@ -192,6 +192,10 @@ def refresh_latam_sources(panel, sources):
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
     updated=_refresh_legacy_latam_sources(panel,sources)
+    from ancestralidade import MANDENKA_SUBSET
+    for src in updated:
+        if src['label']==SENEGAMBIA_LABEL and src['populations']==['Mandenka.HO']:
+            src['populations']=[MANDENKA_SUBSET]
     labels={s['label'] for s in updated}
     preset_like=({IBERIAN_PENINSULAR_LABEL,'Golfo da Guiné','Bantos Ocidentais',
         'Bantos Orientais','Indígenas Americanos'} <= labels)
@@ -209,4 +213,15 @@ def refresh_latam_sources(panel, sources):
             set(SENEGAMBIA_POPULATIONS)&set(s['populations']) for s in updated):
         i=next(i for i,s in enumerate(updated) if s['label']=='Golfo da Guiné')
         updated.insert(i+1,source(SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,'Subsaariano'))
+    # Upgrade the complete, recognized no-immigrant preset only. Partial and
+    # custom choices are preserved; never expand the controlled/recent model.
+    from ancestralidade import (BRAZIL_NO_RECENT, SEPHARDIC_RECENT_POPULATIONS,
+        NORTH_AFRICAN_EXPANDED_POPULATIONS, jewish_source)
+    expected=deepcopy(panel.models[BRAZIL_NO_RECENT])
+    for src in expected:
+        if src['label']==SEPHARDIC_MENA_EUROPE_LABEL:src.update(jewish_source(recent=True))
+        elif src['label']=='Norte da África':src['populations']=['Moroccan.HO']
+    def signature(items):return {s['label']:s for s in items}
+    if signature(updated)==signature(expected):
+        updated=deepcopy(panel.models[BRAZIL_NO_RECENT])
     return updated

@@ -2,7 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 import json,unittest
 import numpy as np
-from ancestralidade import Panel,IBERIAN_PENINSULAR_LABEL,SEPHARDIC_RECENT_POPULATIONS,SEPHARDIC_MENA_EUROPE_LABEL,simulated_raw
+from ancestralidade import Panel,IBERIAN_PENINSULAR_LABEL,SEPHARDIC_RECENT_POPULATIONS,SEPHARDIC_INTERMEDIATE_POPULATIONS,BRAZIL_NO_RECENT,SEPHARDIC_MENA_EUROPE_LABEL,simulated_raw
 from modelos import validate_config
 from diagnosticos import senegambia_variants,compare_senegambia
 from i18n import translate
@@ -23,17 +23,17 @@ class RegionalCompetitionReviewTests(unittest.TestCase):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v122_historico.json').read_text())['models']
   for name,sources in p.models.items():
    group=next(s for s in sources if s['label']==SEPHARDIC_MENA_EUROPE_LABEL)
-   self.assertEqual(group['populations'],SEPHARDIC_RECENT_POPULATIONS)
-   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),14)
+   self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
+   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
    self.assertEqual(group['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
    self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],sources)
  def test_senegambia_controls_do_not_mutate_main_sources(self):
   p=self.panel;src=next(iter(p.models.values()));original=deepcopy(src)
-  variants=senegambia_variants(src);self.assertEqual(len(variants),3)
+  variants=senegambia_variants(src);self.assertEqual(len(variants),4)
   for _,sources in variants:p.validate_sources(sources)
   self.assertEqual(src,original)
   self.assertEqual(variants[0][1],src)
-  self.assertNotIn('Mandenka.HO',{x for s in variants[1][1] for x in s['populations']})
+  self.assertFalse(any(x.startswith('Mandenka') for s in variants[1][1] for x in s['populations']))
   self.assertEqual(variants[2][1][-1]['populations'],['Mende.HO'])
  def test_real_comparisons_share_loci_and_preserve_main_config(self):
   p=self.panel;raw=b'\n'.join(simulated_raw(p).splitlines()[:3003])+b'\n'

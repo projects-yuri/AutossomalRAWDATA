@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import unittest
 
-from ancestralidade import Panel, SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS, SEPHARDIC_RECENT_POPULATIONS, BRAZIL_RECENT, simulated_raw
+from ancestralidade import Panel, SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS, SEPHARDIC_RECENT_POPULATIONS, BRAZIL_RECENT, BRAZIL_NO_RECENT, SEPHARDIC_INTERMEDIATE_POPULATIONS, simulated_raw
 from diagnosticos import jewish_variants, compare_jewish
 from modelos import refresh_latam_sources
 
@@ -19,8 +19,8 @@ class JewishReferenceTests(unittest.TestCase):
         for name,sources in p.models.items():
             p.validate_sources(sources)
             group=next(s for s in sources if s['label']=='Judeu Sefardita — MENA & Europa')
-            self.assertEqual(group['populations'],SEPHARDIC_RECENT_POPULATIONS)
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),14)
+            self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
             ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
             self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)

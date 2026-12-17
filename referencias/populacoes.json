@@ -855,6 +855,17 @@
     "n": 17
   },
   {
+    "id": "Mandenka_Controlled8.HO",
+    "label": "Mandenka — subamostra fixa (8)",
+    "region": "Subsaariano",
+    "n": 8,
+    "source": "AADR v66 — original HO subset",
+    "subset_of": "Mandenka.HO",
+    "selection_seed": "senegambia-reference-v1",
+    "selection_method": "first eight SHA-256(seed + colon + normalized public reference ID)",
+    "selected_ids_sha256": "88d8d8abafb1329618a8a92cae769b22cdb499c37d692c02c5af3f34b34750a6"
+  },
+  {
     "id": "Masai.HO",
     "label": "Masai",
     "region": "Subsaariano",

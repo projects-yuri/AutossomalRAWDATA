@@ -336,7 +336,7 @@ def app():
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
             with st.expander(t('Comparar Senegâmbia')):
-                st.caption(t('Compara as fontes atuais, a retirada de Mandenka e um controle com Mende, nos mesmos SNPs. Mende tem somente uma referência; o controle é experimental e não altera o relatório principal.'))
+                st.caption(t('Compara as fontes atuais, a retirada de Mandenka, um controle Mende e a coorte completa de 17 Mandenka, nos mesmos SNPs. Mende tem apenas uma referência; os controles são experimentais e não alteram o relatório principal.'))
                 try:
                     senegambia_variants(result['config']['sources'])
                     senegambia_eligible=True

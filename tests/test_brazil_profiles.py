@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import json,unittest
 from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,IMMIGRANT_SOURCE_LABELS,
-    SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent,SEPHARDIC_RECENT_POPULATIONS,regional_iberian_sources,IBERIAN_PENINSULAR_LABEL)
+    SEPHARDIC_INTERMEDIATE_POPULATIONS,SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent,SEPHARDIC_RECENT_POPULATIONS,regional_iberian_sources,IBERIAN_PENINSULAR_LABEL)
 from modelos import validate_config,config_bytes,refresh_latam_sources
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ class BrazilProfileTests(unittest.TestCase):
         groups=[{s['label']:s for s in p.models[name]} for name in p.models]
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[0][IBERIAN_PENINSULAR_LABEL]['populations']),220)
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[1][IBERIAN_PENINSULAR_LABEL]['populations']),20)
-        for g,pops,n in zip(groups,[SEPHARDIC_RECENT_POPULATIONS]*3,[14]*3):
+        for g,pops,n in zip(groups,[SEPHARDIC_INTERMEDIATE_POPULATIONS,SEPHARDIC_RECENT_POPULATIONS,SEPHARDIC_RECENT_POPULATIONS],[20,14,14]):
             self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],pops)
             self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']),n)
             self.assertFalse(any(x in {'Druze.HO','Iraqi_Jew.HO','Iranian_Jew.HO','Georgian_Jew.HO'} for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']))

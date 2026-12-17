@@ -2,7 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json,unittest
-from ancestralidade import Panel,SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,NATIVE_AMERICAN_POPULATIONS
+from ancestralidade import Panel,SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,NATIVE_AMERICAN_POPULATIONS,MANDENKA_SUBSET
 from modelos import refresh_latam_sources,validate_config
 from diagnosticos import ashkenazi_redistribution
 from i18n import translate
@@ -22,10 +22,10 @@ class NativeSenegambiaTests(unittest.TestCase):
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in indigenous[0]['populations']),44)
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in ['Karitiana.HO','Surui.HO']),20)
    west=next(s for s in sources if s['label']==SENEGAMBIA_LABEL)
-   self.assertEqual(west['populations'],['Mandenka.HO'])
+   self.assertEqual(west['populations'],[MANDENKA_SUBSET])
    self.assertEqual(west['section'],'Subsaariano')
-   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in west['populations']),17)
-   self.assertEqual(sum('Mandenka.HO' in s['populations'] for s in sources),1)
+   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in west['populations']),8)
+   self.assertEqual(sum(MANDENKA_SUBSET in s['populations'] for s in sources),1)
    self.assertFalse(any('ful' in x.lower() for s in sources for x in s['populations']))
    self.assertEqual(next(s for s in sources if s['label']=='Judeu Ashkenazi')['populations'],['Jew_Ashkenazi.HO'])
 

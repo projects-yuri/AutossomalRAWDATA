@@ -58,12 +58,12 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
 def jewish_variants(sources):
     """Compare Jewish pools and an Ashkenazi omission control, without Druze."""
     from ancestralidade import (SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS,
-        SEPHARDIC_RECENT_POPULATIONS,jewish_source)
+        SEPHARDIC_RECENT_POPULATIONS,SEPHARDIC_INTERMEDIATE_POPULATIONS,jewish_source)
     label='Judeu Sefardita — MENA & Europa'
     jewish=next((s for s in sources if s['label']==label),None)
     ash=next((s for s in sources if s['label']=='Judeu Ashkenazi'),None)
     if (jewish is None or ash is None or set(ash['populations'])!={'Jew_Ashkenazi.HO'}
-            or set(jewish['populations']) not in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)|{'Druze.HO'},set(SEPHARDIC_RECENT_POPULATIONS),set(SEPHARDIC_RECENT_POPULATIONS)|{'Druze.HO'})):
+            or set(jewish['populations']) not in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)|{'Druze.HO'},set(SEPHARDIC_RECENT_POPULATIONS),set(SEPHARDIC_RECENT_POPULATIONS)|{'Druze.HO'},set(SEPHARDIC_INTERMEDIATE_POPULATIONS))):
         raise ValueError('O diagnóstico requer as referências judaicas padrão de América Latina.')
     clean=deepcopy(sources)
     for s in clean:
@@ -72,11 +72,14 @@ def jewish_variants(sources):
             s['optional_populations']=[p for p in s['optional_populations'] if p!='Druze.HO']
     clean=[s for s in clean if s['populations']]
     recent=set(jewish['populations'])-{'Druze.HO'}==set(SEPHARDIC_RECENT_POPULATIONS)
-    clean=[jewish_source(recent=recent) if s['label']==label else s for s in clean]
-    mediterranean=[jewish_source(recent=not recent) if s['label']==label else deepcopy(s) for s in clean]
+    intermediate=set(jewish['populations'])==set(SEPHARDIC_INTERMEDIATE_POPULATIONS)
+    clean=[jewish_source(recent=recent,intermediate=intermediate) if s['label']==label else s for s in clean]
+    mediterranean=[jewish_source(recent=not recent and not intermediate) if s['label']==label else deepcopy(s) for s in clean]
     without_ash=[deepcopy(s) for s in clean if s['label']!='Judeu Ashkenazi']
-    return [('Padrão sem Druze',clean),('Referência judaica ampla' if recent else 'Referência judaica mediterrânea',mediterranean),
-            ('Sem referência Ashkenazi',without_ash)]
+    variants=[('Padrão sem Druze',clean),('Referência judaica ampla' if recent or intermediate else 'Referência judaica mediterrânea',mediterranean),('Sem referência Ashkenazi',without_ash)]
+    if intermediate:
+        variants.append(('Núcleo sefardita reduzido (14)',[jewish_source(recent=True) if s['label']==label else deepcopy(s) for s in clean]))
+    return variants
 
 
 def compare_jewish(panel, raw, config, filename='raw.txt', progress=None):
@@ -126,16 +129,18 @@ def ashkenazi_redistribution(with_ash, without_ash):
 
 def senegambia_variants(sources):
     """Reference omission and added Mende control; no regional weight caps."""
-    from ancestralidade import SENEGAMBIA_LABEL
+    from ancestralidade import SENEGAMBIA_LABEL, MANDENKA_SUBSET
     selected=next((s for s in sources if s['label']==SENEGAMBIA_LABEL),None)
-    if selected is None or selected['populations']!=['Mandenka.HO']:
+    if selected is None or selected['populations'] not in (['Mandenka.HO'],[MANDENKA_SUBSET]):
         raise ValueError('O diagnóstico requer a fonte Mandenka padrão.')
     if len(sources)>=16 or any('Mende.HO' in s['populations'] for s in sources):
         raise ValueError('O controle Mende requer espaço para uma fonte adicional e ausência de Mende no modelo atual.')
     clean=deepcopy(sources)
     without=[deepcopy(s) for s in clean if s['label']!=SENEGAMBIA_LABEL]
     with_mende=deepcopy(clean)+[dict(label='Mende — controle experimental',populations=['Mende.HO'],section='Subsaariano')]
-    return [('Referências atuais',clean),('Sem referência Mandenka',without),('Com controle Mende',with_mende)]
+    complete=deepcopy(clean)
+    next(s for s in complete if s['label']==SENEGAMBIA_LABEL)['populations']=['Mandenka.HO']
+    return [('Referências atuais',clean),('Sem referência Mandenka',without),('Com controle Mende',with_mende),('Mandenka — coorte completa (17)',complete)]
 
 
 def compare_senegambia(panel, raw, config, filename='raw.txt'):
