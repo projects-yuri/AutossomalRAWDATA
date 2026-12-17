@@ -63,7 +63,7 @@ def config_bytes(config):
     return json.dumps(config,ensure_ascii=False,indent=2).encode('utf-8')
 
 
-def refresh_latam_sources(panel, sources):
+def _refresh_legacy_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
     from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources, IBERIAN_REGIONAL_ALIASES, IBERIAN_PENINSULAR_LABEL, source
     cleaned=deepcopy(sources)
@@ -184,4 +184,25 @@ def refresh_latam_sources(panel, sources):
         panel.validate_sources(updated)
     except ValueError:
         return cleaned
+    return updated
+
+
+def refresh_latam_sources(panel, sources):
+    """Upgrade recognized preset native pools; preserve custom population edits."""
+    from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
+        SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
+    updated=_refresh_legacy_latam_sources(panel,sources)
+    labels={s['label'] for s in updated}
+    preset_like=({IBERIAN_PENINSULAR_LABEL,'Golfo da Guiné','Bantos Ocidentais',
+        'Bantos Orientais','Indígenas Americanos'} <= labels)
+    if not preset_like:
+        return updated
+    for s in updated:
+        if s['label']=='Indígenas Americanos' and set(s['populations'])=={'Surui.HO','Pima.HO','Mixtec.HO'}:
+            s['populations']=NATIVE_AMERICAN_POPULATIONS.copy()
+    # Existing custom Mandenka choices are never duplicated or moved silently.
+    if len(updated)<16 and SENEGAMBIA_LABEL not in labels and not any(
+            set(SENEGAMBIA_POPULATIONS)&set(s['populations']) for s in updated):
+        i=next(i for i,s in enumerate(updated) if s['label']=='Golfo da Guiné')
+        updated.insert(i+1,source(SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,'Subsaariano'))
     return updated

@@ -16,7 +16,7 @@ class IberianRegionTests(unittest.TestCase):
 
     def test_unified_cohorts_keep_all_previous_peninsular_references_without_island_substitution(self):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];g={s['label']:s for s in sources}
-        self.assertEqual(len(sources),10)
+        self.assertEqual(len(sources),11)
         mainland=g[IBERIAN_PENINSULAR_LABEL]['populations']
         self.assertEqual(set(mainland),set(european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS))
         self.assertEqual(len(mainland),len(set(mainland)))

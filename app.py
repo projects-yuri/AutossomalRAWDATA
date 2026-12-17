@@ -359,6 +359,10 @@ def app():
                         t('Total dos proxies judaicos')+' (%)':round(r['jewish_total'],2),
                         'SNPs':r['snps']}
                         for r in comparison['rows']]),hide_index=True,width='stretch')
+                    shifts=comparison.get('ashkenazi_redistribution',{}).get('shifts',[])
+                    if shifts:
+                        st.caption(t('Mudança ao retirar Ashkenazi: indica competição entre referências, sem corrigir automaticamente os percentuais.'))
+                        st.dataframe(pd.DataFrame([{t('Fonte'):t(r['source']),t('Variação (p.p.)'):round(r['percentage_points'],3)} for r in shifts]),hide_index=True,width='stretch')
                     st.download_button(t('Baixar comparação judaica JSON'),json.dumps(comparison,ensure_ascii=False,indent=2).encode(),
                         'comparacao_judaica.json','application/json')
     with refs_tab:

@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.21.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.22.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.21.0'
+VERSION = '1.22.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -95,6 +95,9 @@ CONTROLLED_IMMIGRANT_POPULATIONS = {
     'Península Itálica & Mediterrâneo': ['Italian_Lombardy.HO', 'Italian_Campania.HO'],
     'Povos Eslavos & Polacos': ['Polish.DG', 'Ukrainian_Lviv.HO'],
 }
+NATIVE_AMERICAN_POPULATIONS = ['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO']
+SENEGAMBIA_LABEL = 'Senegâmbia & Mandingas'
+SENEGAMBIA_POPULATIONS = ['Mandenka.HO']
 IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos'}
 REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
@@ -159,11 +162,12 @@ def presets(catalog):
         source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
         source('Povos Eslavos & Polacos',LATAM_SLAVIC_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
+        source(SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
-        source('Indígenas Americanos',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano'),
+        source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano'),
         source('Norte da África',['Moroccan.HO'],mena),
         jewish_source()]
     from copy import deepcopy
@@ -568,6 +572,8 @@ def reference_description(row, result,language='pt'):
         text=translate(IBERIAN_ATLANTIC_PARTIAL_NOTE,language)+' · '+text
     if detail['populations']==LATAM_MEDITERRANEAN_POPULATIONS:
         text+=' · '+translate('Afinidade regional; não comprova origem italiana recente.',language)
+    if detail['label']=='Judeu Ashkenazi':
+        text+=' · '+translate('Afinidade de referência; pode se sobrepor a ibéricos e mediterrâneos. Não confirma ancestralidade Ashkenazi.',language)
     return f"{detail['n']} referências · {text}"
 
 def percent(value,language='pt'):

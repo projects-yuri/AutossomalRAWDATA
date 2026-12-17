@@ -109,5 +109,16 @@ def compare_jewish(panel, raw, config, filename='raw.txt', progress=None):
         sensitivity_range={key:[min(r[key] for r in rows if r['ashkenazi'] is not None),
                                max(r[key] for r in rows if r['ashkenazi'] is not None)]
                            for key in ('ashkenazi','sephardic_mizrahi','jewish_total')},
+        ashkenazi_redistribution=ashkenazi_redistribution(analyses[0]['rows'],analyses[2]['rows']),
         ashkenazi_fit_control=dict(log_likelihood_gain=rows[0]['log_likelihood']-rows[2]['log_likelihood'],
             interpretation='Nested-model fit comparison, not genealogical confirmation or an ancestry percentage'))
+
+
+def ashkenazi_redistribution(with_ash, without_ash):
+    """Signed weight shifts after omission; descriptive, never reassign ancestry."""
+    before={r['source']:r['percent'] for r in with_ash}
+    after={r['source']:r['percent'] for r in without_ash}
+    return dict(removed_weight=before.get('Judeu Ashkenazi',0),
+        shifts=[dict(source=label,percentage_points=after.get(label,0)-before.get(label,0))
+            for label in before if label!='Judeu Ashkenazi'],
+        interpretation='Refitting without Ashkenazi shows reference competition, not the true destination of ancestry. No weights are transferred to the main report.')

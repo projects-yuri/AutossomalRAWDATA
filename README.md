@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.21.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.22.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -72,7 +72,8 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 | Bantos Orientais | Somente BantuKenya, LWK e Luhya, **n=14** | Moçambique fora do modelo padrão desde a versão 1.5.3 |
 | Caçadores-coletores da África Central | Biaka + Mbuti | — |
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
-| Indígenas Americanos | Suruí + Pima + Mixtec | — |
+| Indígenas Americanos | Suruí (8) + Karitiana (12) + Pima (14) + Mixtec (10): **44**, sendo 20 brasileiros, em uma fonte única | Sem atribuição tribal individual |
+| Senegâmbia & Mandingas | Mandenka.HO: **17** | Coorte única; sem Fulani, sem teto de percentual |
 | Norte da África | Moroccan | — |
 | Judeu Sefardita — MENA & Europa | Sem imigrantes e controlados: **n=36**; com imigrantes recentes: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
@@ -658,3 +659,44 @@ menores podem aumentar ruído e perder representatividade. Não há validação
 que torne este preset específico para tataravós ou assegure maior acurácia.
 O modelo é preservado ao importar JSON, recarregar a sessão ou trocar idioma.
 Trace continua estritamente abaixo de 0,50%, sem alteração de pesos.
+
+
+### Referências brasileiras, Senegâmbia e revisão Ashkenazi (v1.22.0)
+
+Nos três modelos prontos, Indígenas Americanos passa de 32 para 44 indivíduos,
+com a adição da coorte Karitiana completa (12). Suruí (8), Pima (14) e Mixtec
+(10) permanecem. Há um único cluster indígena; 20 dos 44 indivíduos são de
+populações brasileiras. Não são inventadas referências Macro-Jê ou tribos
+não presentes no painel, nem fixados percentuais indígenas.
+
+Senegâmbia & Mandingas (EN: Senegambia & Mandinka; ES: Senegambia y Mandinga)
+é uma fonte subsaariana separada com os 17 Mandenka disponíveis. Não inclui
+Fulani nem referências norte-africanas. Esse recorte documenta a seleção de
+uma coorte; não certifica ausência absoluta de contribuições ancestrais
+norte-africanas e não impõe teto ao resultado. Os modelos têm 11, 14 e 14
+fontes, respectivamente. Os SNPs disponíveis continuam sujeitos à cobertura.
+
+Ashkenazi mantém as oito referências reais. A revisão adiciona ao diagnóstico
+judaico as variações, em pontos percentuais, de cada fonte ao retirar
+Ashkenazi, sempre nos mesmos SNPs. Isso explicita a competição entre fontes
+sem transferir automaticamente um componente Ashkenazi para sefardita ou
+ibérico. Uma diferença entre calculadoras não comprova qual valor é correto.
+Sem o RAW correspondente, um resultado individual não é reproduzível apenas
+pela imagem. Não foram criados tetos nem escolhidas referências para atingir
+percentuais de uma pessoa.
+
+A auditoria pública `auditoria_nativos_senegambia_ashkenazi.json`, reproduzida
+por `scripts/audit_native_senegambia_ashkenazi.py`, compara os três modelos
+antes/depois em dez grupos de referência deixados de fora do ajuste. As seis
+comparações de cada alvo usam exatamente os mesmos SNPs. Esses ajustes de
+médias populacionais medem atribuição cruzada condicionada às fontes, não
+taxas de falso positivo de indivíduos nem a acurácia do HMM. As receitas
+anteriores estão congeladas em `modelo_v121_historico.json`.
+
+A auditoria detectou pesos Ashkenazi diferentes de zero em alvos ibéricos e
+italianos deixados de fora do treino. As adições Karitiana/Mandenka não
+eliminaram essa atribuição cruzada; não são apresentadas como correção do
+componente judaico. O relatório identifica explicitamente a sobreposição de
+referências na descrição Ashkenazi, em PT/EN/ES. A confirmação e avaliação de
+um resultado individual exigem o RAW e análises adicionais; os pesos originais
+são preservados.
