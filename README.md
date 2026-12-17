@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.19.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.20.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -606,3 +606,20 @@ biológica em empates, não imputação de marcadores e comportamento de falha d
 referências; não medem acurácia populacional ou probabilidade genealógica.
 Fontes, licenças, filtros e instruções de reprodução estão em
 [referencias/haplogrupos/README.md](referencias/haplogrupos/README.md).
+
+
+### Resolução de clados e diagnóstico de marcadores ausentes (v1.20.0)
+
+A classificação paterna corrige um veto excessivo: uma única chamada ancestral
+isolada num ancestral não elimina automaticamente todo um caminho sustentado
+abaixo dele. A tolerância é de somente uma posição em todo o caminho, preserva o
+suporte independente mínimo do nó chamado e tem limite global de discordâncias.
+Negativas múltiplas e linhagens rivais continuam impedindo chamadas incompatíveis.
+A regra é geral e independe da pessoa, da ancestralidade autossômica e do nome
+do haplogrupo. Os dados de referência e modelos autossômicos permanecem iguais.
+
+A área de cobertura agora distingue a chamada sustentada de descendentes com
+apenas um SNP positivo (`not_resolved`). Empates maternos mostram quais posições
+não tipadas distinguem os candidatos. Posições ausentes continuam ausentes;
+não se atribui a base de referência nem um subclado por expectativa. Esses
+diagnósticos também ficam no JSON e não incluem RAWs no repositório.

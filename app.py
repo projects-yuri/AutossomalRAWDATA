@@ -278,6 +278,13 @@ def app():
                     st.dataframe(pd.DataFrame([{t('Árvore'):label,t('Haplogrupo'):lineage_value(r),
                         t('SNPs informativos'):r.get('informative_positions',0),t('Marcadores de suporte'):len(r.get('supporting_positions',[]))}
                         for label,r in comparisons.items()]),hide_index=True,width='stretch')
+                partial=lineages.get('paternal',{}).get('partial_subclades',[])
+                if partial:
+                    st.caption(t('Subclados paternos com sinal parcial, sem resolução suficiente para uma chamada:'))
+                    st.dataframe(pd.DataFrame([{t('Haplogrupo'):r['haplogroup'],t('Marcadores independentes'):r['independent_support']} for r in partial]),hide_index=True,width='stretch')
+                missing=lineages.get('maternal',{}).get('untyped_discriminating_positions',[])
+                if missing:
+                    st.caption(t('Posições maternas não medidas que distinguem candidatos: {v0}',v0=', '.join(str(p) for p in missing[:20])+(' …' if len(missing)>20 else '')))
             with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                 st.caption(t(DISPLAY_NOTE))
                 st.caption(t(JEWISH_PROXY_NOTE))

@@ -21,6 +21,8 @@ MT_BROAD_GROUPS = set('M N R H HV V J T U K I W X A B C D E F G Z O P Q S Y L0 L
 MAX_MT_MISMATCH_FRACTION = .2
 MIN_Y_BRANCH_AGREEMENT = .8
 MAX_Y_OFF_PATH_FRACTION = .1
+MAX_Y_PATH_MISMATCH_FRACTION = .1
+MAX_Y_ISOLATED_ANCESTOR_NEGATIVES = 1
 
 
 @lru_cache(maxsize=4)
@@ -231,6 +233,10 @@ def maternal(calls):
     details['reference_nodes']=len(data['nodes'])
     mismatched=[{p for p in measured if measured[p]!=profiles[c].get(p,data['reference'][p-1])} for c in candidates]
     details['discordant_positions']=sorted(set.intersection(*mismatched))
+    differing=set().union(*(profiles[c].keys() for c in candidates))
+    details['untyped_discriminating_positions']=sorted(p for p in differing if p not in measured
+        and len({profiles[c].get(p,data['reference'][p-1]) for c in candidates})>1
+        and all(profiles[c].get(p,data['reference'][p-1]) in BASES for c in candidates))
     details['ancestry_root']='mt-MRCA'
     details['coordinate_reference']='rCRS'
     details['distance_scope']='minimum distance to observed best-fit profiles; discordant positions shared by all tied profiles'
@@ -301,11 +307,17 @@ def _paternal(calls,kind='y'):
         if not supported(node):
             continue
         path = paths[node]
-        if any(agreement(parent) < MIN_Y_BRANCH_AGREEMENT for parent in path):
+        isolated={p for parent in path if parent!=node and not derived.get(parent) and len(ancestral.get(parent,set()))==1 for p in ancestral[parent]}
+        if len(isolated)>MAX_Y_ISOLATED_ANCESTOR_NEGATIVES:
+            continue
+        if any(agreement(parent)<MIN_Y_BRANCH_AGREEMENT for parent in path
+               if not (parent!=node and not derived.get(parent) and len(ancestral.get(parent,set()))==1)):
             continue
         explained = set().union(*(derived.get(parent, set()) for parent in path))
         conflicts = set().union(*(ancestral.get(parent, set()) for parent in path))
         outside = observed - explained
+        if len(conflicts)/max(len(explained|conflicts),1)>MAX_Y_PATH_MISMATCH_FRACTION:
+            continue
         if len(outside) / len(observed) > MAX_Y_OFF_PATH_FRACTION:
             continue
         # Strong evidence on incompatible lineages must remain inconclusive.
@@ -334,6 +346,11 @@ def _paternal(calls,kind='y'):
     details['terminal_supporting_positions']=sorted(stable_derived.get(ancestor,set()))
     details['off_path_positions'] = sorted(observed - support)
     details['discordant_positions'] = sorted(set().union(*(ancestral.get(p, set()) for p in path)))
+    details['tolerated_isolated_ancestor_positions']=sorted({p for parent in path if parent!=ancestor and not derived.get(parent) and len(ancestral.get(parent,set()))==1 for p in ancestral[parent]})
+    details['partial_subclades']=[dict(haplogroup=data['nodes'][child][0],independent_support=len(stable_derived[child]),
+        status='not_resolved',supporting_positions=sorted(stable_derived[child]))
+        for child in sorted(stable_derived) if len(stable_derived[child])==1 and child not in path
+        and ancestor in paths[child] and agreement(child)>=MIN_Y_BRANCH_AGREEMENT]
     details['approximate_major_support'] = len(set().union(*(approximate.get(p, set()) for p in path)))
     return dict(haplogroup=data['nodes'][ancestor][0], status='estimated',
                 supporting_markers=[names[p] for p in sorted(support)], **details)
