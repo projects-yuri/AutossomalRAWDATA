@@ -19,8 +19,8 @@ class JewishReferenceTests(unittest.TestCase):
         for name,sources in p.models.items():
             p.validate_sources(sources)
             group=next(s for s in sources if s['label']=='Judeu Sefardita — MENA & Europa')
-            self.assertEqual(group['populations'],SEPHARDIC_RECENT_POPULATIONS if name==BRAZIL_RECENT else JEWISH_POPULATIONS)
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),14 if name==BRAZIL_RECENT else 36)
+            self.assertEqual(group['populations'],SEPHARDIC_RECENT_POPULATIONS)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),14)
             ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
             self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)

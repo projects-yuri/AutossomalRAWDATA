@@ -122,3 +122,45 @@ def ashkenazi_redistribution(with_ash, without_ash):
         shifts=[dict(source=label,percentage_points=after.get(label,0)-before.get(label,0))
             for label in before if label!='Judeu Ashkenazi'],
         interpretation='Refitting without Ashkenazi shows reference competition, not the true destination of ancestry. No weights are transferred to the main report.')
+
+
+def senegambia_variants(sources):
+    """Reference omission and added Mende control; no regional weight caps."""
+    from ancestralidade import SENEGAMBIA_LABEL
+    selected=next((s for s in sources if s['label']==SENEGAMBIA_LABEL),None)
+    if selected is None or selected['populations']!=['Mandenka.HO']:
+        raise ValueError('O diagnóstico requer a fonte Mandenka padrão.')
+    if len(sources)>=16 or any('Mende.HO' in s['populations'] for s in sources):
+        raise ValueError('O controle Mende requer espaço para uma fonte adicional e ausência de Mende no modelo atual.')
+    clean=deepcopy(sources)
+    without=[deepcopy(s) for s in clean if s['label']!=SENEGAMBIA_LABEL]
+    with_mende=deepcopy(clean)+[dict(label='Mende — controle experimental',populations=['Mende.HO'],section='Subsaariano')]
+    return [('Referências atuais',clean),('Sem referência Mandenka',without),('Com controle Mende',with_mende)]
+
+
+def compare_senegambia(panel, raw, config, filename='raw.txt'):
+    from ancestralidade import SENEGAMBIA_LABEL
+    variants=senegambia_variants(config['sources'])
+    ids,_,_=harmonize(panel,raw,filename,config['build'])
+    common=np.ones(len(ids),dtype=bool)
+    for _,sources in variants:
+        _,cov,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
+        common&=(cov[ids]>=config['reference_min_coverage']).all(1)
+    common_ids=ids[common]
+    if len(common_ids)<200:raise ValueError('Poucos SNPs comuns para comparar Senegâmbia.')
+    rows=[];analyses=[]
+    for label,sources in variants:
+        result=analyze(panel,raw,sources,filename=filename,build=config['build'],
+            spacing_cm=config['spacing_cm'],generations=config['generations'],
+            coverage=config['reference_min_coverage'],marker_ids=common_ids)
+        values={r['source']:r['percent'] for r in result['rows']}
+        rows.append(dict(variant=label,senegambia=values.get(SENEGAMBIA_LABEL),
+            gulf_of_guinea=values.get('Golfo da Guiné',0),western_bantu=values.get('Bantos Ocidentais',0),
+            mende=values.get('Mende — controle experimental'),
+            ssa_total=sum(r['percent'] for r in result['rows'] if r['section']=='Subsaariano'),snps=result['qc']['n_snps']))
+        analyses.append(dict(variant=label,config=result['config'],rows=result['rows'],qc=result['qc'],optimizer=result['optimizer']))
+    if len({r['qc']['analyzed_loci_sha256'] for r in analyses})!=1:
+        raise RuntimeError('As comparações não usaram os mesmos SNPs.')
+    return dict(method='Same-locus reference sensitivity; Mende has one individual only, not a validated regional ancestry estimate. No coefficients are capped or transferred.',
+        raw_sha256=hashlib.sha256(raw).hexdigest(),panel_sha256=panel.manifest['panel_sha256'],rows=rows,analyses=analyses,
+        reference_loci_sha256=hashlib.sha256(np.sort(common_ids).astype('<i8').tobytes()).hexdigest())

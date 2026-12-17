@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.22.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.23.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -36,7 +36,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Península Ibérica | Fontes italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
-| Brasil - Sem Amostras de Imigrantes Recentes | Ibéricos Peninsulares — Portugal & Espanha: 220 referências em uma fonte única | Excluídas |
+| Brasil - Sem Amostras de Imigrantes Recentes | Península Ibérica: 220 referências em uma fonte única | Excluídas |
 | Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas: Alemanha/Central 32, Itália 24, Eslavos/Polacos 26 |
 | Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Reduzidas: Alemanha/Central 14, Itália 7, Eslavos/Polacos 4 |
 
@@ -44,17 +44,12 @@ São as três opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem nas três. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
-**Judeu Sefardita — MENA & Europa:** nos modelos **sem imigrantes** e **Imigrantes Controlados**, mantém
-36 indivíduos: Bulgária (6), Turquia (8), Líbia (9), Marrocos (6) e Tunísia (7).
-As comunidades judaicas norte-africanas entram como aproximação sefardita.
-No modelo **com imigrantes**, o núcleo é reduzido a **14**: Turquia (8) e
-Bulgária (6), sem os grupos judaicos norte-africanos. Turquia define a cobertura
-obrigatória e Bulgária complementa somente SNPs suficientemente medidos, sem
-imputar alelos; o suporte efetivo varia por posição e fica no JSON.
-O nome amplo não significa cobertura de toda MENA e Europa. Não é um teste
-específico de origem sefardita ibérica. Ashkenazi permanece separado (8).
-Iranianos, iraquianos e georgianos não são reclassificados como sefarditas.
-Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade.
+**Judeu Sefardita — MENA & Europa:** os três modelos usam o núcleo de
+**14 indivíduos**, Turquia (8) e Bulgária (6). Turquia define a cobertura
+obrigatória; Bulgária complementa somente SNPs suficientemente medidos, sem
+imputar alelos. O grupo amplo de 36 permanece como cenário de sensibilidade.
+Ashkenazi continua separado (8). A seleção menor reduz diversidade e pode
+perder sensibilidade; não limita o percentual nem confirma genealogia.
 
 **Druze:** removido dos três modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
 
@@ -62,7 +57,7 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Ibéricos Peninsulares — Portugal & Espanha | Sem imigrantes e controlados: **n=220** (189 continentais + 31 baleares); com imigrantes recentes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
+| Península Ibérica | Sem imigrantes e controlados: **n=220** (189 continentais + 31 baleares); com imigrantes recentes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
 | Ibéricos Atlânticos — Açores & Madeira | Nome reservado, sem fonte ativa nos modelos prontos | Canários não são reclassificados como açorianos/madeirenses; não recebe percentual |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
@@ -75,7 +70,7 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 | Indígenas Americanos | Suruí (8) + Karitiana (12) + Pima (14) + Mixtec (10): **44**, sendo 20 brasileiros, em uma fonte única | Sem atribuição tribal individual |
 | Senegâmbia & Mandingas | Mandenka.HO: **17** | Coorte única; sem Fulani, sem teto de percentual |
 | Norte da África | Moroccan | — |
-| Judeu Sefardita — MENA & Europa | Sem imigrantes e controlados: **n=36**; com imigrantes recentes: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
+| Judeu Sefardita — MENA & Europa | Nos três modelos: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
 
 Entre as versões 1.9.0 e 1.11.0, Península Itálica & Mediterrâneo usou Toscani in Italia (TSI); na 1.12.0 usou norte da Itália (21 indivíduos); na 1.13.0 usa norte (20) e Campânia (4); Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina; na 1.9.0, foi removido dos modelos prontos e dos cenários interativos, preservando as contagens originais no catálogo. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
@@ -700,3 +695,39 @@ componente judaico. O relatório identifica explicitamente a sobreposição de
 referências na descrição Ashkenazi, em PT/EN/ES. A confirmação e avaliação de
 um resultado individual exigem o RAW e análises adicionais; os pesos originais
 são preservados.
+
+
+### Península Ibérica e competição regional (v1.23.0)
+
+Nos três modelos, o nome atual é **Península Ibérica** (EN: Iberian Peninsula;
+ES: Península ibérica). Importações com o nome anterior são normalizadas sem
+alterar as populações ibéricas, as frequências ou a cobertura (220, 20 e 220).
+Não são adicionados avisos sobre Portugal na interface.
+
+Os modelos sem imigrantes e controlado passam do grupo sefardita amplo (36)
+ao mesmo núcleo já usado no modelo com imigrantes: **Turquia 8 + Bulgária 6**.
+Ashkenazi permanece separado (8). Os grupos judaicos norte-africanos continuam
+no catálogo e na comparação ampla de sensibilidade, sem entrar automaticamente
+nos presets. Esta escolha geográfica reduz a diversidade do grupo e pode
+perder sensibilidade; não constitui um teto nem calibração de percentual para
+uma pessoa. A cobertura continua obrigatória para Turquia e suplementar para
+Bulgária. Configurações judaicas personalizadas são preservadas.
+
+O diagnóstico **Comparar Senegâmbia** ajusta três cenários nos mesmos SNPs:
+padrão, sem Mandenka e com uma fonte Mende adicional. Essa fonte tem apenas
+um indivíduo e serve exclusivamente como controle experimental. Não entra
+nos modelos prontos nem substitui Mandenka silenciosamente. O JSON registra
+fontes, cobertura, pesos e identidade dos loci de cada cenário.
+A coorte Mandenka continua com 17 referências: a comparação entre calculadoras
+não demonstra, sozinha, que essa estimativa está inflada, nem justifica impor
+um teto. Não há reprodução individual sem o RAW correspondente.
+
+`auditoria_competicao_regional_v123.json` e
+`scripts/audit_regional_competition_review.py` comparam as versões 1.22/1.23
+em 60 ajustes de médias populacionais deixadas fora do treino, nos mesmos SNPs
+por alvo. O núcleo compacto diminuiu a atribuição cruzada judaica nos alvos
+ibéricos dos modelos sem imigrantes/controlado, mas também reduziu o sinal no
+alvo judaico turco excluído do treino. Isso documenta uma troca de sensibilidade,
+não acurácia individual ou confirmação de que resultados devem atingir uma
+faixa determinada. A receita anterior fica em `modelo_v122_historico.json`;
+a auditoria da v1.22 passa a ler essa receita congelada para reprodução.

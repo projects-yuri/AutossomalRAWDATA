@@ -27,7 +27,7 @@ class SingleLatinTests(unittest.TestCase):
             next(s for s in old if s['label']=='Judeu Sefardita — MENA & Europa').update(label='Judeu Sefardita — Balcãs',populations=['Sephardic_Bulgaria_GSE21478'])
             if omit:old=[s for s in old if s['label']!='Península Itálica & Mediterrâneo']
             else:next(s for s in old if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Tuscany_TSI.DG']
-            next(s for s in old if s['label']=='Ibéricos Peninsulares — Portugal & Espanha')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
+            next(s for s in old if s['label']=='Península Ibérica')['populations']=[x for x in old[0]['populations'] if not x.startswith(('Spanish_Baleares','Spanish_Eivissa','Spanish_Mallorca','Spanish_Menorca'))]
             original=deepcopy(old)
             self.assertEqual(refresh_latam_sources(p,old),current)
             self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)

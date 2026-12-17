@@ -36,7 +36,7 @@ class TraceRegionalTests(unittest.TestCase):
 
     def test_regional_sources_use_actual_cohorts_without_island_or_ancient_proxies(self):
         p=self.panel;s={s['label']:s for s in p.models['Brasil - Amostra com Imigrantes Recentes']}
-        self.assertNotIn('IBS_CanaryIslands.HO',s['Ibéricos Peninsulares — Portugal & Espanha']['populations'])
+        self.assertNotIn('IBS_CanaryIslands.HO',s['Península Ibérica']['populations'])
         self.assertEqual(s['Península Itálica & Mediterrâneo']['populations'],['Italian_North.HO','Italian_Campania.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['Povos Eslavos & Polacos']['populations']),26)
         self.assertEqual(p.catalog_by_id['Polish.DG']['n'],1)

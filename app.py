@@ -7,7 +7,7 @@ import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
-from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants
+from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -54,6 +54,8 @@ def initialize(panel):
         st.session_state.result_fingerprint = None
         st.session_state.bantu_comparison = None
         st.session_state.bantu_comparison_fingerprint = None
+        st.session_state.senegambia_comparison = None
+        st.session_state.senegambia_fingerprint = None
         st.session_state.jewish_comparison = None
         st.session_state.jewish_comparison_fingerprint = None
         st.session_state.model_version = VERSION
@@ -81,6 +83,8 @@ def clear_session():
     st.session_state.bantu_comparison_fingerprint = None
     st.session_state.jewish_comparison = None
     st.session_state.jewish_comparison_fingerprint = None
+    st.session_state.senegambia_comparison = None
+    st.session_state.senegambia_fingerprint = None
     st.session_state.demo_raw = None
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
@@ -331,6 +335,32 @@ def app():
                     st.dataframe(pd.DataFrame(table), hide_index=True, width='stretch')
                     st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                         'comparacao_bantu.json', 'application/json')
+            with st.expander(t('Comparar Senegâmbia')):
+                st.caption(t('Compara as fontes atuais, a retirada de Mandenka e um controle com Mende, nos mesmos SNPs. Mende tem somente uma referência; o controle é experimental e não altera o relatório principal.'))
+                try:
+                    senegambia_variants(result['config']['sources'])
+                    senegambia_eligible=True
+                except ValueError:
+                    senegambia_eligible=False
+                if st.button(t('Executar comparação de Senegâmbia'),disabled=not senegambia_eligible or current!=st.session_state.result_fingerprint):
+                    st.session_state.senegambia_comparison=None
+                    st.session_state.senegambia_fingerprint=None
+                    try:
+                        with st.spinner(t('Comparando referências…')):
+                            diagnostic=compare_senegambia(panel,raw,result['config'],filename=filename)
+                        st.session_state.senegambia_comparison=diagnostic
+                        st.session_state.senegambia_fingerprint=current
+                    except (ValueError,RuntimeError) as e:
+                        st.error(t(str(e)))
+                diagnostic=st.session_state.get('senegambia_comparison')
+                if diagnostic and st.session_state.get('senegambia_fingerprint')==current==st.session_state.result_fingerprint:
+                    st.dataframe(pd.DataFrame([{t('Cenário'):t(r['variant']),
+                        t('Senegâmbia & Mandingas')+' (%)':r['senegambia'],
+                        t('Golfo da Guiné')+' (%)':r['gulf_of_guinea'],
+                        t('Bantos Ocidentais')+' (%)':r['western_bantu'],
+                        t('Mende — controle experimental')+' (%)':r['mende'],
+                        t('Total subsaariano')+' (%)':r['ssa_total'],'SNPs':r['snps']} for r in diagnostic['rows']]),hide_index=True,width='stretch')
+                    st.download_button(t('Baixar comparação JSON'),json.dumps(diagnostic,ensure_ascii=False,indent=2).encode(),'comparacao_senegambia.json','application/json')
             with st.expander(t('Comparar referências judaicas')):
                 if any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
                     st.caption(t(JEWISH_PROXY_NOTE))

@@ -25,7 +25,7 @@ class BrazilProfileTests(unittest.TestCase):
         groups=[{s['label']:s for s in p.models[name]} for name in p.models]
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[0][IBERIAN_PENINSULAR_LABEL]['populations']),220)
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[1][IBERIAN_PENINSULAR_LABEL]['populations']),20)
-        for g,pops,n in zip(groups,[SEPHARDIC_MENA_EUROPE_POPULATIONS,SEPHARDIC_RECENT_POPULATIONS],[36,14]):
+        for g,pops,n in zip(groups,[SEPHARDIC_RECENT_POPULATIONS]*3,[14]*3):
             self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],pops)
             self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']),n)
             self.assertFalse(any(x in {'Druze.HO','Iraqi_Jew.HO','Iranian_Jew.HO','Georgian_Jew.HO'} for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']))

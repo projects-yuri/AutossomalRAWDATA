@@ -76,7 +76,7 @@ def _refresh_legacy_latam_sources(panel, sources):
     cleaned=[src for src in cleaned if src['populations']]
     for src in cleaned:
         src['label']=IBERIAN_REGIONAL_ALIASES.get(src['label'],src['label'])
-        if src['label'] in ('Ibérico','Ibéria','Península Ibérica'):
+        if src['label'] in ('Ibérico','Ibéria','Península Ibérica','Ibéricos Peninsulares — Portugal & Espanha'):
             src['label']=IBERIAN_PENINSULAR_LABEL
         if src['label']=='Broadly European':
             src['label']='Outros Europeus — Norte/Central'
@@ -197,6 +197,10 @@ def refresh_latam_sources(panel, sources):
         'Bantos Orientais','Indígenas Americanos'} <= labels)
     if not preset_like:
         return updated
+    from ancestralidade import SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_MENA_EUROPE_POPULATIONS, jewish_source
+    for i,s in enumerate(updated):
+        if s['label']==SEPHARDIC_MENA_EUROPE_LABEL and set(s['populations'])==set(SEPHARDIC_MENA_EUROPE_POPULATIONS):
+            updated[i]=jewish_source(recent=True)
     for s in updated:
         if s['label']=='Indígenas Americanos' and set(s['populations'])=={'Surui.HO','Pima.HO','Mixtec.HO'}:
             s['populations']=NATIVE_AMERICAN_POPULATIONS.copy()

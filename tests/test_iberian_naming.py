@@ -29,7 +29,7 @@ class IberianNamingTests(unittest.TestCase):
 
     def test_requested_names_localize_and_missing_region_notices_are_absent(self):
         p=self.panel;src=p.models[BRAZIL_NO_RECENT][0]
-        self.assertEqual(src['label'],'Ibéricos Peninsulares — Portugal & Espanha')
+        self.assertEqual(src['label'],'Península Ibérica')
         self.assertEqual(IBERIAN_ATLANTIC_LABEL,'Ibéricos Atlânticos — Açores & Madeira')
         manifest=p.frequencies(p.models[BRAZIL_NO_RECENT])[2]
         row=dict(source=src['label'],section='Europeu',percent=100,reference_n=220,populations=src['populations'])

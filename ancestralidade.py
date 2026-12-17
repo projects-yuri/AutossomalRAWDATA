@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.22.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.23.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.22.0'
+VERSION = '1.23.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -103,7 +103,7 @@ REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
 SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
 SEPHARDIC_RECENT_POPULATIONS = ['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
-IBERIAN_PENINSULAR_LABEL = 'Ibéricos Peninsulares — Portugal & Espanha'
+IBERIAN_PENINSULAR_LABEL = 'Península Ibérica'
 IBERIAN_ATLANTIC_LABEL = 'Ibéricos Atlânticos — Açores & Madeira'
 IBERIAN_BASQUE_LABEL = 'Ibérico Penínsular — Basco'
 IBERIAN_GALICIA_LABEL = 'Ibérico Penínsular — Galícia'
@@ -145,8 +145,8 @@ def unavailable_iberian_references(sources):
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: sem imigrantes e Imigrantes Controlados usam 36 indivíduos da Bulgária, Turquia e comunidades judaicas norte-africanas como aproximação sefardita; Amostra com Imigrantes Recentes usa somente Turquia (8) e Bulgária (6). Neste último, Bulgária complementa apenas SNPs com cobertura suficiente, sem imputação; Turquia define a cobertura obrigatória. O nome amplo não significa cobertura de toda MENA e Europa nem mede especificamente origem sefardita ibérica. Ashkenazi permanece separado. Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade. Os pesos não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes reúne 220 referências em Ibéricos Peninsulares — Portugal & Espanha e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes usa 20 referências peninsulares e um núcleo sefardita de 14 indivíduos. Imigrantes Controlados mantém as 220 referências peninsulares e as fontes africanas, indígenas e judaicas do modelo sem imigrantes; acrescenta Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Reduzir referências não limita percentuais nem determina gerações de ancestrais. As populações efetivamente usadas estão listadas em cada fonte. Trace mantém componentes de 0,01% até menos de 0,50%.'
+JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: os três modelos usam um núcleo de 14 referências, Turquia (8) e Bulgária (6). A Bulgária complementa apenas SNPs suficientemente medidos; a Turquia define a cobertura obrigatória. O grupo amplo de 36 permanece no diagnóstico de sensibilidade. O núcleo menor reduz a diversidade geográfica e pode perder sensibilidade; não impõe teto ao percentual nem garante redução individual. Ashkenazi permanece separado. Os pesos não confirmam genealogia.'
+LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes reúne 220 referências em Península Ibérica e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes usa 20 referências peninsulares e um núcleo sefardita de 14 indivíduos. Imigrantes Controlados mantém as 220 referências peninsulares e as fontes africanas, indígenas e judaicas do modelo sem imigrantes; acrescenta Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Reduzir referências não limita percentuais nem determina gerações de ancestrais. As populações efetivamente usadas estão listadas em cada fonte. Trace mantém componentes de 0,01% até menos de 0,50%.'
 
 
 
@@ -169,7 +169,7 @@ def presets(catalog):
         source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
         source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano'),
         source('Norte da África',['Moroccan.HO'],mena),
-        jewish_source()]
+        jewish_source(recent=True)]
     from copy import deepcopy
     without=[deepcopy(src) for src in latin if src['label'] not in IMMIGRANT_SOURCE_LABELS]
     with_recent=[jewish_source(recent=True) if src['label']==SEPHARDIC_MENA_EUROPE_LABEL else deepcopy(src) for src in latin]
