@@ -24,7 +24,7 @@ class BrazilProfileTests(unittest.TestCase):
             self.assertEqual(bool(labels & IMMIGRANT_SOURCE_LABELS),name==BRAZIL_RECENT)
         groups=[{s['label']:s for s in p.models[name]} for name in p.models]
         self.assertNotIn('Península Ibérica',groups[0])
-        self.assertEqual([s for s in p.models[BRAZIL_NO_RECENT] if s['label'].startswith('Península Ibérica')],regional_iberian_sources(p.catalog))
+        self.assertEqual([s for s in p.models[BRAZIL_NO_RECENT] if s['label'].startswith(('Ibérico Penínsular','Ibérico Atlântico'))],regional_iberian_sources(p.catalog))
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[1]['Península Ibérica']['populations']),20)
         for g,pops,n in zip(groups,[SEPHARDIC_MENA_EUROPE_POPULATIONS,SEPHARDIC_RECENT_POPULATIONS],[36,14]):
             self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],pops)

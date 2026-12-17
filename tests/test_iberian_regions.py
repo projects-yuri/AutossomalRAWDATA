@@ -28,7 +28,7 @@ class IberianRegionTests(unittest.TestCase):
     def test_previous_full_nonimmigrant_model_migrates_but_custom_iberian_pool_does_not(self):
         p=self.panel;current=p.models[BRAZIL_NO_RECENT]
         old=[dict(label='Península Ibérica',section='Europeu',populations=european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS)]
-        old += [deepcopy(s) for s in current if not s['label'].startswith('Península Ibérica')]
+        old += [deepcopy(s) for s in current if not s['label'].startswith(('Ibérico Penínsular','Ibérico Atlântico'))]
         self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
         old[0]['populations']=['Spanish_Andalucia.HO']
         self.assertEqual(validate_config(p,dict(sources=old))['sources'],old)
@@ -48,7 +48,8 @@ class IberianRegionTests(unittest.TestCase):
     def test_missing_portuguese_and_azorean_regions_never_receive_zero_percentages(self):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];gaps=unavailable_iberian_references(sources)
         self.assertEqual(len(gaps),3)
-        self.assertFalse(any('Portugal' in s['label'] or 'Açores' in s['label'] for s in sources))
+        self.assertFalse(any('Portugal' in s['label'] for s in sources))
+        self.assertTrue(all(x.startswith('Canary2018_') for x in next(s for s in sources if s['label']==IBERIAN_CANARY_LABEL)['populations']))
         self.assertEqual(unavailable_iberian_references(p.models[BRAZIL_RECENT]),[])
         r=dict(name='Example',rows=[dict(source='Main',section='Europeu',percent=100,reference_n=1,populations=[])],
             qc=dict(n_snps=3000,n_chromosomes=22),warnings=[],reference_manifest=[dict(label='Main',populations=['Basque_Spanish.HO'],n=9,population_details=[p.catalog_by_id['Basque_Spanish.HO']])],unavailable_references=gaps)

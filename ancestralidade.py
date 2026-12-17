@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.15.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.16.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.15.0'
+VERSION = '1.16.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -93,13 +93,23 @@ REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
 SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
 SEPHARDIC_RECENT_POPULATIONS = ['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
-IBERIAN_BASQUE_LABEL = 'Península Ibérica — Basco'
-IBERIAN_GALICIA_LABEL = 'Península Ibérica — Galícia'
-IBERIAN_CONTINENTAL_LABEL = 'Península Ibérica — Demais referências espanholas'
-IBERIAN_CANARY_LABEL = 'Península Ibérica — Canárias'
+IBERIAN_BASQUE_LABEL = 'Ibérico Penínsular — Basco'
+IBERIAN_GALICIA_LABEL = 'Ibérico Penínsular — Galícia'
+IBERIAN_CONTINENTAL_LABEL = 'Ibérico Penínsular — Espanholas provisórias'
+IBERIAN_CANARY_LABEL = 'Ibérico Atlântico — Açores & Canárias'
+IBERIAN_NORTH_PORTUGAL_LABEL = 'Ibérico Penínsular — Norte Portugal'
+IBERIAN_SOUTH_PORTUGAL_LABEL = 'Ibérico Penínsular — Sul Portugal'
+IBERIAN_AZORES_LABEL = 'Ibérico Atlântico — Açores'
+IBERIAN_ATLANTIC_PARTIAL_NOTE = 'Somente Canárias disponíveis; Açores ainda sem dados no painel.'
+IBERIAN_REGIONAL_ALIASES = {
+    'Península Ibérica — Basco':IBERIAN_BASQUE_LABEL,
+    'Península Ibérica — Galícia':IBERIAN_GALICIA_LABEL,
+    'Península Ibérica — Demais referências espanholas':IBERIAN_CONTINENTAL_LABEL,
+    'Península Ibérica — Canárias':IBERIAN_CANARY_LABEL,
+}
 IBERIAN_MISSING_REASON = 'Não estimado: faltam genótipos autossômicos modernos com origem regional documentada no painel.'
-IBERIAN_AZORES_REASON = 'Açores ainda sem referência autossômica adequada. A fonte Canárias usa somente canários; o agrupamento Açores e Canárias depende da inclusão de açorianos documentados.'
-IBERIAN_REGIONAL_NOTE = 'No modelo sem imigrantes, Basco usa bascos espanhóis, Galícia usa galegos e as demais referências espanholas ficam em uma fonte própria. Norte e sul de Portugal ainda não são estimados. Canárias usa a coorte moderna de 416 pessoas, sem misturar as duas referências HO por possível sobreposição; Açores está ausente. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.'
+IBERIAN_AZORES_REASON = 'Açores ainda sem referência autossômica adequada. Ibérico Atlântico — Açores & Canárias usa somente canários nesta versão; não há percentual específico açoriano.'
+IBERIAN_REGIONAL_NOTE = 'No modelo sem imigrantes, Ibérico Penínsular separa Basco, Galícia e Espanholas provisórias. Esta última aguarda substituição por referências portuguesas regionais adequadas; norte e sul de Portugal ainda não são estimados. Ibérico Atlântico — Açores & Canárias contém apenas os 416 canários modernos disponíveis, sem misturar as duas referências HO por possível sobreposição. Açores permanece sem dados e não recebe percentual específico. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.'
 
 
 def regional_iberian_sources(catalog):
@@ -118,16 +128,16 @@ def regional_iberian_sources(catalog):
 def unavailable_iberian_references(sources):
     if not any(s['label'] in (IBERIAN_BASQUE_LABEL,IBERIAN_GALICIA_LABEL,IBERIAN_CANARY_LABEL) for s in sources):
         return []
-    return [dict(label='Península Ibérica — Norte de Portugal',reason=IBERIAN_MISSING_REASON),
-        dict(label='Península Ibérica — Sul de Portugal',reason=IBERIAN_MISSING_REASON),
-        dict(label='Península Ibérica — Açores e Canárias',reason=IBERIAN_AZORES_REASON)]
+    return [dict(label=IBERIAN_NORTH_PORTUGAL_LABEL,reason=IBERIAN_MISSING_REASON),
+        dict(label=IBERIAN_SOUTH_PORTUGAL_LABEL,reason=IBERIAN_MISSING_REASON),
+        dict(label=IBERIAN_AZORES_LABEL,reason=IBERIAN_AZORES_REASON,component_of=IBERIAN_CANARY_LABEL)]
 
 
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: sem imigrantes usa 36 indivíduos da Bulgária, Turquia e comunidades judaicas norte-africanas como aproximação sefardita; com imigrantes usa somente Turquia (8) e Bulgária (6). Neste último, Bulgária complementa apenas SNPs com cobertura suficiente, sem imputação; Turquia define a cobertura obrigatória. O nome amplo não significa cobertura de toda MENA e Europa nem mede especificamente origem sefardita ibérica. Ashkenazi permanece separado. Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade. Os pesos não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes separa Basco, Galícia, demais referências espanholas e Canárias; norte e sul de Portugal e Açores ainda sem dados adequados. Exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes e usa 20 ibéricos da Galícia, Andaluzia e Extremadura e um núcleo sefardita de 14 indivíduos. Esse recorte é geográfico, não pureza genética. Os nomes descrevem a seleção de referências, não datam ancestrais. Druze permanece fora. Trace reúne componentes abaixo de 0,50%, respeitando a visibilidade mínima de 0,01%.'
+LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes separa Ibérico Penínsular — Basco, Galícia e Espanholas provisórias; Ibérico Atlântico — Açores & Canárias tem somente referências canárias. Norte e sul de Portugal e Açores ainda sem dados adequados. Exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes e usa 20 ibéricos da Galícia, Andaluzia e Extremadura e um núcleo sefardita de 14 indivíduos. Esse recorte é geográfico, não pureza genética. Os nomes descrevem a seleção de referências, não datam ancestrais. Druze permanece fora. Trace reúne componentes abaixo de 0,50%, respeitando a visibilidade mínima de 0,01%.'
 
 
 
@@ -537,6 +547,8 @@ def reference_description(row, result,language='pt'):
     text=', '.join(names[:4])
     if len(names)>4:
         text+=f' e mais {len(names)-4} populações'
+    if detail['label']==IBERIAN_CANARY_LABEL and all(p.startswith('Canary2018_') for p in detail['populations']):
+        text=translate(IBERIAN_ATLANTIC_PARTIAL_NOTE,language)+' · '+text
     if detail['populations']==LATAM_MEDITERRANEAN_POPULATIONS:
         text+=' · '+translate('Afinidade regional; não comprova origem italiana recente.',language)
     return f"{detail['n']} referências · {text}"

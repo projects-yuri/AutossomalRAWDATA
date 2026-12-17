@@ -65,7 +65,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources, IBERIAN_REGIONAL_ALIASES
     cleaned=deepcopy(sources)
     # Explicitly remove Druze from active configurations, including old saved
     # separate controls. Other custom reference selections remain untouched.
@@ -75,6 +75,7 @@ def refresh_latam_sources(panel, sources):
             src['optional_populations']=[p for p in src['optional_populations'] if p!='Druze.HO']
     cleaned=[src for src in cleaned if src['populations']]
     for src in cleaned:
+        src['label']=IBERIAN_REGIONAL_ALIASES.get(src['label'],src['label'])
         if src['label'] in ('Ibérico','Ibéria'):
             src['label']='Península Ibérica'
         if src['label']=='Broadly European':

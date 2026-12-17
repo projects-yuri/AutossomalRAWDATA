@@ -1,11 +1,11 @@
 {
-  "version": "1.15.0",
+  "version": "1.16.0",
   "status": "experimental; Portuguese and Azorean references pending",
-  "method": "No modelo sem imigrantes, Basco usa bascos espanhóis, Galícia usa galegos e as demais referências espanholas ficam em uma fonte própria. Norte e sul de Portugal ainda não são estimados. Canárias usa a coorte moderna de 416 pessoas, sem misturar as duas referências HO por possível sobreposição; Açores está ausente. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
+  "method": "No modelo sem imigrantes, Ibérico Penínsular separa Basco, Galícia e Espanholas provisórias. Esta última aguarda substituição por referências portuguesas regionais adequadas; norte e sul de Portugal ainda não são estimados. Ibérico Atlântico — Açores & Canárias contém apenas os 416 canários modernos disponíveis, sem misturar as duas referências HO por possível sobreposição. Açores permanece sem dados e não recebe percentual específico. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
   "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
   "active_sources": [
     {
-      "label": "Península Ibérica — Basco",
+      "label": "Ibérico Penínsular — Basco",
       "populations": [
         "Basque_Spanish.HO"
       ],
@@ -25,7 +25,7 @@
       "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
     },
     {
-      "label": "Península Ibérica — Galícia",
+      "label": "Ibérico Penínsular — Galícia",
       "populations": [
         "Spanish_Galicia.HO",
         "IberiaV66_Galicia"
@@ -60,7 +60,7 @@
       "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
     },
     {
-      "label": "Península Ibérica — Demais referências espanholas",
+      "label": "Ibérico Penínsular — Espanholas provisórias",
       "populations": [
         "Spanish_Alacant.HO",
         "Spanish_Andalucia.HO",
@@ -412,7 +412,7 @@
       "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
     },
     {
-      "label": "Península Ibérica — Canárias",
+      "label": "Ibérico Atlântico — Açores & Canárias",
       "populations": [
         "Canary2018_El_Hierro",
         "Canary2018_Fuerteventura",
@@ -508,6 +508,51 @@
     {
       "url": "https://doi.org/10.3390/cimb47080625",
       "status": "Selected cardiovascular variants; author request; not a public genome-wide panel"
+    },
+    {
+      "url": "https://doi.org/10.64898/2026.05.28.26354351",
+      "title": "Gene-Set Based Rare Variant Association Analysis of Whole Genome Sequencing Data in the Portuguese Island Collection",
+      "status": "Authors state data available upon reasonable request; no genotypes obtained or imported",
+      "scope": "Azores, Madeira and mainland Portugal; regional metadata and unrelated control selection must be verified before use"
+    },
+    {
+      "url": "https://doi.org/10.1002/ajmg.b.32160",
+      "title": "The Genomic Psychiatry Cohort: Partners in Discovery",
+      "status": "Describes dbGaP/NIMH/review-based access; not a public genotype download"
+    },
+    {
+      "url": "https://nda.nih.gov/edit_collection.html?id=4442",
+      "title": "NIMH collection listing associated Portuguese-family research",
+      "status": "Public collection and access information only; access to participant-level genotypes not granted",
+      "scope": "Publication association is a research lead, not confirmation that all required regional genotypes are available"
+    },
+    {
+      "url": "https://doi.org/10.1371/journal.pgen.1003349",
+      "title": "Human Spermatogenic Failure Purges Deleterious Mutation Load from the Autosomes and Both Sex Chromosomes, including the Gene DMRT1",
+      "status": "Original Portuguese array study cited by Pimenta et al.; public supplements inspected, no region-labeled genome-wide genotype matrix obtained",
+      "scope": "Clinical recruitment location alone must not be treated as proof of regional ancestry"
+    },
+    {
+      "url": "https://figshare.com/s/61a54472b63fd0101859",
+      "title": "Franco-Cantabrian dataset",
+      "status": "190 Franco-Cantabrian references, not Portuguese/Azorean; not imported for requested Portuguese regions"
+    },
+    {
+      "url": "https://doi.org/10.1186/s13059-025-03707-2",
+      "title": "The genetic history of Portugal over the past 5,000 years",
+      "status": "Ancient DNA; not imported as modern Portuguese regional references"
     }
-  ]
+  ],
+  "atlantic_reference_scope": {
+    "label": "Ibérico Atlântico — Açores & Canárias",
+    "status": "partial",
+    "represented_regions": [
+      "Canárias"
+    ],
+    "missing_regions": [
+      "Açores"
+    ],
+    "note": "Somente Canárias disponíveis; Açores ainda sem dados no painel."
+  },
+  "replacement_policy": "Retain provisional Spanish references until suitable documented northern and southern Portuguese autosomal genotype cohorts have been obtained and harmonized; do not relabel Spanish cohorts as Portuguese."
 }

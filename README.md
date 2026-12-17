@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.15.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.16.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -61,12 +61,12 @@ Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Península Ibérica — Basco | Sem imigrantes: bascos espanhóis, **n=9** | Outros espanhóis não são chamados de bascos |
-| Península Ibérica — Galícia | Sem imigrantes: Galicia HO (5) + adicionais DG (3), **n=8** | Não é um substituto rotulado como norte de Portugal |
-| Península Ibérica — Demais referências espanholas | Sem imigrantes: **n=203**, complementando os 220 ibéricos anteriores sem duplicação | Inclui as baleares; não são portugueses |
-| Península Ibérica — Canárias | Sem imigrantes: sete ilhas Canary2018, **n=416**, em uma única fonte | Sem Açores; não se mistura HO n=2 devido a possível sobreposição |
-| Península Ibérica — Norte de Portugal / Sul de Portugal | Sem estimativa, por falta de genótipos modernos com origem regional documentada | Não se exibem como 0% |
-| Península Ibérica — Açores e Canárias | Agrupamento solicitado ainda incompleto; estima-se somente Canárias, com o nome correspondente | Açores não foi substituído por espanhóis ou canários |
+| Ibérico Penínsular — Basco | Sem imigrantes: bascos espanhóis, **n=9** | Outros espanhóis não são chamados de bascos |
+| Ibérico Penínsular — Galícia | Sem imigrantes: Galicia HO (5) + adicionais DG (3), **n=8** | Não é um substituto rotulado como norte de Portugal |
+| Ibérico Penínsular — Espanholas provisórias | Sem imigrantes: **n=203**, complementando os 220 ibéricos anteriores sem duplicação | Inclui as baleares; não são portugueses |
+| Ibérico Atlântico — Açores & Canárias | Sem imigrantes: sete ilhas Canary2018, **n=416**, em uma única fonte | Referência parcial: somente Canárias; sem açorianos; não se mistura HO n=2 devido a possível sobreposição |
+| Ibérico Penínsular — Norte Portugal / Sul Portugal | Sem estimativa, por falta de genótipos modernos com origem regional documentada | Não se exibem como 0% |
+| Ibérico Atlântico — Açores | Agrupamento solicitado ainda incompleto; estima-se somente Canárias, com o nome correspondente | Açores não foi substituído por espanhóis ou canários |
 | Península Ibérica | Com imigrantes: **n=20**, Galícia, Andaluzia e Extremadura | Recorte geográfico, não certificação de pureza |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
@@ -465,3 +465,51 @@ mínimo estatístico nem que a inflação individual esteja resolvida.
 Configurações antigas reconhecidas como padrões migram para o recorte
 correspondente. Seleções personalizadas permanecem editáveis; trocar de
 modelo limpa resultados antigos. Trace mantém o limiar estrito de 0,50%.
+
+
+### Nomes peninsular/atlântico e nova busca portuguesa (v1.16.0)
+
+As fontes regionais sem imigrantes usam os nomes:
+
+- **Ibérico Penínsular — Basco** (9 bascos espanhóis).
+- **Ibérico Penínsular — Galícia** (8 galegos).
+- **Ibérico Penínsular — Espanholas provisórias** (203 referências preservadas
+  até obter dados portugueses regionais adequados).
+- **Ibérico Atlântico — Açores & Canárias** (416 canários; **referência parcial**).
+
+A referência atlântica permanece em uma única fonte, conforme o agrupamento
+solicitado, mas a descrição no aplicativo, HTML e PNG informa primeiro:
+**Somente Canárias disponíveis; Açores ainda sem dados no painel.** O nome não
+comprova representação dos Açores e não produz percentual açoriano separado.
+**Ibérico Penínsular — Norte Portugal**, **— Sul Portugal** e o componente
+**Ibérico Atlântico — Açores** aparecem como não estimados. Dados ausentes
+não são apresentados como 0%. Os rótulos antigos migram sem alterar populações,
+contagens, parâmetros ou pesos. A política sefardita v1.15 permanece vigente.
+
+Foi renovada a busca por arquivos genômicos portugueses modernos. Além do
+estudo de Pimenta et al. (Porto e Lisboa, acesso sob solicitação), foi localizado
+[Kazemi et al. 2026](https://doi.org/10.64898/2026.05.28.26354351), preprint
+com sequenciamento da **Portuguese Island Collection**, incluindo amostras dos
+Açores, Madeira e Portugal continental. A declaração de dados informa acesso
+mediante solicitação aos autores. A fonte
+[Pato et al. 2013](https://doi.org/10.1002/ajmg.b.32160) também descreve acesso
+com revisão via dbGaP/NIMH. A coleção NIMH 4442 lista pesquisa portuguesa
+associada e explica o acesso controlado; isso é uma pista, sem confirmar que
+os genótipos regionais desejados estejam disponíveis para este projeto.
+
+O estudo original de Lopes et al. 2013 e seus suplementos públicos também foram
+inspecionados; não foi obtida uma matriz genômica adequada com separação
+regional. Porto/Lisboa ou a clínica de recrutamento não comprovam, por si só,
+ascendência do norte/sul; Lisboa não substitui automaticamente Alentejo/Algarve.
+O conjunto Franco-Cantabrian do Figshare não é português/açoriano, e os dados
+portugueses antigos não foram usados como substitutos de portugueses modernos.
+Nenhum contato externo ou pedido de acesso foi enviado. Nenhum novo genótipo
+português ou açoriano foi importado nesta revisão. A busca não prova que todos
+os conjuntos possíveis sejam fechados.
+
+O registro em `referencias/referencias_ibericas_regionais.json` reúne fontes,
+limitações e a condição para substituir as referências espanholas provisórias:
+obter, harmonizar e verificar coortes autossômicas modernas com origem regional
+portuguesa documentada. Basco e Galícia permanecem fontes próprias. A baixa
+cobertura canária e a natureza experimental da separação regional continuam
+explícitas. O modelo com imigrantes, a estimativa e Trace não foram alterados.
