@@ -192,8 +192,10 @@ def refresh_latam_sources(panel, sources):
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
     updated=_refresh_legacy_latam_sources(panel,sources)
-    from ancestralidade import MANDENKA_SUBSET
+    from ancestralidade import MANDENKA_SUBSET, NORTH_AFRICAN_EXPANDED_POPULATIONS
     for src in updated:
+        if src['label']=='Norte da África' and set(src['populations'])==set(NORTH_AFRICAN_EXPANDED_POPULATIONS):
+            src['populations']=['Moroccan.HO']
         if src['label']==SENEGAMBIA_LABEL and src['populations']==['Mandenka.HO']:
             src['populations']=[MANDENKA_SUBSET]
     labels={s['label'] for s in updated}

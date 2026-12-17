@@ -16,7 +16,10 @@ class IntermediateReferenceProfileTests(unittest.TestCase):
    g={s['label']:s for s in sources};p.validate_sources(sources)
    jpops=SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS
    self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],jpops)
-   self.assertEqual(g['Norte da África']['populations'],NORTH_AFRICAN_EXPANDED_POPULATIONS if name==BRAZIL_NO_RECENT else ['Moroccan.HO'])
+   self.assertEqual(g['Norte da África']['populations'],['Moroccan.HO'])
+   previous=deepcopy(sources)
+   next(s for s in previous if s['label']=='Norte da África')['populations']=NORTH_AFRICAN_EXPANDED_POPULATIONS.copy()
+   self.assertEqual(validate_config(p,dict(sources=previous))['sources'],sources)
    self.assertEqual(g['Senegâmbia & Mandingas']['populations'],[MANDENKA_SUBSET])
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in jpops),20 if name==BRAZIL_NO_RECENT else 14)
  def test_subset_is_actual_observed_counts_and_parent_overlap_is_rejected(self):

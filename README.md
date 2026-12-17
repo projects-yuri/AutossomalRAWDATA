@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.24.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.24.1, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -70,7 +70,7 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí (8) + Karitiana (12) + Pima (14) + Mixtec (10): **44**, sendo 20 brasileiros, em uma fonte única | Sem atribuição tribal individual |
 | Senegâmbia & Mandingas | Mandenka_Controlled8.HO: **8** | Subamostra fixa de Mandenka.HO, sem Fulani ou teto de percentual; nunca combinar com a coorte original |
-| Norte da África | Sem imigrantes: Moroccan (10) + Mozabite (21); demais modelos: Moroccan (10) | Mudança de seleção, não referência universalmente superior |
+| Norte da África | Somente Moroccan (10), nos três modelos | Mozabite permanece no catálogo e nas auditorias históricas |
 | Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=20**; demais modelos: **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
 
@@ -775,3 +775,13 @@ completa; escolhas personalizadas de populações são preservadas. A receita
 Mandenka padrão é atualizada nos três modelos. Os arrays originais permanecem
 inalterados e duas auditorias históricas foram reproduzidas exatamente antes
 da atualização do hash do painel.
+
+
+### Somente Moroccan nos três modelos (v1.24.1)
+
+Norte da África volta a usar exclusivamente `Moroccan.HO` (10 indivíduos)
+nos três modelos prontos. A combinação Moroccan + Mozabite da v1.24.0 é
+normalizada ao importar ou atualizar a fonte padrão. Uma seleção personalizada
+com apenas Mozabite permanece editável. As fontes sefarditas continuam com
+20 referências no modelo sem imigrantes e 14 nos outros dois. As demais
+fontes, o painel de genótipos e as auditorias históricas são preservados.

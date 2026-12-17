@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.24.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.24.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.24.0'
+VERSION = '1.24.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -149,7 +149,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes usa 220 referências em Península Ibérica, núcleo sefardita de 20 e Norte da África com Moroccan e Mozabite. Amostra com Imigrantes Recentes usa 20 ibéricos e núcleo sefardita de 14. Imigrantes Controlados usa 220 ibéricos, núcleo sefardita de 14 e conjuntos imigrantes menores: Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Nos três, Senegâmbia & Mandingas usa uma subamostra fixa de 8 pessoas e Indígenas Americanos usa 44 referências, em um grupo único. A contagem de referências não limita percentuais nem data ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.'
+LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes usa 220 referências em Península Ibérica, núcleo sefardita de 20 e Norte da África somente com Moroccan (10). Amostra com Imigrantes Recentes usa 20 ibéricos e núcleo sefardita de 14. Imigrantes Controlados usa 220 ibéricos, núcleo sefardita de 14 e conjuntos imigrantes menores: Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Nos três, Senegâmbia & Mandingas usa uma subamostra fixa de 8 pessoas e Indígenas Americanos usa 44 referências, em um grupo único. A contagem de referências não limita percentuais nem data ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.'
 
 
 
@@ -187,8 +187,6 @@ def presets(catalog):
     for src in without:
         if src['label']==SEPHARDIC_MENA_EUROPE_LABEL:
             src.update(jewish_source(intermediate=True))
-        elif src['label']=='Norte da África':
-            src['populations']=NORTH_AFRICAN_EXPANDED_POPULATIONS.copy()
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled}
     available={p['id'] for p in catalog}
     for sources in models.values():
