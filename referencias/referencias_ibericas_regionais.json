@@ -1,0 +1,513 @@
+{
+  "version": "1.15.0",
+  "status": "experimental; Portuguese and Azorean references pending",
+  "method": "No modelo sem imigrantes, Basco usa bascos espanhóis, Galícia usa galegos e as demais referências espanholas ficam em uma fonte própria. Norte e sul de Portugal ainda não são estimados. Canárias usa a coorte moderna de 416 pessoas, sem misturar as duas referências HO por possível sobreposição; Açores está ausente. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.",
+  "panel_sha256": "f79704b9d97849f206781a92942202affc2cf6d4dbc676963b49fb8f50280175",
+  "active_sources": [
+    {
+      "label": "Península Ibérica — Basco",
+      "populations": [
+        "Basque_Spanish.HO"
+      ],
+      "section": "Europeu",
+      "n": 9,
+      "population_details": [
+        {
+          "id": "Basque_Spanish.HO",
+          "label": "Basque Spanish",
+          "region": "Europeu",
+          "n": 9
+        }
+      ],
+      "coverage_populations": [
+        "Basque_Spanish.HO"
+      ],
+      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
+    },
+    {
+      "label": "Península Ibérica — Galícia",
+      "populations": [
+        "Spanish_Galicia.HO",
+        "IberiaV66_Galicia"
+      ],
+      "section": "Europeu",
+      "n": 8,
+      "population_details": [
+        {
+          "id": "Spanish_Galicia.HO",
+          "label": "Galician (Galícia)",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "IberiaV66_Galicia",
+          "label": "Galician — adicionais",
+          "region": "Europeu",
+          "n": 3,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Galicia.DG",
+          "deduplication": {
+            "original_family_n": 8,
+            "excluded_duplicate_n": 5,
+            "normalized_ids_sha256": "662ef61080fc8f6c4640848609cb95c7bfed86a16889938573f8cc048166b347"
+          }
+        }
+      ],
+      "coverage_populations": [
+        "Spanish_Galicia.HO",
+        "IberiaV66_Galicia"
+      ],
+      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
+    },
+    {
+      "label": "Península Ibérica — Demais referências espanholas",
+      "populations": [
+        "Spanish_Alacant.HO",
+        "Spanish_Andalucia.HO",
+        "Spanish_Aragon.HO",
+        "Spanish_Baleares.DG",
+        "Spanish_Baleares.HO",
+        "Spanish_Barcelones.HO",
+        "Spanish_Camp_de_Tarragona.HO",
+        "Spanish_Cantabria.HO",
+        "Spanish_Castello.HO",
+        "Spanish_Castilla_la_Mancha.HO",
+        "Spanish_Castilla_y_Leon.HO",
+        "Spanish_Catalonia.HO",
+        "Spanish_Catalunya_Central.HO",
+        "Spanish_Eivissa.HO",
+        "Spanish_Extremadura.HO",
+        "Spanish_Girona.HO",
+        "Spanish_Lleida.HO",
+        "Spanish_Mallorca.HO",
+        "Spanish_Menorca.HO",
+        "Spanish_Murcia.HO",
+        "Spanish_Penedes.HO",
+        "Spanish_Peri-Barcelona.HO",
+        "Spanish_Pirineu.HO",
+        "Spanish_Terres_de_l'Ebre.HO",
+        "Spanish_Valencia.HO",
+        "IberiaV66_Spanish",
+        "IberiaV66_Castilla_y_Leon",
+        "IberiaV66_Extremadura",
+        "IberiaV66_Castilla_la_Mancha",
+        "IberiaV66_Catalonia",
+        "IberiaV66_Murcia",
+        "IberiaV66_Valencia"
+      ],
+      "section": "Europeu",
+      "n": 203,
+      "population_details": [
+        {
+          "id": "Spanish_Alacant.HO",
+          "label": "Spanish Alacant",
+          "region": "Europeu",
+          "n": 6
+        },
+        {
+          "id": "Spanish_Andalucia.HO",
+          "label": "Andalusian (Andaluzia)",
+          "region": "Europeu",
+          "n": 4
+        },
+        {
+          "id": "Spanish_Aragon.HO",
+          "label": "Spanish Aragon",
+          "region": "Europeu",
+          "n": 6
+        },
+        {
+          "id": "Spanish_Baleares.DG",
+          "label": "Baleares — adicionais",
+          "region": "Europeu",
+          "n": 2,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Baleares.DG",
+          "deduplication": {
+            "original_family_n": 6,
+            "excluded_duplicate_n": 4,
+            "normalized_ids_sha256": "6eabd0d5e6459f727862051ada59c7c6819cfbe40156a912e7590f89194c3be6"
+          }
+        },
+        {
+          "id": "Spanish_Baleares.HO",
+          "label": "Baleares",
+          "region": "Europeu",
+          "n": 4,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Baleares.HO",
+          "deduplication": {
+            "original_family_n": 4,
+            "excluded_duplicate_n": 0,
+            "normalized_ids_sha256": "a613f1674d2b3b5b2108939f71b4635bd7157386fef626f374e66b321958020a"
+          }
+        },
+        {
+          "id": "Spanish_Barcelones.HO",
+          "label": "Spanish Barcelones",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "Spanish_Camp_de_Tarragona.HO",
+          "label": "Spanish Camp de Tarragona",
+          "region": "Europeu",
+          "n": 8
+        },
+        {
+          "id": "Spanish_Cantabria.HO",
+          "label": "Spanish Cantabria",
+          "region": "Europeu",
+          "n": 4
+        },
+        {
+          "id": "Spanish_Castello.HO",
+          "label": "Spanish Castello",
+          "region": "Europeu",
+          "n": 7
+        },
+        {
+          "id": "Spanish_Castilla_la_Mancha.HO",
+          "label": "Spanish Castilla la Mancha",
+          "region": "Europeu",
+          "n": 3
+        },
+        {
+          "id": "Spanish_Castilla_y_Leon.HO",
+          "label": "Spanish Castilla y Leon",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "Spanish_Catalonia.HO",
+          "label": "Spanish Catalonia",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "Spanish_Catalunya_Central.HO",
+          "label": "Spanish Catalunya Central",
+          "region": "Europeu",
+          "n": 8
+        },
+        {
+          "id": "Spanish_Eivissa.HO",
+          "label": "Eivissa",
+          "region": "Europeu",
+          "n": 13,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Eivissa.HO",
+          "deduplication": {
+            "original_family_n": 13,
+            "excluded_duplicate_n": 0,
+            "normalized_ids_sha256": "dfaf67c0a67bb93eb0550fc3969c4215dbe000751afeccdd4c1aaf42c6e01a72"
+          }
+        },
+        {
+          "id": "Spanish_Extremadura.HO",
+          "label": "Spanish Extremadura",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "Spanish_Girona.HO",
+          "label": "Spanish Girona",
+          "region": "Europeu",
+          "n": 10
+        },
+        {
+          "id": "Spanish_Lleida.HO",
+          "label": "Spanish Lleida",
+          "region": "Europeu",
+          "n": 9
+        },
+        {
+          "id": "Spanish_Mallorca.HO",
+          "label": "Mallorca",
+          "region": "Europeu",
+          "n": 9,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Mallorca.HO",
+          "deduplication": {
+            "original_family_n": 9,
+            "excluded_duplicate_n": 0,
+            "normalized_ids_sha256": "435fc091eca9604cdbc2d8479907fc6732f3458c1c5f0a1b6be7f341dbed378a"
+          }
+        },
+        {
+          "id": "Spanish_Menorca.HO",
+          "label": "Menorca",
+          "region": "Europeu",
+          "n": 3,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Menorca.HO",
+          "deduplication": {
+            "original_family_n": 3,
+            "excluded_duplicate_n": 0,
+            "normalized_ids_sha256": "b2be0f94d37bca2911b1368fc75e5b33371d6369a96fbf321ec880d186db2916"
+          }
+        },
+        {
+          "id": "Spanish_Murcia.HO",
+          "label": "Spanish Murcia",
+          "region": "Europeu",
+          "n": 4
+        },
+        {
+          "id": "Spanish_Penedes.HO",
+          "label": "Spanish Penedes",
+          "region": "Europeu",
+          "n": 11
+        },
+        {
+          "id": "Spanish_Peri-Barcelona.HO",
+          "label": "Spanish Peri-Barcelona",
+          "region": "Europeu",
+          "n": 10
+        },
+        {
+          "id": "Spanish_Pirineu.HO",
+          "label": "Spanish Pirineu",
+          "region": "Europeu",
+          "n": 6
+        },
+        {
+          "id": "Spanish_Terres_de_l'Ebre.HO",
+          "label": "Spanish Terres de l'Ebre",
+          "region": "Europeu",
+          "n": 5
+        },
+        {
+          "id": "Spanish_Valencia.HO",
+          "label": "Spanish Valencia",
+          "region": "Europeu",
+          "n": 15
+        },
+        {
+          "id": "IberiaV66_Spanish",
+          "label": "Spanish — adicionais",
+          "region": "Europeu",
+          "n": 9,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish.DG",
+          "deduplication": {
+            "original_family_n": 9,
+            "excluded_duplicate_n": 0,
+            "normalized_ids_sha256": "67fb0d6bc27992ab647c54121ec5211e0fd7dfe8881924e312679938737b2b30"
+          }
+        },
+        {
+          "id": "IberiaV66_Castilla_y_Leon",
+          "label": "Castilla y León — adicionais",
+          "region": "Europeu",
+          "n": 7,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Castilla_y_Leon.DG",
+          "deduplication": {
+            "original_family_n": 12,
+            "excluded_duplicate_n": 5,
+            "normalized_ids_sha256": "d47f3625b28131a1da4713d344f984779350e8c8cbdeec583fc20de9d09c2b6d"
+          }
+        },
+        {
+          "id": "IberiaV66_Extremadura",
+          "label": "Extremadura — adicionais",
+          "region": "Europeu",
+          "n": 3,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Extremadura.DG",
+          "deduplication": {
+            "original_family_n": 8,
+            "excluded_duplicate_n": 5,
+            "normalized_ids_sha256": "ed03b357b0a96aaa3e80ed2c1aa1f00954cb3bea508fa41ec425ef6b245889c7"
+          }
+        },
+        {
+          "id": "IberiaV66_Castilla_la_Mancha",
+          "label": "Castilla-La Mancha — adicionais",
+          "region": "Europeu",
+          "n": 1,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Castilla_la_Mancha.DG",
+          "deduplication": {
+            "original_family_n": 4,
+            "excluded_duplicate_n": 3,
+            "normalized_ids_sha256": "8f53284fb796fb4f889459b0c9ab993780de708dc160e12600db122d69d15c5e"
+          }
+        },
+        {
+          "id": "IberiaV66_Catalonia",
+          "label": "Catalonia — adicionais",
+          "region": "Europeu",
+          "n": 5,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Catalonia.DG",
+          "deduplication": {
+            "original_family_n": 10,
+            "excluded_duplicate_n": 5,
+            "normalized_ids_sha256": "d7a564391ce651b4a07612f3e9ef936ea330d9c010f9d6effb2dc09611085ef7"
+          }
+        },
+        {
+          "id": "IberiaV66_Murcia",
+          "label": "Murcia — adicionais",
+          "region": "Europeu",
+          "n": 2,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Murcia.DG",
+          "deduplication": {
+            "original_family_n": 6,
+            "excluded_duplicate_n": 4,
+            "normalized_ids_sha256": "e3f2ee4f74bb9962012b32ea3f32e1e7f4c4b628ff4fdef56c3a7ec724a7c9c8"
+          }
+        },
+        {
+          "id": "IberiaV66_Valencia",
+          "label": "Valencia — adicionais",
+          "region": "Europeu",
+          "n": 9,
+          "source": "AADR v66 — original HO subset",
+          "original_population": "Spanish_Valencia.DG",
+          "deduplication": {
+            "original_family_n": 15,
+            "excluded_duplicate_n": 6,
+            "normalized_ids_sha256": "0f206cfcc2d18d8fdb2414d15af5cd8e562fa3f22d1a6f764f5ff80829e91d0e"
+          }
+        }
+      ],
+      "coverage_populations": [
+        "Spanish_Alacant.HO",
+        "Spanish_Andalucia.HO",
+        "Spanish_Aragon.HO",
+        "Spanish_Baleares.DG",
+        "Spanish_Baleares.HO",
+        "Spanish_Barcelones.HO",
+        "Spanish_Camp_de_Tarragona.HO",
+        "Spanish_Cantabria.HO",
+        "Spanish_Castello.HO",
+        "Spanish_Castilla_la_Mancha.HO",
+        "Spanish_Castilla_y_Leon.HO",
+        "Spanish_Catalonia.HO",
+        "Spanish_Catalunya_Central.HO",
+        "Spanish_Eivissa.HO",
+        "Spanish_Extremadura.HO",
+        "Spanish_Girona.HO",
+        "Spanish_Lleida.HO",
+        "Spanish_Mallorca.HO",
+        "Spanish_Menorca.HO",
+        "Spanish_Murcia.HO",
+        "Spanish_Penedes.HO",
+        "Spanish_Peri-Barcelona.HO",
+        "Spanish_Pirineu.HO",
+        "Spanish_Terres_de_l'Ebre.HO",
+        "Spanish_Valencia.HO",
+        "IberiaV66_Spanish",
+        "IberiaV66_Castilla_y_Leon",
+        "IberiaV66_Extremadura",
+        "IberiaV66_Castilla_la_Mancha",
+        "IberiaV66_Catalonia",
+        "IberiaV66_Murcia",
+        "IberiaV66_Valencia"
+      ],
+      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
+    },
+    {
+      "label": "Península Ibérica — Canárias",
+      "populations": [
+        "Canary2018_El_Hierro",
+        "Canary2018_Fuerteventura",
+        "Canary2018_Gran_Canaria",
+        "Canary2018_La_Gomera",
+        "Canary2018_La_Palma",
+        "Canary2018_Lanzarote",
+        "Canary2018_Tenerife"
+      ],
+      "section": "Europeu",
+      "n": 416,
+      "population_details": [
+        {
+          "id": "Canary2018_El_Hierro",
+          "label": "Canárias 2018 — El Hierro",
+          "region": "Europeu",
+          "n": 34,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_Fuerteventura",
+          "label": "Canárias 2018 — Fuerteventura",
+          "region": "Europeu",
+          "n": 32,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_Gran_Canaria",
+          "label": "Canárias 2018 — Gran Canaria",
+          "region": "Europeu",
+          "n": 117,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_La_Gomera",
+          "label": "Canárias 2018 — La Gomera",
+          "region": "Europeu",
+          "n": 78,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_La_Palma",
+          "label": "Canárias 2018 — La Palma",
+          "region": "Europeu",
+          "n": 35,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_Lanzarote",
+          "label": "Canárias 2018 — Lanzarote",
+          "region": "Europeu",
+          "n": 56,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        },
+        {
+          "id": "Canary2018_Tenerife",
+          "label": "Canárias 2018 — Tenerife",
+          "region": "Europeu",
+          "n": 64,
+          "source": "10.1093/molbev/msy190",
+          "compatible_snps": 4291
+        }
+      ],
+      "coverage_populations": [
+        "Canary2018_El_Hierro",
+        "Canary2018_Fuerteventura",
+        "Canary2018_Gran_Canaria",
+        "Canary2018_La_Gomera",
+        "Canary2018_La_Palma",
+        "Canary2018_Lanzarote",
+        "Canary2018_Tenerife"
+      ],
+      "frequency_estimator": "observed individual counts; (A1 + 0.5) / (2 * called + 1)"
+    }
+  ],
+  "panel_snps_before_raw_filters": 3460,
+  "unavailable_regions": [
+    "Norte de Portugal",
+    "Sul de Portugal",
+    "Açores"
+  ],
+  "searched_primary_sources": [
+    {
+      "url": "https://doi.org/10.1038/s41598-019-44121-6",
+      "status": "Portuguese genotypes on author request"
+    },
+    {
+      "url": "https://doi.org/10.3390/cimb47080625",
+      "status": "Selected cardiovascular variants; author request; not a public genome-wide panel"
+    }
+  ]
+}

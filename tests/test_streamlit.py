@@ -27,7 +27,7 @@ class StreamlitTests(unittest.TestCase):
 
     def test_initial_view_and_missing_raw(self):
         at=self.app()
-        self.assertEqual(len(at.session_state.sources),10)
+        self.assertEqual(len(at.session_state.sources),13)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
         self.assertEqual(len(at.dataframe[0].value),204)
@@ -35,7 +35,7 @@ class StreamlitTests(unittest.TestCase):
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),10)
+        self.assertEqual(len(at.session_state.sources),13)
         self.click(at,'Analisar DNA')
         self.assertFalse(at.exception)
         result=at.session_state.result

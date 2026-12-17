@@ -57,12 +57,13 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
 
 def jewish_variants(sources):
     """Compare Jewish pools and an Ashkenazi omission control, without Druze."""
-    from ancestralidade import SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS
+    from ancestralidade import (SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS,
+        SEPHARDIC_RECENT_POPULATIONS,jewish_source)
     label='Judeu Sefardita — MENA & Europa'
     jewish=next((s for s in sources if s['label']==label),None)
     ash=next((s for s in sources if s['label']=='Judeu Ashkenazi'),None)
     if (jewish is None or ash is None or set(ash['populations'])!={'Jew_Ashkenazi.HO'}
-            or set(jewish['populations']) not in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)|{'Druze.HO'})):
+            or set(jewish['populations']) not in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)|{'Druze.HO'},set(SEPHARDIC_RECENT_POPULATIONS),set(SEPHARDIC_RECENT_POPULATIONS)|{'Druze.HO'})):
         raise ValueError('O diagnóstico requer as referências judaicas padrão de América Latina.')
     clean=deepcopy(sources)
     for s in clean:
@@ -70,12 +71,11 @@ def jewish_variants(sources):
         if 'optional_populations' in s:
             s['optional_populations']=[p for p in s['optional_populations'] if p!='Druze.HO']
     clean=[s for s in clean if s['populations']]
-    next(s for s in clean if s['label']==label)['populations']=JEWISH_POPULATIONS.copy()
-    mediterranean=deepcopy(clean)
-    next(s for s in mediterranean if s['label']==label)['populations']=[
-        'Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
+    recent=set(jewish['populations'])-{'Druze.HO'}==set(SEPHARDIC_RECENT_POPULATIONS)
+    clean=[jewish_source(recent=recent) if s['label']==label else s for s in clean]
+    mediterranean=[jewish_source(recent=not recent) if s['label']==label else deepcopy(s) for s in clean]
     without_ash=[deepcopy(s) for s in clean if s['label']!='Judeu Ashkenazi']
-    return [('Padrão sem Druze',clean),('Referência judaica mediterrânea',mediterranean),
+    return [('Padrão sem Druze',clean),('Referência judaica ampla' if recent else 'Referência judaica mediterrânea',mediterranean),
             ('Sem referência Ashkenazi',without_ash)]
 
 

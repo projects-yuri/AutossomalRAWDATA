@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import json,unittest
 from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,IMMIGRANT_SOURCE_LABELS,
-    SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent)
+    SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent,SEPHARDIC_RECENT_POPULATIONS,regional_iberian_sources)
 from modelos import validate_config,config_bytes,refresh_latam_sources
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,11 +23,12 @@ class BrazilProfileTests(unittest.TestCase):
             labels={s['label'] for s in restored['sources']}
             self.assertEqual(bool(labels & IMMIGRANT_SOURCE_LABELS),name==BRAZIL_RECENT)
         groups=[{s['label']:s for s in p.models[name]} for name in p.models]
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[0]['Península Ibérica']['populations']),220)
+        self.assertNotIn('Península Ibérica',groups[0])
+        self.assertEqual([s for s in p.models[BRAZIL_NO_RECENT] if s['label'].startswith('Península Ibérica')],regional_iberian_sources(p.catalog))
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups[1]['Península Ibérica']['populations']),20)
-        for g in groups:
-            self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],SEPHARDIC_MENA_EUROPE_POPULATIONS)
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']),36)
+        for g,pops,n in zip(groups,[SEPHARDIC_MENA_EUROPE_POPULATIONS,SEPHARDIC_RECENT_POPULATIONS],[36,14]):
+            self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],pops)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']),n)
             self.assertFalse(any(x in {'Druze.HO','Iraqi_Jew.HO','Iranian_Jew.HO','Georgian_Jew.HO'} for x in g[SEPHARDIC_MENA_EUROPE_LABEL]['populations']))
 
     def test_trace_uses_strict_half_percent_boundary(self):

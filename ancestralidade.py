@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.14.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.15.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.14.0'
+VERSION = '1.15.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -51,10 +51,13 @@ JEWISH_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Georgian_Jew.HO','Irania
                       'Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG']
 
 
-def jewish_source():
+def jewish_source(recent=False):
     # Only actually Jewish reference populations belong in this pool. Regional
     # heterogeneity still prevents treating it as a validated genealogical test.
-    return source(SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,'Ásia Ocidental e Norte da África')
+    return source(SEPHARDIC_MENA_EUROPE_LABEL,
+        SEPHARDIC_RECENT_POPULATIONS if recent else SEPHARDIC_MENA_EUROPE_POPULATIONS,
+        'Ásia Ocidental e Norte da África',
+        optional_populations=['Sephardic_Bulgaria_GSE21478'] if recent else None)
 
 
 def levantine_comparison_source():
@@ -89,11 +92,43 @@ IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Me
 REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
 SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
+SEPHARDIC_RECENT_POPULATIONS = ['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
+IBERIAN_BASQUE_LABEL = 'Península Ibérica — Basco'
+IBERIAN_GALICIA_LABEL = 'Península Ibérica — Galícia'
+IBERIAN_CONTINENTAL_LABEL = 'Península Ibérica — Demais referências espanholas'
+IBERIAN_CANARY_LABEL = 'Península Ibérica — Canárias'
+IBERIAN_MISSING_REASON = 'Não estimado: faltam genótipos autossômicos modernos com origem regional documentada no painel.'
+IBERIAN_AZORES_REASON = 'Açores ainda sem referência autossômica adequada. A fonte Canárias usa somente canários; o agrupamento Açores e Canárias depende da inclusão de açorianos documentados.'
+IBERIAN_REGIONAL_NOTE = 'No modelo sem imigrantes, Basco usa bascos espanhóis, Galícia usa galegos e as demais referências espanholas ficam em uma fonte própria. Norte e sul de Portugal ainda não são estimados. Canárias usa a coorte moderna de 416 pessoas, sem misturar as duas referências HO por possível sobreposição; Açores está ausente. Esta separação é experimental: a cobertura canária limita os SNPs comuns e as afinidades regionais não comprovam genealogia.'
+
+
+def regional_iberian_sources(catalog):
+    """Disjoint documented cohorts; Spanish samples never stand for Portugal."""
+    full=european_sources(catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS
+    basque=['Basque_Spanish.HO']
+    galicia=['Spanish_Galicia.HO','IberiaV66_Galicia']
+    remaining=[p for p in full if p not in basque+galicia]
+    canaries=sorted(p['id'] for p in catalog if p['id'].startswith('Canary2018_'))
+    return [source(IBERIAN_BASQUE_LABEL,basque,'Europeu'),
+        source(IBERIAN_GALICIA_LABEL,galicia,'Europeu'),
+        source(IBERIAN_CONTINENTAL_LABEL,remaining,'Europeu'),
+        source(IBERIAN_CANARY_LABEL,canaries,'Europeu')]
+
+
+def unavailable_iberian_references(sources):
+    if not any(s['label'] in (IBERIAN_BASQUE_LABEL,IBERIAN_GALICIA_LABEL,IBERIAN_CANARY_LABEL) for s in sources):
+        return []
+    return [dict(label='Península Ibérica — Norte de Portugal',reason=IBERIAN_MISSING_REASON),
+        dict(label='Península Ibérica — Sul de Portugal',reason=IBERIAN_MISSING_REASON),
+        dict(label='Península Ibérica — Açores e Canárias',reason=IBERIAN_AZORES_REASON)]
+
+
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa reúne referências sefarditas da Bulgária e Turquia e comunidades judaicas norte-africanas disponíveis como aproximação sefardita: 36 indivíduos. O pool não é uma medida específica de sefarditas ibéricos. Ashkenazi permanece separado; judeus iranianos, iraquianos e georgianos não são classificados como sefarditas. Os pesos não confirmam genealogia.'
-LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes mantém os 220 ibéricos e exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes e usa 20 ibéricos da Galícia, Andaluzia e Extremadura. Esse recorte é geográfico, não pureza genética nem ausência comprovada de contribuições romanas, visigóticas ou francesas. Os nomes dos modelos descrevem a seleção de referências, não datam ancestrais. Judeu Sefardita — MENA & Europa usa 36 indivíduos; Druze permanece fora. Trace reúne componentes abaixo de 0,50%, respeitando a visibilidade mínima de 0,01%.'
+JEWISH_PROXY_NOTE = 'Judeu Sefardita — MENA & Europa: sem imigrantes usa 36 indivíduos da Bulgária, Turquia e comunidades judaicas norte-africanas como aproximação sefardita; com imigrantes usa somente Turquia (8) e Bulgária (6). Neste último, Bulgária complementa apenas SNPs com cobertura suficiente, sem imputação; Turquia define a cobertura obrigatória. O nome amplo não significa cobertura de toda MENA e Europa nem mede especificamente origem sefardita ibérica. Ashkenazi permanece separado. Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade. Os pesos não confirmam genealogia.'
+LATAM_REFERENCE_NOTE = 'Há dois modelos Brasil. Sem Amostras de Imigrantes Recentes separa Basco, Galícia, demais referências espanholas e Canárias; norte e sul de Portugal e Açores ainda sem dados adequados. Exclui fontes italianas, alemãs/centro-europeias e eslavas/polonesas. Amostra com Imigrantes Recentes mantém essas fontes e usa 20 ibéricos da Galícia, Andaluzia e Extremadura e um núcleo sefardita de 14 indivíduos. Esse recorte é geográfico, não pureza genética. Os nomes descrevem a seleção de referências, não datam ancestrais. Druze permanece fora. Trace reúne componentes abaixo de 0,50%, respeitando a visibilidade mínima de 0,01%.'
+
 
 
 
@@ -116,8 +151,9 @@ def presets(catalog):
         source('Norte da África',['Moroccan.HO'],mena),
         jewish_source()]
     from copy import deepcopy
-    without=[deepcopy(src) for src in latin if src['label'] not in IMMIGRANT_SOURCE_LABELS]
-    with_recent=deepcopy(latin)
+    without=regional_iberian_sources(catalog)+[deepcopy(src) for src in latin
+        if src['label'] not in IMMIGRANT_SOURCE_LABELS|{'Península Ibérica'}]
+    with_recent=[jewish_source(recent=True) if src['label']==SEPHARDIC_MENA_EUROPE_LABEL else deepcopy(src) for src in latin]
     next(src for src in with_recent if src['label']=='Península Ibérica')['populations']=REDUCED_IBERIAN_POPULATIONS.copy()
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent}
     available={p['id'] for p in catalog}
@@ -462,8 +498,10 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
         if covered:
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
-    unavailable_references=[]
+    unavailable_references=unavailable_iberian_references(sources)
     warnings=[]
+    if any(s['label']==IBERIAN_CANARY_LABEL for s in sources):
+        warnings.append(IBERIAN_REGIONAL_NOTE)
     if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
             s['label']=='Península Itálica & Mediterrâneo' for s in sources):
         warnings.append('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.')

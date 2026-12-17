@@ -65,7 +65,7 @@ def config_bytes(config):
 
 def refresh_latam_sources(panel, sources):
     """Upgrade known preset pools; preserve custom selections and reject collisions."""
-    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS
+    from ancestralidade import jewish_source, ashkenazi_source, JEWISH_POPULATIONS, SEPHARDIC_BALKAN_LABEL, BRAZIL_RECENT, SEPHARDIC_MENA_EUROPE_LABEL, LATAM_IBERIAN_ADDITIONS, SEPHARDIC_MENA_EUROPE_POPULATIONS, regional_iberian_sources
     cleaned=deepcopy(sources)
     # Explicitly remove Druze from active configurations, including old saved
     # separate controls. Other custom reference selections remain untouched.
@@ -119,6 +119,9 @@ def refresh_latam_sources(panel, sources):
     split_jew=False
     for src in cleaned:
         pops=set(src['populations'])
+        if not latin and src in ib and pops==full_iberian:
+            updated.extend(regional_iberian_sources(panel.catalog))
+            continue
         if latin and src in ib:
             src=deepcopy(defaults['Península Ibérica'])
         elif latin and src in broad:
@@ -135,10 +138,12 @@ def refresh_latam_sources(panel, sources):
             src=deepcopy(defaults['Golfo da Guiné'])
         elif latin and src['label']=='Bantos Ocidentais' and pops=={'Kongo.DG','Semo2019_Umbundu'}:
             src=deepcopy(defaults['Bantos Ocidentais'])
+        elif latin and src['label']==SEPHARDIC_MENA_EUROPE_LABEL and pops==set(SEPHARDIC_MENA_EUROPE_POPULATIONS):
+            src=jewish_source(recent=True)
         elif src['label']==SEPHARDIC_BALKAN_LABEL and pops=={'Sephardic_Bulgaria_GSE21478'}:
-            src=jewish_source()
+            src=jewish_source(recent=latin)
         elif src['label']=='Judeu Sefardita/Mizharim' and pops in (set(JEWISH_POPULATIONS),set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}):
-            src=deepcopy(defaults[SEPHARDIC_BALKAN_LABEL])
+            src=jewish_source(recent=latin)
         elif src['label']=='Judeu Sefardita/Mizharim' and pops==set(JEWISH_POPULATIONS)-{'Iraqi_Jew.HO','Jew_Libyan.HO','Jew_Moroccan.HO','Jew_Iraqi.DG'}:
             src=jewish_source()
         elif src['label']=='Judeu sefardita — proxy judaico amplo' and pops in (

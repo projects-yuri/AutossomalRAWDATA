@@ -64,7 +64,8 @@ class ReferenceCoverageTests(unittest.TestCase):
         self.assertNotIn('optional_populations',changed[1])
         changed=configure_population(panel,sources,'Czech.HO',action='add')
         panel.validate_sources(changed)
-        self.assertFalse(any(s.get('optional_populations') for s in changed))
+        self.assertFalse(any(s.get('optional_populations') for s in changed if s['label']=='Alemanha & Europa Central'))
+        self.assertEqual(next(s for s in changed if s['label']=='Judeu Sefardita — MENA & Europa')['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
 
     def test_partial_german_coverage_keeps_czech_loci_and_other_sources_strict(self):
         panel=Panel(ROOT/'referencias');sources=panel.models['Brasil - Amostra com Imigrantes Recentes']

@@ -40,7 +40,7 @@ class TraceRegionalTests(unittest.TestCase):
         self.assertEqual(s['Península Itálica & Mediterrâneo']['populations'],['Italian_North.HO','Italian_Campania.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['Povos Eslavos & Polacos']['populations']),26)
         self.assertEqual(p.catalog_by_id['Polish.DG']['n'],1)
-        self.assertEqual(s['Judeu Sefardita — MENA & Europa']['populations'],['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478'])
+        self.assertEqual(s['Judeu Sefardita — MENA & Europa']['populations'],['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478'])
         self.assertNotIn('Judeu Sefardita — Ibéria',s)
         meta=p.manifest['bulgarian_sephardic_extension'];self.assertEqual(meta['n'],6)
         self.assertEqual(len(meta['sample_sha256']),6)

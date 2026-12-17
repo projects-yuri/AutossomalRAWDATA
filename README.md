@@ -1,6 +1,6 @@
 # Autossomal RAWDATA · Ancestralidade Aberta
 
-Na versão 1.14.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.15.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
@@ -21,7 +21,7 @@ As dependências estão em `requirements.txt`, o tema em `.streamlit/config.toml
 
 1. Envie seu RAW na barra lateral ou clique em **Carregar demonstração**.
 2. Confirme **GRCh37 / build 37** e escreva o nome do relatório.
-3. Escolha um modelo pronto e clique em **Carregar modelo**. Expanda as fontes para editar suas populações.
+3. Escolha um modelo pronto; a seleção é aplicada imediatamente. **Carregar modelo** restaura o padrão selecionado. Expanda as fontes para editar suas populações.
 4. Opcionalmente, use **Escolher uma população conhecida** para substituir uma fonte ou adicionar outra.
 5. Clique em **Analisar DNA**. Baixe a imagem PNG, o relatório HTML ou o ZIP completo.
 
@@ -36,28 +36,38 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 | Modelo pronto | Península Ibérica | Fontes italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
-| Brasil - Sem Amostras de Imigrantes Recentes | Mesmas 220 referências modernas | Excluídas |
+| Brasil - Sem Amostras de Imigrantes Recentes | Basco (9), Galícia (8), demais espanholas (203), Canárias (416); separação experimental | Excluídas |
 | Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas |
 
 São as únicas duas opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem em ambas. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
-**Judeu Sefardita — MENA & Europa (n=36):** Bulgária (6), Turquia (8), Líbia (9),
-Marrocos (6) e Tunísia (7), em sete grupos de referência deduplicados. As
-comunidades judaicas norte-africanas são usadas como aproximação sefardita;
-não se trata de um teste específico de origem sefardita ibérica. Os iranianos,
-iraquianos e georgianos não são reclassificados como sefarditas. Ashkenazi
-permanece separado com oito referências. O antigo grupo Balcãs e a indicação
-separada de Ibéria não estimada saem dos modelos prontos.
+**Judeu Sefardita — MENA & Europa:** no modelo **sem imigrantes**, mantém
+36 indivíduos: Bulgária (6), Turquia (8), Líbia (9), Marrocos (6) e Tunísia (7).
+As comunidades judaicas norte-africanas entram como aproximação sefardita.
+No modelo **com imigrantes**, o núcleo é reduzido a **14**: Turquia (8) e
+Bulgária (6), sem os grupos judaicos norte-africanos. Turquia define a cobertura
+obrigatória e Bulgária complementa somente SNPs suficientemente medidos, sem
+imputar alelos; o suporte efetivo varia por posição e fica no JSON.
+O nome amplo não significa cobertura de toda MENA e Europa. Não é um teste
+específico de origem sefardita ibérica. Ashkenazi permanece separado (8).
+Iranianos, iraquianos e georgianos não são reclassificados como sefarditas.
+Reduzir referências não impõe teto ao percentual e pode reduzir sensibilidade.
 
-**Druze:** removido dos três modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
+**Druze:** removido dos dois modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
 
 **Referências e lacunas dos modelos Brasil:**
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|
-| Península Ibérica | Sem imigrantes: **n=220** (189 continentais + 31 baleares); com imigrantes: **n=20**; sem Canárias ou Açores | Sem portugueses modernos, Açores ou Madeira; sem subdivisão atlântica |
+| Península Ibérica — Basco | Sem imigrantes: bascos espanhóis, **n=9** | Outros espanhóis não são chamados de bascos |
+| Península Ibérica — Galícia | Sem imigrantes: Galicia HO (5) + adicionais DG (3), **n=8** | Não é um substituto rotulado como norte de Portugal |
+| Península Ibérica — Demais referências espanholas | Sem imigrantes: **n=203**, complementando os 220 ibéricos anteriores sem duplicação | Inclui as baleares; não são portugueses |
+| Península Ibérica — Canárias | Sem imigrantes: sete ilhas Canary2018, **n=416**, em uma única fonte | Sem Açores; não se mistura HO n=2 devido a possível sobreposição |
+| Península Ibérica — Norte de Portugal / Sul de Portugal | Sem estimativa, por falta de genótipos modernos com origem regional documentada | Não se exibem como 0% |
+| Península Ibérica — Açores e Canárias | Agrupamento solicitado ainda incompleto; estima-se somente Canárias, com o nome correspondente | Açores não foi substituído por espanhóis ou canários |
+| Península Ibérica | Com imigrantes: **n=20**, Galícia, Andaluzia e Extremadura | Recorte geográfico, não certificação de pureza |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
 | Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
@@ -68,14 +78,14 @@ separada de Ibéria não estimada saem dos modelos prontos.
 | Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
 | Indígenas Americanos | Suruí + Pima + Mixtec | — |
 | Norte da África | Moroccan | — |
-| Judeu Sefardita — MENA & Europa | Bulgária, Turquia, Líbia, Marrocos e Tunísia; **n=36** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos |
+| Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=36**; com imigrantes: Turquia + Bulgária, **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
 | Povos Eslavos & Polacos | Um polonês, 15 ucranianos, dez bielorrussos; **n=26** | Suporte polonês pequeno; não é uma medida especificamente polonesa |
 
 Entre as versões 1.9.0 e 1.11.0, Península Itálica & Mediterrâneo usou Toscani in Italia (TSI); na 1.12.0 usou norte da Itália (21 indivíduos); na 1.13.0 usa norte (20) e Campânia (4); Alemanha & Europa Central usa referências alemãs e tchecas; Golfo da Guiné usa Yoruba/Esan e exclui Igbo; o grupo Sefardita/Mizharim foi separado de Ashkenazi. Na versão 1.8.0, Druze foi transferido para uma comparação levantina; na 1.9.0, foi removido dos modelos prontos e dos cenários interativos, preservando as contagens originais no catálogo. Os bantos ocidentais permanecem com 40 referências. Nenhum percentual é fixado, transferido ou calibrado para uma pessoa. Os modelos antigos são atualizados automaticamente quando reconhecidos como padrões; configurações personalizadas são preservadas, e o botão “Carregar modelo” aplica o padrão atual.
 
 Componentes **estritamente abaixo de 0,01% não aparecem listados** no HTML, PNG, tabela da interface ou `percentuais.csv`. Grupos sem componentes visíveis também são ocultados. Os grupos são ordenados pelo total, e os componentes dentro deles também aparecem do maior para o menor, com desempate estável. Os cabeçalhos mantêm os totais originais, incluindo os pequenos valores ocultos. Nada é zerado ou redistribuído. `resultado.json` e `cromossomos.csv` preservam todos os valores numéricos integrais para auditoria; por isso, a soma das linhas visíveis pode diferir ligeiramente dos totais originais.
 
-O rótulo “Ibérico” reúne 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Os 416 canários de 2018 continuam disponíveis para escolha manual e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
+Historicamente, na v1.4, o rótulo “Ibérico” reuniu 172 continentais e apenas duas referências canárias HO, sem subdivisão atlântica. Desde a v1.15 os 416 canários de 2018 participam do modelo sem imigrantes e não são combinados com as duas HO por possível sobreposição entre coortes. `scripts/extend_european_references.py` reproduz a ampliação continental da versão 1.4.2; `scripts/extend_english_references.py` reproduz a extensão inglesa da versão 1.5.0. Ambos verificam hash do BED, todos os marcadores/alelos e IDs normalizados para deduplicação. A pequena referência canária não valida ascendência atlântica pessoal.
 
 As fontes modernas irlandesas e alemãs não constam do subconjunto autorizado do projeto. O [Irish DNA Atlas](https://www.nature.com/articles/s41598-017-17124-4) requer contato com o autor para acesso; exemplos de coortes europeias modernas em [Gretzinger et al. 2024](https://www.nature.com/articles/s41562-024-01888-7) são disponibilizados mediante acesso via EGA. Nenhum pedido foi enviado em seu nome. Essa busca não demonstra que todo conjunto possível seja fechado. O aplicativo informa a ausência e continua com as referências realmente disponíveis.
 
@@ -371,7 +381,7 @@ atribuições regionais em pessoas. Calculadoras externas servem como comparaç�
 sem que seus percentuais sejam usados como alvos de ajuste.
 
 
-### Dois modelos Brasil e Trace abaixo de 0,50% (v1.14.0)
+### Histórico: dois modelos Brasil e Trace abaixo de 0,50% (v1.14.0)
 
 A interface oferece somente os dois modelos da tabela inicial. O primeiro é o
 padrão e usa 220 ibéricos; não inclui as fontes Itália, Alemanha & Europa Central
@@ -403,3 +413,55 @@ Trocar o seletor aplica o modelo imediatamente. Exportar/importar o modelo
 sem imigrantes mantém suas exclusões e não reintroduz Itália ou eslavos.
 Configurações personalizadas permanecem editáveis. Os presets antigos são
 aposentados; as descrições de versões anteriores neste README são históricas.
+
+
+### Referências por região e núcleo sefardita por modelo (v1.15.0)
+
+No modelo sem imigrantes, os 220 ibéricos anteriores são particionados, sem
+perdas nem duplicação, entre Basco (9), Galícia (8) e demais referências
+espanholas (203). Canárias é acrescentada como uma fonte única (416), sem
+combinar a coorte moderna com os dois canários HO de possível sobreposição.
+A fonte usa o nome **Canárias**, pois ainda não há açorianos no painel.
+Norte e sul de Portugal e o agrupamento completo Açores e Canárias aparecem
+como indisponíveis no aplicativo e relatórios, sem percentual e sem serem
+substituídos por espanhóis. Os demais espanhóis foram preservados para não
+forçar toda afinidade ibérica às fontes Basco ou Galícia.
+
+A separação regional é **experimental**: a coorte canária cobre apenas 4.291
+marcadores com pelo menos 80% de chamadas; a interseção das fontes desse
+modelo contém 3.460 SNPs antes dos filtros específicos do RAW. O aproveitamento
+final depende também da harmonização e do espaçamento. Isso limita bastante
+a precisão regional. Não há demonstração de ganho de acurácia individual.
+A interface e o JSON registram essa limitação; nenhum genótipo ausente é imputado.
+
+A busca por genótipos portugueses modernos identificou o estudo
+[Pimenta et al. 2019](https://doi.org/10.1038/s41598-019-44121-6), cujos dados
+portugueses são disponibilizados mediante solicitação aos autores. O estudo
+[Mota-Vieira et al. 2025](https://doi.org/10.3390/cimb47080625) aborda variantes
+cardiovasculares em açorianos e continentais e também disponibiliza dados
+mediante solicitação; não fornece um painel autossômico genômico público
+adequado a esta importação. Não foram enviados pedidos em nome de ninguém.
+Isso não demonstra inexistência de outros conjuntos. Não se importam dados
+antigos, frequências de poucos STRs, mtDNA ou Y como substitutos desses genomas.
+
+No modelo com imigrantes, o núcleo sefardita passa de 36 para 14 indivíduos,
+com duas coortes disponíveis explicitamente sefarditas (Turquia e Bulgária).
+Bulgária é suplementar para não obrigar todos os SNPs à interseção do seu chip;
+ela só contribui quando a cobertura local é suficiente. As fontes italiana,
+alemã/centro-europeia e eslava/polonesa e os 20 ibéricos permanecem presentes.
+O modelo sem imigrantes mantém o grupo sefardita amplo de 36.
+
+`scripts/audit_sephardic_competition.py` compara quatro recortes (36, 14, 8 e 6)
+em 16 populações reservadas, removendo os grupos e aliases do treino e usando
+os mesmos loci entre candidatos para cada alvo. A receita base fica congelada
+em `referencias/modelo_v115_historico.json`; resultados públicos em
+`referencias/auditoria_competicao_sefardita.json`. A auditoria é de médias
+populacionais por verossimilhança independente, **não de taxas individuais de
+falso positivo nem de acurácia do HMM**. O recorte de 14 reduziu atribuições
+cruzadas nos controles italianos, mas também reduziu a retenção nos controles
+judaicos norte-africanos reservados. Portanto, não comprova que 14 seja um
+mínimo estatístico nem que a inflação individual esteja resolvida.
+
+Configurações antigas reconhecidas como padrões migram para o recorte
+correspondente. Seleções personalizadas permanecem editáveis; trocar de
+modelo limpa resultados antigos. Trace mantém o limiar estrito de 0,50%.
