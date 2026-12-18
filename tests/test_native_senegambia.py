@@ -18,8 +18,8 @@ class NativeSenegambiaTests(unittest.TestCase):
    p.validate_sources(sources)
    indigenous=[s for s in sources if s['section']=='Indígena americano']
    self.assertEqual(len(indigenous),1)
-   self.assertEqual(indigenous[0]['populations'],['Surui.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else NATIVE_AMERICAN_POPULATIONS)
-   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in indigenous[0]['populations']),8 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 44)
+   self.assertEqual(indigenous[0]['populations'],['Surui.HO','Karitiana.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else NATIVE_AMERICAN_POPULATIONS)
+   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in indigenous[0]['populations']),20 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 44)
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in ['Karitiana.HO','Surui.HO']),20)
    west=next(s for s in sources if s['label']==SENEGAMBIA_LABEL)
    self.assertEqual(west['populations'],[MANDENKA_SUBSET])

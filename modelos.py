@@ -219,6 +219,12 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     """Upgrade recognized preset native pools; preserve custom population edits."""
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
+    from ancestralidade import BRAZIL_NATIVE_JEWISH_CONTROLLED
+    old_sixth=panel.folder/'modelo_v1280_historico.json'
+    if previous_version=='1.28.0' and old_sixth.exists():
+        old=json.loads(old_sixth.read_text())['models'][BRAZIL_NATIVE_JEWISH_CONTROLLED]
+        if {s['label']:s for s in sources}=={s['label']:s for s in old}:
+            sources=deepcopy(panel.models[BRAZIL_NATIVE_JEWISH_CONTROLLED])
     # Upgrade only the exact former fifth preset. Manual population edits stay.
     from ancestralidade import BRAZIL_RESTRICTED
     old_restricted=panel.folder/'modelo_v1270_historico.json'

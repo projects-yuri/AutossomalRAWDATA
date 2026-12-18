@@ -78,7 +78,7 @@ class TraceRegionalTests(unittest.TestCase):
                 self.assertEqual(json.loads(z.read('resultado.json'))['rows'],rows)
                 records=list(csv.DictReader(io.StringIO(z.read('percentuais.csv').decode())))
                 item=next(x for x in records if x['source']=='Small SSA')
-                self.assertEqual(item['section'],'Subsaariano');self.assertEqual(item['report_section'],'Trace')
+                self.assertEqual(item['section'],'Subsaariano');self.assertEqual(item['report_section'],'Traço')
         self.assertEqual(r,original)
 
     def test_combined_sephardic_source_has_no_separate_iberian_placeholder(self):

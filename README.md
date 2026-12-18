@@ -41,7 +41,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Alemanha/Central 14, Itália 7, Eslavos/Polacos 4; sem França |
 | Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
 | Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha 4, Itália 4, Eslavos/Polacos 1; Ashkenazi 1; sem França |
-| Brasil - Sem Imigrantes & Indigena/Judeu Controlado | As mesmas 220 referências do modelo 1 | Excluídas; indígena somente Suruí 8, sefardita 14 e Ashkenazi 1 |
+| Brasil - Sem Imigrantes & Indigena/Judeu Controlado | As mesmas 220 referências do modelo 1 | Excluídas; Suruí/Karitiana 20, sefardita Turquia 8 e Ashkenazi 1 |
 
 São seis opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem nas seis. Os nomes
@@ -1027,3 +1027,28 @@ recente ou origem judaica. Suruí não representa toda a diversidade indígena
 brasileira. Os recortes medem sensibilidade: amostras menores não garantem
 percentuais menores nem maior exatidão; não há limites ou redistribuição de pesos.
 As escolhas sobrevivem à exportação/importação JSON e às mudanças de idioma.
+
+### Traço em português e revisão do modelo 6 (v1.29.0)
+
+O modelo 6 agora combina **Suruí (8) e Karitiana (12)**: duas coortes indígenas
+brasileiras, sem Pima ou Mixtec. O grupo sefardita usa somente o **núcleo turco
+já obrigatório (8)**; o suplemento búlgaro foi retirado. Ashkenazi continua em
+uma referência, e todas as demais fontes e os cinco primeiros modelos são
+idênticos à versão 1.28.0. O painel de contagens não mudou.
+
+O recorte foi definido por identidade das coortes e papel de núcleo/suplemento,
+antes de observar os coeficientes pessoais. Não se escolhem indivíduos ou modelos
+por produzir um percentual desejado. São testes de sensibilidade, sem pisos,
+tetos ou redistribuição. Suruí e Karitiana não representam toda a diversidade
+indígena brasileira. Uma afinidade com uma referência judaica não confirma
+ancestralidade judaica. O modelo sem fontes italianas não reproduz diretamente
+um painel que as inclua; uma comparação com Itália é apenas um diagnóstico.
+
+Sessões e JSONs com a receita padrão exata do modelo 6 da versão 1.28.0 migram
+para a nova; fontes personalizadas são preservadas. A receita antiga está em
+`referencias/modelo_v1280_historico.json`.
+
+Em português, **Traço** aparece em todos os modelos, interface, HTML, PNG,
+notas e coluna de seção do CSV. Inglês conserva **Trace**. O JSON preserva as
+categorias de origem e identifica a legenda traduzida em `display_policy`.
+A chave interna `Trace`, os limites de 0,01/0,50% e os valores não mudaram.

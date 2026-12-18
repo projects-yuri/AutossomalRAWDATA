@@ -17,8 +17,8 @@ class NativeJewishModelTests(unittest.TestCase):
   self.assertEqual(hashlib.sha256((p.folder/'painel_contagens.npz').read_bytes()).hexdigest(),old['panel_sha256'])
   self.assertEqual(list(p.models)[5],BRAZIL_NATIVE_JEWISH_CONTROLLED)
   base={s['label']:s for s in p.models[BRAZIL_NO_RECENT]};src=p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED]
-  changed={'Indígenas Americanos':(['Surui.HO'],8),'Judeu Ashkenazi':(['Jew_Ashkenazi_Restricted1.HO'],1),
-   SEPHARDIC_MENA_EUROPE_LABEL:(['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478'],14)}
+  changed={'Indígenas Americanos':(['Surui.HO','Karitiana.HO'],20),'Judeu Ashkenazi':(['Jew_Ashkenazi_Restricted1.HO'],1),
+   SEPHARDIC_MENA_EUROPE_LABEL:(['Turkish_Jew.HO'],8)}
   self.assertEqual([s['label'] for s in src],list(base))
   for s in src:
    if s['label'] in changed:
@@ -27,7 +27,7 @@ class NativeJewishModelTests(unittest.TestCase):
    else:self.assertEqual(s,base[s['label']])
   self.assertFalse(set(base)&IMMIGRANT_SOURCE_LABELS)
   seph=next(s for s in src if s['label']==SEPHARDIC_MENA_EUROPE_LABEL)
-  self.assertEqual(seph['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
+  self.assertNotIn('optional_populations',seph)
  def test_round_trip_custom_population_and_independent_model_lists(self):
   p=self.panel;original=deepcopy(p.models);src=p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED]
   config=validate_config(p,dict(version=VERSION,sources=src))
@@ -49,3 +49,13 @@ class NativeJewishModelTests(unittest.TestCase):
    self.assertEqual(at.session_state.sources,p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED])
   at.selectbox(key='preset').select(BRAZIL_NO_RECENT).run();self.assertFalse(at.exception)
   self.assertEqual(at.session_state.sources,p.models[BRAZIL_NO_RECENT])
+ def test_exact_v1280_sixth_migrates_without_overwriting_custom_edits(self):
+  from modelos import migrate_preset_sources
+  p=self.panel;previous=json.loads((ROOT/'referencias/modelo_v1280_historico.json').read_text())
+  old=previous['models'][BRAZIL_NATIVE_JEWISH_CONTROLLED];saved=deepcopy(old)
+  self.assertEqual(validate_config(p,dict(version='1.28.0',sources=old))['sources'],p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED])
+  self.assertEqual(migrate_preset_sources(p,old,BRAZIL_NATIVE_JEWISH_CONTROLLED,'1.28.0'),p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED])
+  custom=deepcopy(old);next(s for s in custom if s['label']=='Indígenas Americanos')['populations']=['Karitiana.HO']
+  self.assertEqual(validate_config(p,dict(version='1.28.0',sources=custom))['sources'],custom)
+  self.assertEqual(old,saved)
+  for name,sources in list(previous['models'].items())[:5]:self.assertEqual(p.models[name],sources)

@@ -23,9 +23,9 @@ class RegionalCompetitionReviewTests(unittest.TestCase):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v122_historico.json').read_text())['models']
   for name,sources in p.models.items():
    group=next(s for s in sources if s['label']==SEPHARDIC_MENA_EUROPE_LABEL)
-   self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
-   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
-   self.assertEqual(group['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
+   self.assertEqual(group['populations'],['Turkish_Jew.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
+   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),8 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 20 if name==BRAZIL_NO_RECENT else 14)
+   self.assertEqual(group.get('optional_populations',[]),[] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else ['Sephardic_Bulgaria_GSE21478'])
    if name in old:self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],sources)
  def test_senegambia_controls_do_not_mutate_main_sources(self):
   p=self.panel;src=next(iter(p.models.values()));original=deepcopy(src)

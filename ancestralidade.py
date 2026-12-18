@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.28.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.29.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.28.0'
+VERSION = '1.29.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -158,9 +158,9 @@ def unavailable_iberian_references(sources):
 
 DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
-DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
-JEWISH_PROXY_NOTE = 'No modelo 1, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos 2–6 usam 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; Turquia define a cobertura obrigatória nesses cinco modelos. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado; nos modelos 5 e 6 usa uma referência. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Há seis modelos. França aparece somente no modelo 4, Amostras imigrantes controladas (Outlier Brasileiros). O modelo 5 usa Itália 4, Alemanha 4, poloneses 1 e Ashkenazi 1. O modelo 6, Brasil - Sem Imigrantes & Indigena/Judeu Controlado, copia o modelo 1 com indígena somente Suruí (8), sefardita Turquia/Bulgária (14) e Ashkenazi (1). Mantém 220 ibéricos, as fontes africanas e Norte da África do primeiro modelo, sem Itália, Alemanha, eslavos ou França. São recortes experimentais: menos referências não garante percentuais menores nem maior exatidão.'
+DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Traço, ao final. Componentes abaixo de 0,01% não são listados. Traço é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
+JEWISH_PROXY_NOTE = 'No modelo 1, Judeu Sefardita — MENA & Europa usa 20 referências. Os modelos 2–5 usam 14: Turquia (8) e Bulgária (6), com Bulgária como suplemento opcional. O modelo 6 usa somente o núcleo turco (8), sem suplemento búlgaro. Os recortes de 8, 14, 20 e 36 medem sensibilidade às referências, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado; nos modelos 5 e 6 usa uma referência.'
+LATAM_REFERENCE_NOTE = 'Há seis modelos. França aparece somente no modelo 4, Amostras imigrantes controladas (Outlier Brasileiros). O modelo 5 usa Itália 4, Alemanha 4, poloneses 1 e Ashkenazi 1. O modelo 6, Brasil - Sem Imigrantes & Indigena/Judeu Controlado, usa Suruí e Karitiana (20), sefardita somente Turquia (8) e Ashkenazi (1). Mantém os 220 ibéricos e as fontes africanas e norte-africanas do primeiro modelo, sem Itália, Alemanha, eslavos ou França. São recortes experimentais: não garantem um percentual desejado nem maior exatidão.'
 
 
 
@@ -208,11 +208,12 @@ def presets(catalog):
     native_jewish=deepcopy(without)
     for src in native_jewish:
         if src['label']=='Indígenas Americanos':
-            src['populations']=['Surui.HO']
+            src['populations']=['Surui.HO','Karitiana.HO']
         elif src['label']=='Judeu Ashkenazi':
             src['populations']=['Jew_Ashkenazi_Restricted1.HO']
         elif src['label']==SEPHARDIC_MENA_EUROPE_LABEL:
-            src.update(jewish_source(recent=True))
+            src['populations']=['Turkish_Jew.HO']
+            src.pop('optional_populations',None)
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted,BRAZIL_NATIVE_JEWISH_CONTROLLED:native_jewish}
     available={p['id'] for p in catalog}
     for sources in models.values():
@@ -657,7 +658,7 @@ def _render_html_pt(result,language='pt'):
     esc=html.escape
     cards=[]
     for section,color,rows,total in report_sections(result):
-        header=f'<div class="aa-band" style="background:{color}"><span>{esc(section)}</span><b>{esc(percent(total,language))}</b></div>'
+        header=f'<div class="aa-band" style="background:{color}"><span>{esc(translate(section,language))}</span><b>{esc(percent(total,language))}</b></div>'
         body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'
                      f'<small>{esc(reference_description(r,result,language=language))}</small></div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)
@@ -732,9 +733,10 @@ def save_png(result,path,language='pt'):
 def export_result(result, folder,language='pt'):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
     (folder/'relatorio.html').write_text(render_html(result,language=language),encoding='utf-8')
-    (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD)),ensure_ascii=False,indent=2),encoding='utf-8')
+    (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD,trace_label=translate('Trace',language))),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(report_rows(result),columns=['source','section','report_section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
+    frame['report_section']=frame['report_section'].map(lambda section:translate(section,language))
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language)

@@ -19,8 +19,8 @@ class JewishReferenceTests(unittest.TestCase):
         for name,sources in p.models.items():
             p.validate_sources(sources)
             group=next(s for s in sources if s['label']=='Judeu Sefardita — MENA & Europa')
-            self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
+            self.assertEqual(group['populations'],['Turkish_Jew.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),8 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 20 if name==BRAZIL_NO_RECENT else 14)
             ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
             self.assertEqual(ash['populations'],['Jew_Ashkenazi_Restricted1.HO'] if name in {'Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado'} else ['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)
