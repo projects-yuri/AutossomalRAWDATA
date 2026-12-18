@@ -1067,3 +1067,15 @@ O cabeçalho do relatório HTML/PNG exibe **yAdmixture** no canto superior direi
 esquerda e os haplogrupos mantêm a linha inteira abaixo. No HTML, a marca se
 adapta a telas pequenas; no PNG, nomes longos quebram antes da área da marca.
 O título da página passa a yAdmixture. As referências e os cálculos não mudaram.
+
+### Marca roxa e downloads sem linhas de referências (v1.30.1)
+
+A marca yAdmixture passa a usar roxo (`#7C3AED`) em todas as letras. Em português,
+a categoria é apresentada como **África Subsaariana** em todos os modelos.
+Os identificadores internos das fontes e os cálculos continuam iguais.
+
+Os downloads HTML/PNG mostram os nomes e percentuais sem as linhas de quantidade
+e lista de referências. A imagem fica mais compacta. A visualização no aplicativo
+conserva essas informações para consulta; arquivos de dados/modelo preservam
+metadados técnicos e as populações usadas. As categorias do CSV são traduzidas
+para o idioma do relatório. Nenhum percentual ou haplogrupo foi recalculado.

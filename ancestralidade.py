@@ -1,4 +1,4 @@
-"""yAdmixture 1.30.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.30.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,9 +14,8 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.30.0'
-BRAND_YELLOW = '#F2C300'
-BRAND_GREEN = '#16834A'
+VERSION = '1.30.1'
+BRAND_PURPLE = '#7C3AED'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -656,13 +655,13 @@ def report_rows(result):
     return [dict(r,report_section=section) for section,_,rows,_ in report_sections(result) for r in rows]
 
 
-def _render_html_pt(result,language='pt'):
+def _render_html_pt(result,language='pt',show_references=True):
     esc=html.escape
     cards=[]
     for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(translate(section,language))}</span><b>{esc(percent(total,language))}</b></div>'
-        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'
-                     f'<small>{esc(reference_description(r,result,language=language))}</small></div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
+        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'+
+                     (f'<small>{esc(reference_description(r,result,language=language))}</small>' if show_references else '')+f'</div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)
     warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])
     warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
@@ -671,30 +670,30 @@ def _render_html_pt(result,language='pt'):
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(result['name'])} · yAdmixture</title><style>
 .aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
-.aa-head{{padding:36px 38px 28px}}.aa-head-top{{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}}.aa-head-top h1{{flex:1;min-width:0;overflow-wrap:anywhere}}.aa-brand{{display:inline-flex;flex:none;white-space:nowrap;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.8px;margin-top:6px}}.aa-brand-y{{color:{BRAND_YELLOW}}}.aa-brand-word{{color:{BRAND_GREEN}}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
+.aa-head{{padding:36px 38px 28px}}.aa-head-top{{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}}.aa-head-top h1{{flex:1;min-width:0;overflow-wrap:anywhere}}.aa-brand{{display:inline-flex;flex:none;white-space:nowrap;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.8px;margin-top:6px}}.aa-brand-y{{color:{BRAND_PURPLE}}}.aa-brand-word{{color:{BRAND_PURPLE}}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
-.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
+.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:20px;padding-bottom:20px;align-items:center}}.aa-clean .aa-row i{{margin-top:0}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
 .aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
 @media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-head-top{{gap:16px}}.aa-brand{{font-size:24px;margin-top:4px}}.aa-head .aa-haplogroups{{font-size:20px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
-</style><article class="aa-report"><header class="aa-head">
+</style><article class="aa-report{'' if show_references else ' aa-clean'}"><header class="aa-head">
 <div class="aa-head-top"><h1>{esc(result['name'])}</h1><div class="aa-brand" role="img" aria-label="yAdmixture"><span class="aa-brand-y" aria-hidden="true">y</span><span class="aa-brand-word" aria-hidden="true">Admixture</span></div></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
 {warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
-def render_html(result, language='pt'):
+def render_html(result, language='pt', show_references=True):
     from copy import deepcopy
     view=deepcopy(result)
     view['warnings']=[translate(w,language) for w in result['warnings']]
-    return html_translation(_render_html_pt(view,language),language,protected=[result['name']])
+    return html_translation(_render_html_pt(view,language,show_references=show_references),language,protected=[result['name']])
 
 
-def save_png(result,path,language='pt'):
+def save_png(result,path,language='pt',show_references=True):
     t=lambda text:translate(text,language)
     import textwrap
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
-    from matplotlib.offsetbox import TextArea, HPacker, AnnotationBbox
+    from matplotlib.offsetbox import TextArea, AnnotationBbox
     # Absolute row positions in inches keep long names and many sections legible.
     entries=[]
     for section,color,rows,total in report_sections(result):
@@ -709,14 +708,12 @@ def save_png(result,path,language='pt'):
     unavailable_lines=[]
     for item in result.get('unavailable_references',[]):
         unavailable_lines.extend(textwrap.wrap(t(item['label'])+': '+t(item['reason']),width=110))
-    height=start_y+.15+sum(.64 if x[0]=='band' else 1.05 for x in entries)+.25*len(unavailable_lines)
+    row_height=1.05 if show_references else .68
+    height=start_y+.15+sum(.64 if x[0]=='band' else row_height for x in entries)+.25*len(unavailable_lines)
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
-    wordmark=HPacker(children=[
-        TextArea('y',textprops=dict(color=BRAND_YELLOW,fontsize=22,weight='bold')),
-        TextArea('Admixture',textprops=dict(color=BRAND_GREEN,fontsize=22,weight='bold')),
-    ],align='baseline',pad=0,sep=0)
+    wordmark=TextArea('yAdmixture',textprops=dict(color=BRAND_PURPLE,fontsize=22,weight='bold'))
     ax.add_artist(AnnotationBbox(wordmark,(9.55,.45),xycoords='data',
         box_alignment=(1,1),frameon=False,pad=0))
     ax.text(.45,.45,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
@@ -729,26 +726,30 @@ def save_png(result,path,language='pt'):
             ax.text(9.55,y+.32,percent(val,language),fontsize=18,weight='bold',color='white',va='center',ha='right');y+=.64
         else:
             label='\n'.join(textwrap.wrap(t(obj['source']),width=48))
-            ax.scatter([.57],[y+.28],s=65,color=color)
-            ax.text(.9,y+.16,label,fontsize=13,weight='bold',color=ink,va='top')
-            ax.text(9.55,y+.16,percent(val,language),fontsize=17,weight='bold',color=ink,va='top',ha='right')
-            desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
-            ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
-            ax.plot([.9,9.55],[y+1.01,y+1.01],color='#e1e5eb',lw=.8);y+=1.05
+            text_y=y+.16 if show_references else y+row_height/2
+            valign='top' if show_references else 'center'
+            ax.scatter([.57],[y+.28 if show_references else y+row_height/2],s=65,color=color)
+            ax.text(.9,text_y,label,fontsize=13,weight='bold',color=ink,va=valign)
+            ax.text(9.55,text_y,percent(val,language),fontsize=17,weight='bold',color=ink,va=valign,ha='right')
+            if show_references:
+                desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
+                ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
+            ax.plot([.9,9.55],[y+row_height-.04,y+row_height-.04],color='#e1e5eb',lw=.8);y+=row_height
     for line in unavailable_lines:
         ax.text(.45,y+.1,line,fontsize=9,color=gray,va='top');y+=.25
     fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
 
 def export_result(result, folder,language='pt'):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
-    (folder/'relatorio.html').write_text(render_html(result,language=language),encoding='utf-8')
+    (folder/'relatorio.html').write_text(render_html(result,language=language,show_references=False),encoding='utf-8')
     (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD,trace_label=translate('Trace',language))),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(report_rows(result),columns=['source','section','report_section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
+    frame['section']=frame['section'].map(lambda section:translate(section,language))
     frame['report_section']=frame['report_section'].map(lambda section:translate(section,language))
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
-    save_png(result,folder/'ancestralidade.png',language=language)
+    save_png(result,folder/'ancestralidade.png',language=language,show_references=False)
     archive=folder.parent/(folder.name+'.zip')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(folder.iterdir()):

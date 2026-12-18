@@ -27,6 +27,6 @@ class PortugueseTraceTests(unittest.TestCase):
      self.assertEqual(data['display_policy']['trace_label'],label)
      records=list(csv.DictReader(io.StringIO(z.read('percentuais.csv').decode())))
      trace=next(r for r in records if r['source']=='Judeu Ashkenazi')
-     self.assertEqual(trace['report_section'],label);self.assertEqual(trace['section'],'Europeu')
+     self.assertEqual(trace['report_section'],label);self.assertEqual(trace['section'],translate('Europeu',lang))
      self.assertEqual(float(trace['percent']),.4)
   self.assertEqual(result,original)
