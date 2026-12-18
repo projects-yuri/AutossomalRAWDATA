@@ -27,7 +27,7 @@ class NativeSenegambiaTests(unittest.TestCase):
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in west['populations']),8)
    self.assertEqual(sum(MANDENKA_SUBSET in s['populations'] for s in sources),1)
    self.assertFalse(any('ful' in x.lower() for s in sources for x in s['populations']))
-   self.assertEqual(next(s for s in sources if s['label']=='Judeu Ashkenazi')['populations'],['Jew_Ashkenazi_Restricted4.HO'] if name=='Brasil - Imigrantes Supercontrolados (experimental)' else ['Jew_Ashkenazi.HO'])
+   self.assertEqual(next(s for s in sources if s['label']=='Judeu Ashkenazi')['populations'],['Jew_Ashkenazi_Restricted1.HO'] if name=='Brasil - Imigrantes Supercontrolados (experimental)' else ['Jew_Ashkenazi.HO'])
 
  def test_known_previous_recipes_migrate_and_custom_native_population_is_preserved(self):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v121_historico.json').read_text())['models']

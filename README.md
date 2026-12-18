@@ -40,7 +40,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Alemanha/Central 32, Itália 7, Eslavos/Polacos 26; sem França |
 | Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Alemanha/Central 14, Itália 7, Eslavos/Polacos 4; sem França |
 | Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
-| Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha/Central 6, Itália 4, Eslavos/Polacos 2; Ashkenazi 4; sem França |
+| Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha 4, Itália 4, Eslavos/Polacos 1; Ashkenazi 1; sem França |
 
 São cinco opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem nas cinco. Os nomes
@@ -978,3 +978,27 @@ promessa de subclados novos para o mesmo RAW GRCh37. O cálculo autossômico e a
 leitura materna continuam exigindo GRCh37. Cabeçalhos explicitamente GRCh38
 ativam o mapeamento paterno; declarações contraditórias são rejeitadas. O JSON
 registra build de entrada, posições aproveitadas, desconhecidas e incompatíveis.
+
+### Modelo 5 mais restrito e cabeçalho compacto (v1.27.1)
+
+O quinto modelo agora usa uma referência Ashkenazi, os quatro alemães já
+controlados (sem os dois tchecos) e uma referência polonesa (sem Lviv).
+A Itália permanece exatamente em quatro referências: duas da Lombardia e duas
+da Campânia. Os modelos 1–4 e as demais fontes do modelo 5 foram preservados.
+A amostra Ashkenazi é a primeira da mesma ordenação pública por SHA-256 usada
+na versão 1.27.0; não foi escolhida para obter um percentual menor. O novo
+subconjunto foi recontado no BED público e verificado contra a coorte completa.
+
+Sem o complemento tcheco, a cobertura obrigatória da fonte Alemanha fica
+restrita aos SNPs observados nas referências alemãs. O número de SNPs comuns
+pode cair. As coortes de uma pessoa têm frequências especialmente instáveis;
+os alertas de ajuste e metadados completos continuam nos resultados.
+
+O cabeçalho visual de HTML e PNG agora contém somente o nome e a linha em
+negrito dos haplogrupos. Foram retirados a marca com “modelo exploratório”, a
+frase de composição e a linha de SNPs/autossomos/HMM. Os metadados de método
+e cobertura continuam no JSON. O espaçamento da imagem foi compactado.
+
+Configurações e sessões da versão 1.27.0 que correspondam exatamente ao antigo
+modelo 5 migram para o novo; escolhas de populações personalizadas são mantidas.
+A receita anterior fica em `referencias/modelo_v1270_historico.json`.

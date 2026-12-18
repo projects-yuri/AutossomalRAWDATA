@@ -716,6 +716,17 @@
     "selection_reason": "Explicit sensitivity control, not independent quality exclusion or validated ancestry refinement"
   },
   {
+    "id": "Jew_Ashkenazi_Restricted1.HO",
+    "label": "Ashkenazi — subamostra fixa experimental (1)",
+    "region": "Europeu",
+    "n": 1,
+    "subset_of": "Jew_Ashkenazi.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "c1525f67ed0e16081ed906b54129dbbefe9734795bdf2ddd3cb8b35e01f99b4a"
+  },
+  {
     "id": "Jew_Ashkenazi_Restricted4.HO",
     "label": "Ashkenazi — subamostra fixa experimental (4)",
     "region": "Europeu",

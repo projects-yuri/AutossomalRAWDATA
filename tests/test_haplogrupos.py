@@ -124,6 +124,9 @@ class HaplogroupTests(unittest.TestCase):
             page = render_html(result, language)
             paternal_label='Paternal Haplogroup' if language=='en' else 'Haplogrupo paterno'
             maternal_label='Maternal Haplogroup' if language=='en' else 'Haplogrupo materno'
+            from i18n import translate
+            for removed in ['Ancestralidade Aberta · modelo exploratório','Composição estimada com as referências selecionadas','SNPs','HMM diploide']:
+                self.assertNotIn(translate(removed,language),page)
             self.assertIn('K &lt;script&gt;', page)
             self.assertLess(page.index('</h1>'), page.index(paternal_label+':'))
             self.assertIn(maternal_label+': H', page)
@@ -133,6 +136,7 @@ class HaplogroupTests(unittest.TestCase):
                 save_png(result, Path(temp)/'report.png', 'en')
                 labels = [str(call.args[3]) for call in text.call_args_list]
                 self.assertTrue(any('Paternal Haplogroup:' in s and 'Maternal Haplogroup: H' in s for s in labels))
+                self.assertFalse(any('exploratory' in label or 'SNPs' in label or 'Composition estimated' in label for label in labels))
                 header = next(c for c in text.call_args_list if 'Paternal Haplogroup:' in str(c.args[3]))
                 self.assertEqual(header.kwargs['weight'], 'bold')
         self.assertEqual(json.loads(json.dumps(result))['haplogroups']['maternal']['haplogroup'], 'H')

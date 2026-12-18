@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.26.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.27.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.27.0'
+VERSION = '1.27.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -94,10 +94,10 @@ BRAZIL_CONTROLLED = 'Brasil - Imigrantes Controlados'
 BRAZIL_OUTLIERS = 'Amostras imigrantes controladas (Outlier Brasileiros)'
 BRAZIL_RESTRICTED = 'Brasil - Imigrantes Supercontrolados (experimental)'
 RESTRICTED_IMMIGRANT_POPULATIONS = {
-    'Alemanha & Europa Central': ['German_Controlled4_GSE73996', 'Czech_Restricted2.HO'],
+    'Alemanha & Europa Central': ['German_Controlled4_GSE73996'],
     'Península Itálica & Mediterrâneo': ['Italian_Lombardy_Fixed2.HO', 'Italian_Campania_Fixed2.HO'],
-    'Povos Eslavos & Polacos': ['Polish.DG', 'Ukrainian_Lviv_Restricted1.HO'],
-    'Judeu Ashkenazi': ['Jew_Ashkenazi_Restricted4.HO'],
+    'Povos Eslavos & Polacos': ['Polish.DG'],
+    'Judeu Ashkenazi': ['Jew_Ashkenazi_Restricted1.HO'],
 }
 CONTROLLED_GERMAN_POPULATION = 'German_Controlled4_GSE73996'
 CONTROLLED_IMMIGRANT_POPULATIONS = {
@@ -159,7 +159,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Há cinco modelos. França aparece somente em Amostras imigrantes controladas (Outlier Brasileiros), baseado no modelo 3 com nove referências da Bretanha francesa. O modelo 5, Imigrantes Supercontrolados, usa coortes fixas menores: Itália 4, Alemanha/Europa Central 6, eslavos/poloneses 2 e Ashkenazi 4. Mantém 220 ibéricos e as demais fontes do modelo 3. É um controle experimental: menos referências não garante percentuais menores nem maior exatidão. Os modelos não datam ancestrais nem detectam outliers automaticamente.'
+LATAM_REFERENCE_NOTE = 'Há cinco modelos. França aparece somente em Amostras imigrantes controladas (Outlier Brasileiros), baseado no modelo 3 com nove referências da Bretanha francesa. O modelo 5, Imigrantes Supercontrolados, usa Itália 4, Alemanha 4 (sem complemento tcheco), eslavos/poloneses 1 e Ashkenazi 1. Mantém 220 ibéricos e as demais fontes do modelo 3. É um controle experimental: menos referências não garante percentuais menores nem maior exatidão. Os modelos não datam ancestrais nem detectam outliers automaticamente.'
 
 
 
@@ -204,8 +204,6 @@ def presets(catalog):
         if src['label'] in RESTRICTED_IMMIGRANT_POPULATIONS:
             src['populations']=RESTRICTED_IMMIGRANT_POPULATIONS[src['label']].copy()
             src.pop('optional_populations',None)
-            if src['label']=='Alemanha & Europa Central':
-                src['optional_populations']=[CONTROLLED_GERMAN_POPULATION]
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted}
     available={p['id'] for p in catalog}
     for sources in models.values():
@@ -614,7 +612,8 @@ def reference_description(row, result,language='pt'):
             text+=' · '+translate('Afinidade de referência; pode se sobrepor a ibéricos e mediterrâneos. Não confirma ancestralidade Ashkenazi.',language)
     if detail['label']==FRENCH_LABEL:
         text+=' · '+translate('Referência regional da Bretanha francesa; não representa toda a França.',language)
-    return f"{detail['n']} referências · {text}"
+    template='{v0} referência · {v1}' if detail['n']==1 else '{v0} referências · {v1}'
+    return translate(template,language,v0=detail['n'],v1=text)
 
 def percent(value,language='pt'):
     if value < DISPLAY_THRESHOLD:
@@ -660,14 +659,13 @@ def _render_html_pt(result,language='pt'):
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(result['name'])} · Ancestralidade Aberta</title><style>
 .aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
-.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-badge{{font-size:12px;letter-spacing:1.5px;color:#607084;text-transform:uppercase}}
+.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
 .aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
 .aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
 @media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
-</style><article class="aa-report"><header class="aa-head"><div class="aa-badge">Ancestralidade Aberta · modelo exploratório</div>
-<h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p><p>Composição estimada com as referências selecionadas</p>
-<p>{result['qc']['n_snps']:,} SNPs · {result['qc']['n_chromosomes']} autossomos · HMM diploide</p></header>
+</style><article class="aa-report"><header class="aa-head">
+<h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
 {warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
 def render_html(result, language='pt'):
@@ -694,7 +692,7 @@ def save_png(result,path,language='pt'):
     title_lines=max(1,len(title.splitlines()))
     haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=88))
     haplo_height=.26*len(haplo_lines.splitlines())
-    start_y=2.0+.4*(title_lines-1)+haplo_height+.12
+    start_y=1.05+.4*(title_lines-1)+haplo_height+.35
     unavailable_lines=[]
     for item in result.get('unavailable_references',[]):
         unavailable_lines.extend(textwrap.wrap(t(item['label'])+': '+t(item['reason']),width=110))
@@ -702,10 +700,8 @@ def save_png(result,path,language='pt'):
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
-    ax.text(.45,.45,t('Ancestralidade Aberta · modelo exploratório'),fontsize=10,color=gray,va='top')
-    ax.text(.45,.85,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
-    ax.text(.45,1.45+.4*(title_lines-1),haplo_lines,fontsize=10,weight='bold',color=ink,va='top',linespacing=1.3)
-    ax.text(.45,1.45+.4*(title_lines-1)+haplo_height+.12,translate('{v0} SNPs · {v1} autossomos · referências selecionadas',language,v0=f"{result['qc']['n_snps']:,}",v1=result['qc']['n_chromosomes']),fontsize=11,color=gray,va='top')
+    ax.text(.45,.45,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
+    ax.text(.45,1.05+.4*(title_lines-1),haplo_lines,fontsize=10,weight='bold',color=ink,va='top',linespacing=1.3)
     y=start_y
     for kind,obj,color,val in entries:
         if kind=='band':

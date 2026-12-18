@@ -16,7 +16,7 @@ class RestrictedModelTests(unittest.TestCase):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v1261_historico.json').read_text())['models']
   self.assertEqual(list(p.models)[:4],list(old))
   for name,sources in old.items():self.assertEqual(p.models[name],sources)
-  changed={'Península Itálica & Mediterrâneo':4,'Alemanha & Europa Central':6,'Povos Eslavos & Polacos':2,'Judeu Ashkenazi':4}
+  changed={'Península Itálica & Mediterrâneo':4,'Alemanha & Europa Central':4,'Povos Eslavos & Polacos':1,'Judeu Ashkenazi':1}
   baseline={s['label']:s for s in p.models[BRAZIL_CONTROLLED]}
   for src in p.models[BRAZIL_RESTRICTED]:
    if src['label'] in changed:self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in src['populations']),changed[src['label']])
@@ -53,3 +53,19 @@ class RestrictedModelTests(unittest.TestCase):
   for locale in ['en','es','pt']:
    at.selectbox(key='language').select(locale).run();self.assertFalse(at.exception)
    self.assertEqual(at.session_state.sources,p.models[BRAZIL_RESTRICTED])
+ def test_v1270_saved_and_cached_defaults_migrate_but_custom_populations_survive(self):
+  from modelos import migrate_preset_sources
+  from streamlit.testing.v1 import AppTest
+  p=self.panel;previous=json.loads((ROOT/'referencias/modelo_v1270_historico.json').read_text())['models']
+  for name in list(p.models)[:4]:self.assertEqual(p.models[name],previous[name])
+  old=deepcopy(previous[BRAZIL_RESTRICTED]);expected=p.models[BRAZIL_RESTRICTED]
+  self.assertEqual(validate_config(p,dict(version='1.27.0',sources=old))['sources'],expected)
+  self.assertEqual(migrate_preset_sources(p,old,BRAZIL_RESTRICTED,'1.27.0'),expected)
+  self.assertEqual(old,previous[BRAZIL_RESTRICTED])
+  self.assertEqual(next(s for s in old if s['label']=='Península Itálica & Mediterrâneo'),next(s for s in expected if s['label']=='Península Itálica & Mediterrâneo'))
+  custom=deepcopy(old);next(s for s in custom if s['label']=='Península Itálica & Mediterrâneo')['populations']=['Italian_Lombardy.HO']
+  self.assertEqual(validate_config(p,dict(version='1.27.0',sources=custom))['sources'],custom)
+  at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
+  at.session_state.sources=old;at.session_state.preset=BRAZIL_RESTRICTED;at.session_state.model_version='1.27.0'
+  at.run();self.assertFalse(at.exception);self.assertEqual(at.session_state.sources,expected)
+  self.assertEqual(at.session_state.model_version,VERSION)

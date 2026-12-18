@@ -1,14 +1,14 @@
 {
-  "version": "1.27.0",
+  "version": "1.27.1",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2705,
-  "n_populations": 213,
+  "n_individuals": 2706,
+  "n_populations": 214,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "113d0a80e4468124ac884ceb8499323c388a66d6ca7d2b843cd5a7484438a067",
+  "panel_sha256": "0e59c061ee5c728b8c39a14b00165162f5e90c75c1f652a8643c8367f8df2536",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -584,6 +584,13 @@
         "n": 4,
         "parent_counts_verified": true,
         "selected_ids_sha256": "2e4178e4c6c9bd9577011b4dc2425941524e1899c8800bc1b3fb390d22659a68"
+      },
+      {
+        "id": "Jew_Ashkenazi_Restricted1.HO",
+        "subset_of": "Jew_Ashkenazi.HO",
+        "n": 1,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "c1525f67ed0e16081ed906b54129dbbefe9734795bdf2ddd3cb8b35e01f99b4a"
       }
     ],
     "note": "Alternative views of existing participants; not new independent references. Experimental sensitivity preset, not validated calibration. Smaller n does not guarantee smaller coefficients."
