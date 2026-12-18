@@ -1,4 +1,4 @@
-# Autossomal RAWDATA · Ancestralidade Aberta
+# yAdmixture · Ancestralidade autossômica e haplogrupos
 
 Na versão 1.24.1, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
@@ -1059,3 +1059,11 @@ A linha dos haplogrupos usa 22 px no HTML e 20 px em telas pequenas, com
 negrito e contraste escuro. O PNG passa de 10 para 14 pt, com quebra de linha
 e altura do cabeçalho ajustadas para evitar sobreposição. As referências,
 os cálculos, os seis modelos e os percentuais permanecem iguais.
+
+### Marca yAdmixture no cabeçalho (v1.30.0)
+
+O cabeçalho do relatório HTML/PNG exibe **yAdmixture** no canto superior direito:
+`y` amarelo (`#F2C300`) e `Admixture` verde (`#16834A`). O nome ocupa a coluna
+esquerda e os haplogrupos mantêm a linha inteira abaixo. No HTML, a marca se
+adapta a telas pequenas; no PNG, nomes longos quebram antes da área da marca.
+O título da página passa a yAdmixture. As referências e os cálculos não mudaram.

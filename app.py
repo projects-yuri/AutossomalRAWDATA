@@ -14,7 +14,7 @@ from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
-st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
+st.set_page_config(page_title='yAdmixture · Ancestralidade', page_icon='🧬', layout='wide')
 
 @st.cache_resource(show_spinner='Carregando referências…')
 def load_panel(version):

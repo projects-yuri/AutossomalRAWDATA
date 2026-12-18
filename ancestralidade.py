@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.29.1: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.30.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,9 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.29.1'
+VERSION = '1.30.0'
+BRAND_YELLOW = '#F2C300'
+BRAND_GREEN = '#16834A'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -667,15 +669,15 @@ def _render_html_pt(result,language='pt'):
     unavailable=''.join(f'<p><strong>{esc(translate(x["label"],language))}</strong>: {esc(translate(x["reason"],language))}</p>' for x in result.get('unavailable_references',[]))
     unavailable_box=f'<div class="aa-notice">{unavailable}</div>' if unavailable else ''
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(result['name'])} · Ancestralidade Aberta</title><style>
+<title>{esc(result['name'])} · yAdmixture</title><style>
 .aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
-.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
+.aa-head{{padding:36px 38px 28px}}.aa-head-top{{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}}.aa-head-top h1{{flex:1;min-width:0;overflow-wrap:anywhere}}.aa-brand{{display:inline-flex;flex:none;white-space:nowrap;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.8px;margin-top:6px}}.aa-brand-y{{color:{BRAND_YELLOW}}}.aa-brand-word{{color:{BRAND_GREEN}}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
 .aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
 .aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
-@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-head .aa-haplogroups{{font-size:20px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
+@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-head-top{{gap:16px}}.aa-brand{{font-size:24px;margin-top:4px}}.aa-head .aa-haplogroups{{font-size:20px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
 </style><article class="aa-report"><header class="aa-head">
-<h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
+<div class="aa-head-top"><h1>{esc(result['name'])}</h1><div class="aa-brand" role="img" aria-label="yAdmixture"><span class="aa-brand-y" aria-hidden="true">y</span><span class="aa-brand-word" aria-hidden="true">Admixture</span></div></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
 {warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
 def render_html(result, language='pt'):
@@ -692,13 +694,14 @@ def save_png(result,path,language='pt'):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
+    from matplotlib.offsetbox import TextArea, HPacker, AnnotationBbox
     # Absolute row positions in inches keep long names and many sections legible.
     entries=[]
     for section,color,rows,total in report_sections(result):
         entries.append(('band',section,color,total))
         for r in rows:
             entries.append(('row',r,color,r['percent']))
-    title='\n'.join(textwrap.wrap(result['name'],width=45))
+    title='\n'.join(textwrap.wrap(result['name'],width=30))
     title_lines=max(1,len(title.splitlines()))
     haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=68))
     haplo_height=.34*len(haplo_lines.splitlines())
@@ -710,6 +713,12 @@ def save_png(result,path,language='pt'):
     fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
+    wordmark=HPacker(children=[
+        TextArea('y',textprops=dict(color=BRAND_YELLOW,fontsize=22,weight='bold')),
+        TextArea('Admixture',textprops=dict(color=BRAND_GREEN,fontsize=22,weight='bold')),
+    ],align='baseline',pad=0,sep=0)
+    ax.add_artist(AnnotationBbox(wordmark,(9.55,.45),xycoords='data',
+        box_alignment=(1,1),frameon=False,pad=0))
     ax.text(.45,.45,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
     ax.text(.45,1.05+.4*(title_lines-1),haplo_lines,fontsize=14,weight='bold',color=ink,va='top',linespacing=1.3)
     y=start_y
