@@ -37,11 +37,12 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Modelo pronto | Península Ibérica | Fontes francesas, italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
 | Brasil - Sem Amostras de Imigrantes Recentes | Península Ibérica: 220 referências em uma fonte única | Excluídas |
-| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | França 9, Alemanha/Central 32, Itália 7, Eslavos/Polacos 26 |
-| Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | França 9, Alemanha/Central 14, Itália 7, Eslavos/Polacos 4 |
+| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Alemanha/Central 32, Itália 7, Eslavos/Polacos 26; sem França |
+| Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Alemanha/Central 14, Itália 7, Eslavos/Polacos 4; sem França |
+| Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
 
-São as três opções prontas. As fontes africanas, indígenas, Ashkenazi,
-Norte da África e o grupo sefardita combinado permanecem nas três. Os nomes
+São as quatro opções prontas. As fontes africanas, indígenas, Ashkenazi,
+Norte da África e o grupo sefardita combinado permanecem nas quatro. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
 **Judeu Sefardita — MENA & Europa:** o modelo sem imigrantes usa um grupo
@@ -61,7 +62,7 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | Península Ibérica | Sem imigrantes e controlados: **n=220** (189 continentais + 31 baleares); com imigrantes recentes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
 | Ibéricos Atlânticos — Açores & Madeira | Nome reservado, sem fonte ativa nos modelos prontos | Canários não são reclassificados como açorianos/madeirenses; não recebe percentual |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
-| França | Bretanha francesa (`French_Brittany.HO`); **n=9**, nos modelos 2 e 3 | Referência regional, não representante de toda a França; maior diferenciação das referências alemãs nesta auditoria, sem garantia de separação genealógica |
+| França | Bretanha francesa (`French_Brittany.HO`); **n=9**, somente no modelo Outlier Brasileiros | Referência regional, não representante de toda a França; o modelo não detecta outliers automaticamente |
 | Península Itálica & Mediterrâneo | Lombardia (3) e Campânia (4); **n=7**, nos modelos 2 e 3 | Conjunto restrito; as alternativas ampliadas ficam nos diagnósticos, sem teto percentual |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
 | Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
@@ -921,3 +922,16 @@ colunas experimentais reconstrói o painel original byte por byte em ordem C.
 Em português, os cabeçalhos passam a **Haplogrupo paterno** e
 **Haplogrupo materno**, em negrito, no HTML e na imagem. Inglês e espanhol
 recebem seus próprios rótulos; a estrutura de dados dos haplogrupos é mantida.
+
+### França em modelo separado (v1.26.1)
+
+O quarto modelo, **Amostras imigrantes controladas (Outlier Brasileiros)**,
+é a cópia exata do modelo 3 da v1.26.0, com França. Nos modelos 2 e 3, apenas
+a fonte França foi removida. O modelo 1, as demais fontes dos modelos 2/3,
+as referências Ashkenazi e italianas, os parâmetros e o painel de contagens
+permanecem iguais. O nome do novo modelo não implementa detecção automática
+de outliers.
+
+`modelo_v1260_historico.json` registra as receitas anteriores. Sessões
+reconhecidas dos modelos 2/3 são migradas pela seleção do preset; escolhas
+personalizadas e configurações explicitamente importadas continuam editáveis.

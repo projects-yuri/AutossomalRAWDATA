@@ -254,3 +254,14 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     if signature(updated)==signature(expected):
         updated=deepcopy(panel.models[BRAZIL_NO_RECENT])
     return _upgrade_france_presets(panel,updated,previous_version)
+
+
+def migrate_preset_sources(panel,sources,preset,previous_version):
+    """Move only exact former defaults; preserve explicitly customized models."""
+    from ancestralidade import BRAZIL_RECENT,BRAZIL_CONTROLLED
+    path=panel.folder/'modelo_v1260_historico.json'
+    if previous_version=='1.26.0' and preset in (BRAZIL_RECENT,BRAZIL_CONTROLLED) and path.exists():
+        previous=json.loads(path.read_text())['models'][preset]
+        if {s['label']:s for s in sources}=={s['label']:s for s in previous}:
+            return deepcopy(panel.models[preset])
+    return refresh_latam_sources(panel,sources,previous_version=previous_version)

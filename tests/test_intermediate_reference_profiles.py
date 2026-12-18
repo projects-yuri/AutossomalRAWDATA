@@ -41,7 +41,7 @@ class IntermediateReferenceProfileTests(unittest.TestCase):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v123_historico.json').read_text())['models']
   for name,src in p.models.items():
    self.assertEqual(validate_config(p,dict(sources=src))['sources'],src)
-   self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],src)
+   if name in old:self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],src)
   custom=deepcopy(p.models[BRAZIL_NO_RECENT]);next(s for s in custom if s['label']=='Norte da África')['populations']=['Mozabite.HO']
   self.assertEqual(validate_config(p,dict(sources=custom))['sources'],custom)
  def test_intermediate_diagnostics_include_compact_broad_and_original_cohort(self):

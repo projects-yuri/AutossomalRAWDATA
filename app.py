@@ -4,8 +4,8 @@ from copy import deepcopy
 import json
 import pandas as pd
 import streamlit as st
-from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
-from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
+from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
@@ -47,7 +47,7 @@ def initialize(panel):
         elif retired in ('Norte da África','Oriente Médio — experimental'):
             replace_sources(panel.models[st.session_state.preset])
     if st.session_state.get('model_version') != VERSION:
-        updated = refresh_latam_sources(panel, st.session_state.sources, previous_version=st.session_state.get('model_version'))
+        updated = migrate_preset_sources(panel, st.session_state.sources, st.session_state.get('preset',BRAZIL_NO_RECENT), st.session_state.get('model_version'))
         if updated != st.session_state.sources:
             st.session_state.sources = updated
             st.session_state.editor_epoch += 1
@@ -168,7 +168,7 @@ def app():
                     st.rerun()
                 except ValueError as e:
                     st.error(t(str(e)))
-        if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED):
+        if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS):
             st.info(t(LATAM_REFERENCE_NOTE))
         if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                 s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):

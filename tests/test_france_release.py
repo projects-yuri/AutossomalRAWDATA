@@ -4,8 +4,8 @@ from pathlib import Path
 import hashlib,io,json,unittest
 import numpy as np
 
-from ancestralidade import Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,VERSION
-from modelos import validate_config
+from ancestralidade import Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,VERSION
+from modelos import validate_config,migrate_preset_sources
 from haplogrupos import haplogroup_line
 from controle_ashkenazi import ASH_POPULATION,ASH_OMISSION_POPULATION
 
@@ -15,17 +15,24 @@ class FranceReleaseTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
-    def test_models_two_three_have_separate_brittany_and_restricted_italy(self):
+    def test_france_only_in_fourth_model_and_other_sources_unchanged(self):
         p=self.panel
+        previous=json.loads((ROOT/'referencias/modelo_v1260_historico.json').read_text())['models']
+        self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS])
+        self.assertEqual(p.models[BRAZIL_NO_RECENT],previous[BRAZIL_NO_RECENT])
         self.assertFalse(any(s['label']=='França' for s in p.models[BRAZIL_NO_RECENT]))
         for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
             groups={s['label']:s for s in p.models[name]}
-            self.assertEqual(len(groups),15)
-            self.assertEqual(groups['França']['populations'],['French_Brittany.HO'])
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['França']['populations']),9)
-            self.assertFalse(set(groups['França']['populations']) & set(groups['Alemanha & Europa Central']['populations']))
+            self.assertEqual(len(groups),14)
+            self.assertNotIn('França',groups)
+            self.assertEqual(p.models[name],[s for s in previous[name] if s['label']!='França'])
             self.assertEqual(groups['Península Itálica & Mediterrâneo']['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])
             self.assertEqual(groups['Judeu Ashkenazi']['populations'],[ASH_POPULATION])
+        self.assertEqual(p.models[BRAZIL_OUTLIERS],previous[BRAZIL_CONTROLLED])
+        groups={s['label']:s for s in p.models[BRAZIL_OUTLIERS]}
+        self.assertEqual(groups['França']['populations'],['French_Brittany.HO'])
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['França']['populations']),9)
+        self.assertFalse(set(groups['França']['populations']) & set(groups['Alemanha & Europa Central']['populations']))
 
     def test_previous_presets_migrate_but_explicit_current_edits_survive(self):
         p=self.panel;old=json.loads((ROOT/'referencias/modelo_v1252_historico.json').read_text())
@@ -33,8 +40,36 @@ class FranceReleaseTests(unittest.TestCase):
             self.assertEqual(validate_config(p,dict(version='1.25.2',sources=old['models'][name]))['sources'],p.models[name])
             current=[deepcopy(s) for s in p.models[name] if s['label']!='França']
             self.assertEqual(validate_config(p,dict(version=VERSION,sources=current))['sources'],current)
-            custom=deepcopy(p.models[name]);next(s for s in custom if s['label']=='França')['populations']=['French.HO']
+            custom=deepcopy(p.models[BRAZIL_OUTLIERS]);next(s for s in custom if s['label']=='França')['populations']=['French.HO']
             self.assertEqual(validate_config(p,dict(version=VERSION,sources=custom))['sources'],custom)
+
+    def test_named_cached_presets_remove_only_france_and_preserve_custom_choices(self):
+        p=self.panel;previous=json.loads((ROOT/'referencias/modelo_v1260_historico.json').read_text())['models']
+        for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
+            old=deepcopy(previous[name])
+            self.assertEqual(migrate_preset_sources(p,old,name,'1.26.0'),p.models[name])
+            self.assertEqual(old,previous[name])
+            custom=deepcopy(old);next(s for s in custom if s['label']=='França')['populations']=['French.HO']
+            self.assertEqual(migrate_preset_sources(p,custom,name,'1.26.0'),custom)
+
+    def test_ui_selects_fourth_model_and_migrates_cached_controlled_preset(self):
+        from streamlit.testing.v1 import AppTest
+        p=self.panel
+        previous=json.loads((ROOT/'referencias/modelo_v1260_historico.json').read_text())['models']
+        at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30)
+        at.session_state.sources=deepcopy(previous[BRAZIL_CONTROLLED])
+        at.session_state.preset=BRAZIL_CONTROLLED
+        at.session_state.model_version='1.26.0'
+        at.run();self.assertFalse(at.exception)
+        self.assertEqual(at.session_state.sources,p.models[BRAZIL_CONTROLLED])
+        for name in [BRAZIL_OUTLIERS,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS]:
+            at.selectbox(key='preset').select(name).run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state.sources,p.models[name])
+        for lang in ['en','es','pt']:
+            at.selectbox(key='language').select(lang).run()
+            self.assertFalse(at.exception)
+            self.assertEqual(at.session_state.sources,p.models[BRAZIL_OUTLIERS])
 
     def test_omission_is_a_real_subset_and_original_panel_reconstructs_exactly(self):
         p=self.panel;j=p.index[ASH_OMISSION_POPULATION];i=p.index[ASH_POPULATION]

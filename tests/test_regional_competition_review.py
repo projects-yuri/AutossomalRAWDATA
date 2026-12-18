@@ -26,7 +26,7 @@ class RegionalCompetitionReviewTests(unittest.TestCase):
    self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
    self.assertEqual(group['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
-   self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],sources)
+   if name in old:self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],sources)
  def test_senegambia_controls_do_not_mutate_main_sources(self):
   p=self.panel;src=next(iter(p.models.values()));original=deepcopy(src)
   variants=senegambia_variants(src);self.assertEqual(len(variants),4)

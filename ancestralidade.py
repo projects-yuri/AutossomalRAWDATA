@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.26.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.26.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.26.0'
+VERSION = '1.26.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -91,6 +91,7 @@ SEPHARDIC_IBERIA_REASON = 'Não estimado: faltam referências autossômicas sefa
 BRAZIL_NO_RECENT = 'Brasil - Sem Amostras de Imigrantes Recentes'
 BRAZIL_RECENT = 'Brasil - Amostra com Imigrantes Recentes'
 BRAZIL_CONTROLLED = 'Brasil - Imigrantes Controlados'
+BRAZIL_OUTLIERS = 'Amostras imigrantes controladas (Outlier Brasileiros)'
 CONTROLLED_GERMAN_POPULATION = 'German_Controlled4_GSE73996'
 CONTROLLED_IMMIGRANT_POPULATIONS = {
     'Alemanha & Europa Central': [CONTROLLED_GERMAN_POPULATION, 'Czech.HO'],
@@ -151,7 +152,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Os modelos 2 e 3 incluem França com nove referências da Bretanha francesa e Itália restrita a Lombardia (3) e Campânia (4). O modelo 1 exclui essas fontes. O modelo 2 usa 20 ibéricos; o modelo 3 mantém 220. As diferenças de referências alemãs e eslavas são preservadas. Ashkenazi usa oito referências no padrão; a omissão de uma delas é um controle experimental opcional, sem percentual garantido. As contagens não limitam percentuais nem datam ancestrais.'
+LATAM_REFERENCE_NOTE = 'Há quatro modelos. França aparece somente em Amostras imigrantes controladas (Outlier Brasileiros), criado a partir do modelo 3 com nove referências da Bretanha francesa. Os modelos 2 e 3 não incluem França; suas demais fontes são mantidas. O novo modelo conserva as mesmas referências italianas, alemãs, eslavas e judaicas do modelo 3. A escolha do modelo não classifica automaticamente uma pessoa como outlier.'
 
 
 
@@ -164,7 +165,6 @@ def presets(catalog):
     latin=[
         source('Península Ibérica',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Alemanha & Europa Central',broad,'Europeu',optional_populations=['German_GSE73996']),
-        source(FRENCH_LABEL,FRENCH_POPULATIONS,'Europeu'),
         source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
         source('Povos Eslavos & Polacos',LATAM_SLAVIC_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
@@ -190,7 +190,9 @@ def presets(catalog):
     for src in without:
         if src['label']==SEPHARDIC_MENA_EUROPE_LABEL:
             src.update(jewish_source(intermediate=True))
-    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled}
+    outliers=deepcopy(controlled)
+    outliers.insert(2,source(FRENCH_LABEL,FRENCH_POPULATIONS,'Europeu'))
+    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]

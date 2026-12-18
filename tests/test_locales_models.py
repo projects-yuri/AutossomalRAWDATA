@@ -16,7 +16,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_requested_model_compositions(self):
   p=self.panel
-  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados'})
+  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)'})
   for sources in p.models.values():p.validate_sources(sources)
   latin=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO'])
@@ -28,7 +28,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_latam_regional_sources_use_actual_references(self):
   p=self.panel;sources=p.models['Brasil - Amostra com Imigrantes Recentes']
-  self.assertEqual(len(sources),15)
+  self.assertEqual(len(sources),14)
   groups={s['label']:s for s in sources}
   self.assertIn('Península Ibérica',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
