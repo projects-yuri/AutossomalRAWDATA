@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.29.0: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.29.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.29.0'
+VERSION = '1.29.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -669,11 +669,11 @@ def _render_html_pt(result,language='pt'):
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(result['name'])} · Ancestralidade Aberta</title><style>
 .aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
-.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}
+.aa-head{{padding:36px 38px 28px}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
 .aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
 .aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
-@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
+@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-head .aa-haplogroups{{font-size:20px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
 </style><article class="aa-report"><header class="aa-head">
 <h1>{esc(result['name'])}</h1><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
 {warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
@@ -700,8 +700,8 @@ def save_png(result,path,language='pt'):
             entries.append(('row',r,color,r['percent']))
     title='\n'.join(textwrap.wrap(result['name'],width=45))
     title_lines=max(1,len(title.splitlines()))
-    haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=88))
-    haplo_height=.26*len(haplo_lines.splitlines())
+    haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=68))
+    haplo_height=.34*len(haplo_lines.splitlines())
     start_y=1.05+.4*(title_lines-1)+haplo_height+.35
     unavailable_lines=[]
     for item in result.get('unavailable_references',[]):
@@ -711,7 +711,7 @@ def save_png(result,path,language='pt'):
     ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     ink='#18283f';gray='#59677c'
     ax.text(.45,.45,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
-    ax.text(.45,1.05+.4*(title_lines-1),haplo_lines,fontsize=10,weight='bold',color=ink,va='top',linespacing=1.3)
+    ax.text(.45,1.05+.4*(title_lines-1),haplo_lines,fontsize=14,weight='bold',color=ink,va='top',linespacing=1.3)
     y=start_y
     for kind,obj,color,val in entries:
         if kind=='band':

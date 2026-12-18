@@ -1052,3 +1052,10 @@ Em português, **Traço** aparece em todos os modelos, interface, HTML, PNG,
 notas e coluna de seção do CSV. Inglês conserva **Trace**. O JSON preserva as
 categorias de origem e identifica a legenda traduzida em `display_policy`.
 A chave interna `Trace`, os limites de 0,01/0,50% e os valores não mudaram.
+
+### Haplogrupos com maior destaque (v1.29.1)
+
+A linha dos haplogrupos usa 22 px no HTML e 20 px em telas pequenas, com
+negrito e contraste escuro. O PNG passa de 10 para 14 pt, com quebra de linha
+e altura do cabeçalho ajustadas para evitar sobreposição. As referências,
+os cálculos, os seis modelos e os percentuais permanecem iguais.
