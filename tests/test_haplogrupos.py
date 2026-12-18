@@ -26,7 +26,7 @@ class HaplogroupTests(unittest.TestCase):
         self.assertIsNone(r['paternal']['haplogroup'])
         self.assertIsNone(r['maternal']['haplogroup'])
         self.assertEqual(estimate_haplogroups('', simulation=True)['maternal']['status'], 'simulation')
-        self.assertEqual(estimate_haplogroups('# genome build 38\n')['paternal']['status'], 'unsupported_build')
+        self.assertEqual(estimate_haplogroups('# genome build 36\n',build='36')['paternal']['status'], 'unsupported_build')
         self.assertIn('Insufficient data', haplogroup_line({}, 'en'))
 
     def test_maternal_competing_h_branches_resolve_only_to_h(self):

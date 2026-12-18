@@ -3,7 +3,8 @@
   "sha256": {
     "y.json.gz": "0d4c5542385ba3f6e85049626a3ad45cd9baae12760841f3ef8feca9f932c325",
     "mt.json.gz": "f1986940bc94c6c002acc6a1f1dba8132efa079cf9818fca00449057a6dbe3b7",
-    "yfull.json.gz": "910183d0112a809af47963cc9ea179bbe6db28a11e073e3d3bae6324e9dbb3b7"
+    "yfull.json.gz": "910183d0112a809af47963cc9ea179bbe6db28a11e073e3d3bae6324e9dbb3b7",
+    "y38.json.gz": "0fd2d81400295c1f75204b784611b4f066196ccdf67c979129c0e3e000568212"
   },
   "expansion": {
     "name": "YFull v14 independent reference",
@@ -16,5 +17,10 @@
     "mt_broad_min_informative_positions": 20,
     "mt_fine_min_informative_positions": 50,
     "mt_ancestry_root": "mt-MRCA"
+  },
+  "paternal_build38": {
+    "mapped_positions": 198158,
+    "source_commit": "063f17e5882a9b85179bac8c229153f57cb51a8f",
+    "method": "one-to-one positions, identical marker name, placement and forward alleles; ambiguous/recurrent mappings excluded; explicit observed alleles only"
   }
 }

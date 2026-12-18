@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib,io,json,unittest
 import numpy as np
 
-from ancestralidade import Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,VERSION
+from ancestralidade import Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,VERSION
 from modelos import validate_config,migrate_preset_sources
 from haplogrupos import haplogroup_line
 from controle_ashkenazi import ASH_POPULATION,ASH_OMISSION_POPULATION
@@ -18,7 +18,7 @@ class FranceReleaseTests(unittest.TestCase):
     def test_france_only_in_fourth_model_and_other_sources_unchanged(self):
         p=self.panel
         previous=json.loads((ROOT/'referencias/modelo_v1260_historico.json').read_text())['models']
-        self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS])
+        self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED])
         self.assertEqual(p.models[BRAZIL_NO_RECENT],previous[BRAZIL_NO_RECENT])
         self.assertFalse(any(s['label']=='França' for s in p.models[BRAZIL_NO_RECENT]))
         for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
@@ -78,8 +78,8 @@ class FranceReleaseTests(unittest.TestCase):
         self.assertTrue(np.all(p.z['called'][:,j]<=p.z['called'][:,i]))
         self.assertTrue(np.all(p.z['ac'][:,j]<=p.z['ac'][:,i]))
         data={k:v.copy() for k,v in p.z.items()}
-        for key in ['ac','called']:data[key]=np.ascontiguousarray(np.delete(data[key],j,axis=1))
-        data['populations']=np.delete(data['populations'],j)
+        for key in ['ac','called']:data[key]=np.ascontiguousarray(np.delete(data[key],[j]+[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']],axis=1))
+        data['populations']=np.delete(data['populations'],[j]+[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']])
         content=io.BytesIO();np.savez_compressed(content,**data)
         self.assertEqual(hashlib.sha256(content.getvalue()).hexdigest(),p.manifest['ashkenazi_omission_control']['parent_panel_sha256'])
         sources=deepcopy(p.models[BRAZIL_CONTROLLED]);group=next(s for s in sources if s['label']=='Judeu Ashkenazi')

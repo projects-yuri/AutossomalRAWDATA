@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.26.1'
+VERSION = '1.27.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -92,6 +92,13 @@ BRAZIL_NO_RECENT = 'Brasil - Sem Amostras de Imigrantes Recentes'
 BRAZIL_RECENT = 'Brasil - Amostra com Imigrantes Recentes'
 BRAZIL_CONTROLLED = 'Brasil - Imigrantes Controlados'
 BRAZIL_OUTLIERS = 'Amostras imigrantes controladas (Outlier Brasileiros)'
+BRAZIL_RESTRICTED = 'Brasil - Imigrantes Supercontrolados (experimental)'
+RESTRICTED_IMMIGRANT_POPULATIONS = {
+    'Alemanha & Europa Central': ['German_Controlled4_GSE73996', 'Czech_Restricted2.HO'],
+    'Península Itálica & Mediterrâneo': ['Italian_Lombardy_Fixed2.HO', 'Italian_Campania_Fixed2.HO'],
+    'Povos Eslavos & Polacos': ['Polish.DG', 'Ukrainian_Lviv_Restricted1.HO'],
+    'Judeu Ashkenazi': ['Jew_Ashkenazi_Restricted4.HO'],
+}
 CONTROLLED_GERMAN_POPULATION = 'German_Controlled4_GSE73996'
 CONTROLLED_IMMIGRANT_POPULATIONS = {
     'Alemanha & Europa Central': [CONTROLLED_GERMAN_POPULATION, 'Czech.HO'],
@@ -152,7 +159,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Há quatro modelos. França aparece somente em Amostras imigrantes controladas (Outlier Brasileiros), criado a partir do modelo 3 com nove referências da Bretanha francesa. Os modelos 2 e 3 não incluem França; suas demais fontes são mantidas. O novo modelo conserva as mesmas referências italianas, alemãs, eslavas e judaicas do modelo 3. A escolha do modelo não classifica automaticamente uma pessoa como outlier.'
+LATAM_REFERENCE_NOTE = 'Há cinco modelos. França aparece somente em Amostras imigrantes controladas (Outlier Brasileiros), baseado no modelo 3 com nove referências da Bretanha francesa. O modelo 5, Imigrantes Supercontrolados, usa coortes fixas menores: Itália 4, Alemanha/Europa Central 6, eslavos/poloneses 2 e Ashkenazi 4. Mantém 220 ibéricos e as demais fontes do modelo 3. É um controle experimental: menos referências não garante percentuais menores nem maior exatidão. Os modelos não datam ancestrais nem detectam outliers automaticamente.'
 
 
 
@@ -192,7 +199,14 @@ def presets(catalog):
             src.update(jewish_source(intermediate=True))
     outliers=deepcopy(controlled)
     outliers.insert(2,source(FRENCH_LABEL,FRENCH_POPULATIONS,'Europeu'))
-    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers}
+    restricted=deepcopy(controlled)
+    for src in restricted:
+        if src['label'] in RESTRICTED_IMMIGRANT_POPULATIONS:
+            src['populations']=RESTRICTED_IMMIGRANT_POPULATIONS[src['label']].copy()
+            src.pop('optional_populations',None)
+            if src['label']=='Alemanha & Europa Central':
+                src['optional_populations']=[CONTROLLED_GERMAN_POPULATION]
+    models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted}
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -250,6 +264,16 @@ class Panel:
             parent=self.catalog_by_id[population].get('subset_of')
             if parent in seen:
                 raise ValueError(translate('Uma subamostra e sua população original estão no mesmo modelo: {v0}',v0=population))
+        families={}
+        for population in seen:
+            root=population
+            visited=set()
+            while self.catalog_by_id[root].get('subset_of'):
+                if root in visited:raise ValueError('Ciclo na origem da subamostra.')
+                visited.add(root);root=self.catalog_by_id[root]['subset_of']
+            if root in families:
+                raise ValueError('Uma subamostra e outra vista da mesma população estão no mesmo modelo: '+population)
+            families[root]=population
         return sources
 
     def frequencies(self, sources, coverage=.8):
@@ -581,7 +605,7 @@ def reference_description(row, result,language='pt'):
         text+=f' e mais {len(names)-4} populações'
     if detail['label']==IBERIAN_CANARY_LABEL and all(p.startswith('Canary2018_') for p in detail['populations']):
         text=translate(IBERIAN_ATLANTIC_PARTIAL_NOTE,language)+' · '+text
-    if detail['populations']==LATAM_MEDITERRANEAN_POPULATIONS:
+    if detail['label']=='Península Itálica & Mediterrâneo':
         text+=' · '+translate('Afinidade regional; não comprova origem italiana recente.',language)
     if detail['label']=='Judeu Ashkenazi':
         if result.get('ashkenazi_control'):

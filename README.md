@@ -29,7 +29,7 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 
 ## Painel e modelos incluídos
 
-- **206 populações**, provenientes de **2.679 perfis de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
+- **213 populações/coortes**, provenientes de **2705 entradas de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
@@ -40,9 +40,10 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Alemanha/Central 32, Itália 7, Eslavos/Polacos 26; sem França |
 | Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Alemanha/Central 14, Itália 7, Eslavos/Polacos 4; sem França |
 | Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
+| Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha/Central 6, Itália 4, Eslavos/Polacos 2; Ashkenazi 4; sem França |
 
-São as quatro opções prontas. As fontes africanas, indígenas, Ashkenazi,
-Norte da África e o grupo sefardita combinado permanecem nas quatro. Os nomes
+São cinco opções prontas. As fontes africanas, indígenas, Ashkenazi,
+Norte da África e o grupo sefardita combinado permanecem nas cinco. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
 **Judeu Sefardita — MENA & Europa:** o modelo sem imigrantes usa um grupo
@@ -935,3 +936,45 @@ de outliers.
 `modelo_v1260_historico.json` registra as receitas anteriores. Sessões
 reconhecidas dos modelos 2/3 são migradas pela seleção do preset; escolhas
 personalizadas e configurações explicitamente importadas continuam editáveis.
+
+### Quinta opção e leitura paterna GRCh38 (v1.27.0)
+
+**Brasil - Imigrantes Supercontrolados (experimental)** parte do modelo 3,
+sem França, e usa os seguintes tamanhos reais:
+
+| Fonte | Modelo 3 | Modelo 5 |
+|---|---:|---:|
+| Península Ibérica | 220 | 220 |
+| Itália | 7 | 4 (2 Lombardia + 2 Campânia) |
+| Alemanha/Europa Central | 14 | 6 (4 alemães + 2 tchecos) |
+| Eslavos/Polacos | 4 | 2 (1 polonês + 1 ucraniano de Lviv) |
+| Ashkenazi | 8 | 4 |
+
+As demais fontes, parâmetros e os primeiros quatro modelos não mudam.
+`scripts/extend_restricted_subsets.py` reconta os genótipos observados no BED
+público original, verifica todas as contagens das coortes parentais e seleciona
+IDs por SHA-256 com seed publicado, sem consultar genótipos, resultados pessoais
+ou o coeficiente desejado. Nenhuma referência foi diagnosticada como inadequada
+por esse procedimento. São subconjuntos das mesmas pessoas, não novas amostras;
+o validador impede combinar o pai ou outra vista da mesma coorte.
+
+Coortes menores aumentam a variabilidade das frequências e não garantem
+coeficientes menores ou maior exatidão. O preset é uma análise de sensibilidade,
+sem pisos, tetos, multiplicadores, redistribuição ou calibração para a imagem de
+um teste comercial. A versão anterior está em `modelo_v1261_historico.json`.
+
+A opção **Analisar somente haplogrupos · GRCh37/GRCh38** usa o RAW já carregado.
+A leitura paterna agora também aceita GRCh38 usando **198.158 correspondências**
+independentes de posições, extraídas das tabelas oficiais hg19/hg38 do Yleaf no
+snapshot já fixado. O script `scripts/extend_y38_coordinates.py` exige identidade
+de nome do SNP, ramo, alelo ancestral e derivado e correspondência um a um nas
+duas direções; conflitos e posições desconhecidas são excluídos. O arquivo de
+referência e as fontes têm SHA-256 no manifesto. Não se aplica um deslocamento
+fixo de coordenadas nem se converte o genoma inteiro.
+
+As árvores continuam ISOGG e YFull v14 (42.041 nós), com os mesmos requisitos
+de múltiplos SNPs independentes. A expansão é do formato/build aceito, não uma
+promessa de subclados novos para o mesmo RAW GRCh37. O cálculo autossômico e a
+leitura materna continuam exigindo GRCh37. Cabeçalhos explicitamente GRCh38
+ativam o mapeamento paterno; declarações contraditórias são rejeitadas. O JSON
+registra build de entrada, posições aproveitadas, desconhecidas e incompatíveis.

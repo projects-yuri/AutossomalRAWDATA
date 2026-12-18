@@ -2,14 +2,16 @@
 from pathlib import Path
 from copy import deepcopy
 import json
+import hashlib
 import pandas as pd
 import streamlit as st
-from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html
+from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
 from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
+from haplogrupos import estimate_haplogroups, haplogroup_line
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -115,7 +117,7 @@ def app():
         st.caption(t('O arquivo é processado no servidor durante esta sessão. Não é gravado no GitHub nem incluído nos downloads de resultado.'))
         st.button(t('Carregar demonstração'), on_click=load_demo, args=(panel,), width='stretch')
         st.radio(t('Dados para analisar'), ['Meu RAW', 'Demonstração'], key='input_mode', format_func=t)
-        st.selectbox(t('Versão do genoma'), ['37', '38'], key='build', format_func=lambda x: t('GRCh37 / build 37' if x == '37' else 'GRCh38 / build 38 — converter antes'), help=t('As posições do RAW precisam estar em build 37; este aplicativo não converte coordenadas.'))
+        st.selectbox(t('Versão do genoma'), ['37', '38'], key='build', format_func=lambda x: t('GRCh37 / build 37' if x == '37' else 'GRCh38 / build 38 — conversão só para autossômico'), help=t('O cálculo autossômico requer build 37. A análise paterna independente também aceita build 38.'))
         st.divider()
         st.caption(t('{v0} populações · {v1} SNPs disponíveis', v0=f'{len(panel.catalog)}', v1=f"{panel.manifest['n_snps']:,}"))
         st.button(t('Limpar esta análise'), on_click=clear_session, width='stretch')
@@ -143,6 +145,23 @@ def app():
             st.markdown(th('<div class="raw-note">Envie seu RAW na barra lateral ou carregue a demonstração para experimentar.</div>'), unsafe_allow_html=True)
         if st.session_state.build != '37':
             st.warning(t('Este painel usa build 37. Converta o RAW de build 38 antes de analisar.'))
+        with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38')):
+            st.caption(t('Usa o RAW carregado e a versão do genoma selecionada. Paterno: GRCh37 e GRCh38; materno: GRCh37. Não calcula ancestralidade autossômica.'))
+            lineage_key=(hashlib.sha256(raw).hexdigest(),st.session_state.build,is_demo) if raw is not None else None
+            if st.button(t('Analisar somente haplogrupos'),disabled=raw is None,key='lineage_only_run'):
+                st.session_state.lineage_only_result=None
+                try:
+                    with st.spinner(t('Preparando análise…')):
+                        lineages=estimate_haplogroups(unpack_raw(raw,filename),build=st.session_state.build,simulation=is_demo)
+                    st.session_state.lineage_only_result=dict(key=lineage_key,lineages=lineages)
+                except (ValueError,RuntimeError) as e:
+                    st.error(t(str(e)))
+            standalone=st.session_state.get('lineage_only_result')
+            if standalone and standalone['key']==lineage_key:
+                lineages=standalone['lineages']
+                st.markdown('**'+haplogroup_line(dict(haplogroups=lineages),lang)+'**')
+                st.json(lineages,expanded=False)
+                st.download_button(t('Baixar haplogrupos JSON'),json.dumps(lineages,ensure_ascii=False,indent=2).encode(),'haplogrupos.json','application/json')
         st.subheader(t('1. Escolha o modelo'))
         col_model, col_load = st.columns([4, 1], vertical_alignment='bottom')
         with col_model:
@@ -168,7 +187,7 @@ def app():
                     st.rerun()
                 except ValueError as e:
                     st.error(t(str(e)))
-        if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS):
+        if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED):
             st.info(t(LATAM_REFERENCE_NOTE))
         if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                 s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):

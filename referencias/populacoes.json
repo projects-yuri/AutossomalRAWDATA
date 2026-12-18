@@ -194,6 +194,17 @@
     "n": 10
   },
   {
+    "id": "Czech_Restricted2.HO",
+    "label": "Tchecos — subamostra fixa (2)",
+    "region": "Europeu",
+    "n": 2,
+    "subset_of": "Czech.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "ee08b83305ff83e84c4fbefa1891129a89528c1cf15f405d012b0fc4902b87d1"
+  },
+  {
     "id": "Dai.HO",
     "label": "Dai",
     "region": "Ásia Oriental",
@@ -576,6 +587,17 @@
     }
   },
   {
+    "id": "Italian_Campania_Fixed2.HO",
+    "label": "Campânia — subamostra fixa (2)",
+    "region": "Europeu",
+    "n": 2,
+    "subset_of": "Italian_Campania.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "3b90ab56a0c4dfe50f5ed4ba241d85f5585191b004ba01cd544868ae516d8830"
+  },
+  {
     "id": "Italian_Emilia.HO",
     "label": "Emilia",
     "region": "Europeu",
@@ -600,6 +622,17 @@
       "excluded_duplicate_n": 0,
       "normalized_ids_sha256": "682a2f010156c43cb97e00175fe049e4a499ad8216a655160c8c7bfb8b6e78b2"
     }
+  },
+  {
+    "id": "Italian_Lombardy_Fixed2.HO",
+    "label": "Lombardia — subamostra fixa (2)",
+    "region": "Europeu",
+    "n": 2,
+    "subset_of": "Italian_Lombardy.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "683808a73369393819ac3b2bd08310c54d10c8f233326372eae7111920772e85"
   },
   {
     "id": "Italian_North.HO",
@@ -681,6 +714,17 @@
     "omitted_reference_index": 6,
     "omitted_reference_id_sha256": "c21d3237993293f0d1b9239d79646337416fbb2a710b237f0454834faa92427a",
     "selection_reason": "Explicit sensitivity control, not independent quality exclusion or validated ancestry refinement"
+  },
+  {
+    "id": "Jew_Ashkenazi_Restricted4.HO",
+    "label": "Ashkenazi — subamostra fixa experimental (4)",
+    "region": "Europeu",
+    "n": 4,
+    "subset_of": "Jew_Ashkenazi.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "2e4178e4c6c9bd9577011b4dc2425941524e1899c8800bc1b3fb390d22659a68"
   },
   {
     "id": "Jew_Iraqi.DG",
@@ -1484,6 +1528,17 @@
       "excluded_duplicate_n": 0,
       "normalized_ids_sha256": "528a04f4929690e247dcf2e2dec0b76773d77b3278f020cc9b89142d1b3d07bd"
     }
+  },
+  {
+    "id": "Ukrainian_Lviv_Restricted1.HO",
+    "label": "Ucranianos de Lviv — subamostra fixa (1)",
+    "region": "Europeu",
+    "n": 1,
+    "subset_of": "Ukrainian_Lviv.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "selection_seed": "restricted-immigrant-references-v1",
+    "selection_method": "first n SHA-256(seed:parent:normalized public ID); independent of genotypes and ancestry estimates",
+    "selected_ids_sha256": "2c365ae2f949449d4aada09bf6f6e06d0d1f4df5c310d689c0b661eceed39621"
   },
   {
     "id": "Ukrainian_North.HO",

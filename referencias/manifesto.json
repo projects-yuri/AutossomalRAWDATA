@@ -1,14 +1,14 @@
 {
-  "version": "1.26.0",
+  "version": "1.27.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2694,
-  "n_populations": 208,
+  "n_individuals": 2705,
+  "n_populations": 213,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "f67f289aaaa52cd3aae9d93fc9a15a16daea92562f370026cb3f65b6da14cf82",
+  "panel_sha256": "113d0a80e4468124ac884ceb8499323c388a66d6ca7d2b843cd5a7484438a067",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -544,5 +544,48 @@
     "omitted_reference_index": 6,
     "omitted_reference_id_sha256": "c21d3237993293f0d1b9239d79646337416fbb2a710b237f0454834faa92427a",
     "note": "Seven existing references, not seven new people. Experimental omission control; no quality failure established, no target percentage guaranteed. Parent remains default and cannot be selected with subset."
+  },
+  "restricted_subsets": {
+    "seed": "restricted-immigrant-references-v1",
+    "parent_panel_sha256": "f67f289aaaa52cd3aae9d93fc9a15a16daea92562f370026cb3f65b6da14cf82",
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "cohorts": [
+      {
+        "id": "Czech_Restricted2.HO",
+        "subset_of": "Czech.HO",
+        "n": 2,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "ee08b83305ff83e84c4fbefa1891129a89528c1cf15f405d012b0fc4902b87d1"
+      },
+      {
+        "id": "Italian_Lombardy_Fixed2.HO",
+        "subset_of": "Italian_Lombardy.HO",
+        "n": 2,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "683808a73369393819ac3b2bd08310c54d10c8f233326372eae7111920772e85"
+      },
+      {
+        "id": "Italian_Campania_Fixed2.HO",
+        "subset_of": "Italian_Campania.HO",
+        "n": 2,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "3b90ab56a0c4dfe50f5ed4ba241d85f5585191b004ba01cd544868ae516d8830"
+      },
+      {
+        "id": "Ukrainian_Lviv_Restricted1.HO",
+        "subset_of": "Ukrainian_Lviv.HO",
+        "n": 1,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "2c365ae2f949449d4aada09bf6f6e06d0d1f4df5c310d689c0b661eceed39621"
+      },
+      {
+        "id": "Jew_Ashkenazi_Restricted4.HO",
+        "subset_of": "Jew_Ashkenazi.HO",
+        "n": 4,
+        "parent_counts_verified": true,
+        "selected_ids_sha256": "2e4178e4c6c9bd9577011b4dc2425941524e1899c8800bc1b3fb390d22659a68"
+      }
+    ],
+    "note": "Alternative views of existing participants; not new independent references. Experimental sensitivity preset, not validated calibration. Smaller n does not guarantee smaller coefficients."
   }
 }

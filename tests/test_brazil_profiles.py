@@ -2,7 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import json,unittest
-from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,IMMIGRANT_SOURCE_LABELS,
+from ancestralidade import (Panel,BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,IMMIGRANT_SOURCE_LABELS,
     SEPHARDIC_INTERMEDIATE_POPULATIONS,SEPHARDIC_MENA_EUROPE_LABEL,SEPHARDIC_MENA_EUROPE_POPULATIONS,report_sections,percent,SEPHARDIC_RECENT_POPULATIONS,regional_iberian_sources,IBERIAN_PENINSULAR_LABEL)
 from modelos import validate_config,config_bytes,refresh_latam_sources
 
@@ -13,7 +13,7 @@ class BrazilProfileTests(unittest.TestCase):
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
     def test_both_profiles_round_trip_without_reintroducing_excluded_sources(self):
-        p=self.panel;self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS])
+        p=self.panel;self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED])
         for name,expected in p.models.items():
             original=deepcopy(expected);config=validate_config(p,dict(sources=expected))
             restored=validate_config(p,json.loads(config_bytes(config)))

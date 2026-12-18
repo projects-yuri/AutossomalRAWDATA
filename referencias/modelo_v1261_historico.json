@@ -1,0 +1,580 @@
+{
+  "version": "1.26.1",
+  "models": {
+    "Brasil - Sem Amostras de Imigrantes Recentes": [
+      {
+        "label": "Península Ibérica",
+        "populations": [
+          "Basque_Spanish.HO",
+          "Spanish_Alacant.HO",
+          "Spanish_Andalucia.HO",
+          "Spanish_Aragon.HO",
+          "Spanish_Baleares.DG",
+          "Spanish_Baleares.HO",
+          "Spanish_Barcelones.HO",
+          "Spanish_Camp_de_Tarragona.HO",
+          "Spanish_Cantabria.HO",
+          "Spanish_Castello.HO",
+          "Spanish_Castilla_la_Mancha.HO",
+          "Spanish_Castilla_y_Leon.HO",
+          "Spanish_Catalonia.HO",
+          "Spanish_Catalunya_Central.HO",
+          "Spanish_Eivissa.HO",
+          "Spanish_Extremadura.HO",
+          "Spanish_Galicia.HO",
+          "Spanish_Girona.HO",
+          "Spanish_Lleida.HO",
+          "Spanish_Mallorca.HO",
+          "Spanish_Menorca.HO",
+          "Spanish_Murcia.HO",
+          "Spanish_Penedes.HO",
+          "Spanish_Peri-Barcelona.HO",
+          "Spanish_Pirineu.HO",
+          "Spanish_Terres_de_l'Ebre.HO",
+          "Spanish_Valencia.HO",
+          "IberiaV66_Spanish",
+          "IberiaV66_Galicia",
+          "IberiaV66_Castilla_y_Leon",
+          "IberiaV66_Extremadura",
+          "IberiaV66_Castilla_la_Mancha",
+          "IberiaV66_Catalonia",
+          "IberiaV66_Murcia",
+          "IberiaV66_Valencia"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Judeu Ashkenazi",
+        "populations": [
+          "Jew_Ashkenazi.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Golfo da Guiné",
+        "populations": [
+          "Yoruba.HO",
+          "ESN.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Senegâmbia & Mandingas",
+        "populations": [
+          "Mandenka_Controlled8.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Ocidentais",
+        "populations": [
+          "Kongo.DG",
+          "Semo2019_Umbundu",
+          "Semo2019_Nyaneka",
+          "Semo2019_Ganguela"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Orientais",
+        "populations": [
+          "BantuKenya.HO",
+          "LWK.HO",
+          "Luhya.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Central",
+        "populations": [
+          "Biaka.HO",
+          "Mbuti.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Austral",
+        "populations": [
+          "Khomani.HO",
+          "Ju_hoan_North.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Indígenas Americanos",
+        "populations": [
+          "Surui.HO",
+          "Karitiana.HO",
+          "Pima.HO",
+          "Mixtec.HO"
+        ],
+        "section": "Indígena americano"
+      },
+      {
+        "label": "Norte da África",
+        "populations": [
+          "Moroccan.HO"
+        ],
+        "section": "Ásia Ocidental e Norte da África"
+      },
+      {
+        "label": "Judeu Sefardita — MENA & Europa",
+        "populations": [
+          "Turkish_Jew.HO",
+          "Sephardic_Bulgaria_GSE21478",
+          "Moroccan_Jew.HO",
+          "Jew_Moroccan.HO"
+        ],
+        "section": "Ásia Ocidental e Norte da África",
+        "optional_populations": [
+          "Sephardic_Bulgaria_GSE21478"
+        ]
+      }
+    ],
+    "Brasil - Amostra com Imigrantes Recentes": [
+      {
+        "label": "Península Ibérica",
+        "populations": [
+          "Spanish_Galicia.HO",
+          "IberiaV66_Galicia",
+          "Spanish_Andalucia.HO",
+          "Spanish_Extremadura.HO",
+          "IberiaV66_Extremadura"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Alemanha & Europa Central",
+        "populations": [
+          "German_GSE73996",
+          "Czech.HO"
+        ],
+        "section": "Europeu",
+        "optional_populations": [
+          "German_GSE73996"
+        ]
+      },
+      {
+        "label": "Península Itálica & Mediterrâneo",
+        "populations": [
+          "Italian_Lombardy.HO",
+          "Italian_Campania.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Povos Eslavos & Polacos",
+        "populations": [
+          "Polish.DG",
+          "Ukrainian.HO",
+          "Ukrainian_Lviv.HO",
+          "Ukrainian_North.HO",
+          "Belarusian.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Judeu Ashkenazi",
+        "populations": [
+          "Jew_Ashkenazi.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Golfo da Guiné",
+        "populations": [
+          "Yoruba.HO",
+          "ESN.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Senegâmbia & Mandingas",
+        "populations": [
+          "Mandenka_Controlled8.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Ocidentais",
+        "populations": [
+          "Kongo.DG",
+          "Semo2019_Umbundu",
+          "Semo2019_Nyaneka",
+          "Semo2019_Ganguela"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Orientais",
+        "populations": [
+          "BantuKenya.HO",
+          "LWK.HO",
+          "Luhya.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Central",
+        "populations": [
+          "Biaka.HO",
+          "Mbuti.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Austral",
+        "populations": [
+          "Khomani.HO",
+          "Ju_hoan_North.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Indígenas Americanos",
+        "populations": [
+          "Surui.HO",
+          "Karitiana.HO",
+          "Pima.HO",
+          "Mixtec.HO"
+        ],
+        "section": "Indígena americano"
+      },
+      {
+        "label": "Norte da África",
+        "populations": [
+          "Moroccan.HO"
+        ],
+        "section": "Ásia Ocidental e Norte da África"
+      },
+      {
+        "label": "Judeu Sefardita — MENA & Europa",
+        "populations": [
+          "Turkish_Jew.HO",
+          "Sephardic_Bulgaria_GSE21478"
+        ],
+        "section": "Ásia Ocidental e Norte da África",
+        "optional_populations": [
+          "Sephardic_Bulgaria_GSE21478"
+        ]
+      }
+    ],
+    "Brasil - Imigrantes Controlados": [
+      {
+        "label": "Península Ibérica",
+        "populations": [
+          "Basque_Spanish.HO",
+          "Spanish_Alacant.HO",
+          "Spanish_Andalucia.HO",
+          "Spanish_Aragon.HO",
+          "Spanish_Baleares.DG",
+          "Spanish_Baleares.HO",
+          "Spanish_Barcelones.HO",
+          "Spanish_Camp_de_Tarragona.HO",
+          "Spanish_Cantabria.HO",
+          "Spanish_Castello.HO",
+          "Spanish_Castilla_la_Mancha.HO",
+          "Spanish_Castilla_y_Leon.HO",
+          "Spanish_Catalonia.HO",
+          "Spanish_Catalunya_Central.HO",
+          "Spanish_Eivissa.HO",
+          "Spanish_Extremadura.HO",
+          "Spanish_Galicia.HO",
+          "Spanish_Girona.HO",
+          "Spanish_Lleida.HO",
+          "Spanish_Mallorca.HO",
+          "Spanish_Menorca.HO",
+          "Spanish_Murcia.HO",
+          "Spanish_Penedes.HO",
+          "Spanish_Peri-Barcelona.HO",
+          "Spanish_Pirineu.HO",
+          "Spanish_Terres_de_l'Ebre.HO",
+          "Spanish_Valencia.HO",
+          "IberiaV66_Spanish",
+          "IberiaV66_Galicia",
+          "IberiaV66_Castilla_y_Leon",
+          "IberiaV66_Extremadura",
+          "IberiaV66_Castilla_la_Mancha",
+          "IberiaV66_Catalonia",
+          "IberiaV66_Murcia",
+          "IberiaV66_Valencia"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Alemanha & Europa Central",
+        "populations": [
+          "German_Controlled4_GSE73996",
+          "Czech.HO"
+        ],
+        "section": "Europeu",
+        "optional_populations": [
+          "German_Controlled4_GSE73996"
+        ]
+      },
+      {
+        "label": "Península Itálica & Mediterrâneo",
+        "populations": [
+          "Italian_Lombardy.HO",
+          "Italian_Campania.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Povos Eslavos & Polacos",
+        "populations": [
+          "Polish.DG",
+          "Ukrainian_Lviv.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Judeu Ashkenazi",
+        "populations": [
+          "Jew_Ashkenazi.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Golfo da Guiné",
+        "populations": [
+          "Yoruba.HO",
+          "ESN.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Senegâmbia & Mandingas",
+        "populations": [
+          "Mandenka_Controlled8.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Ocidentais",
+        "populations": [
+          "Kongo.DG",
+          "Semo2019_Umbundu",
+          "Semo2019_Nyaneka",
+          "Semo2019_Ganguela"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Orientais",
+        "populations": [
+          "BantuKenya.HO",
+          "LWK.HO",
+          "Luhya.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Central",
+        "populations": [
+          "Biaka.HO",
+          "Mbuti.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Austral",
+        "populations": [
+          "Khomani.HO",
+          "Ju_hoan_North.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Indígenas Americanos",
+        "populations": [
+          "Surui.HO",
+          "Karitiana.HO",
+          "Pima.HO",
+          "Mixtec.HO"
+        ],
+        "section": "Indígena americano"
+      },
+      {
+        "label": "Norte da África",
+        "populations": [
+          "Moroccan.HO"
+        ],
+        "section": "Ásia Ocidental e Norte da África"
+      },
+      {
+        "label": "Judeu Sefardita — MENA & Europa",
+        "populations": [
+          "Turkish_Jew.HO",
+          "Sephardic_Bulgaria_GSE21478"
+        ],
+        "section": "Ásia Ocidental e Norte da África",
+        "optional_populations": [
+          "Sephardic_Bulgaria_GSE21478"
+        ]
+      }
+    ],
+    "Amostras imigrantes controladas (Outlier Brasileiros)": [
+      {
+        "label": "Península Ibérica",
+        "populations": [
+          "Basque_Spanish.HO",
+          "Spanish_Alacant.HO",
+          "Spanish_Andalucia.HO",
+          "Spanish_Aragon.HO",
+          "Spanish_Baleares.DG",
+          "Spanish_Baleares.HO",
+          "Spanish_Barcelones.HO",
+          "Spanish_Camp_de_Tarragona.HO",
+          "Spanish_Cantabria.HO",
+          "Spanish_Castello.HO",
+          "Spanish_Castilla_la_Mancha.HO",
+          "Spanish_Castilla_y_Leon.HO",
+          "Spanish_Catalonia.HO",
+          "Spanish_Catalunya_Central.HO",
+          "Spanish_Eivissa.HO",
+          "Spanish_Extremadura.HO",
+          "Spanish_Galicia.HO",
+          "Spanish_Girona.HO",
+          "Spanish_Lleida.HO",
+          "Spanish_Mallorca.HO",
+          "Spanish_Menorca.HO",
+          "Spanish_Murcia.HO",
+          "Spanish_Penedes.HO",
+          "Spanish_Peri-Barcelona.HO",
+          "Spanish_Pirineu.HO",
+          "Spanish_Terres_de_l'Ebre.HO",
+          "Spanish_Valencia.HO",
+          "IberiaV66_Spanish",
+          "IberiaV66_Galicia",
+          "IberiaV66_Castilla_y_Leon",
+          "IberiaV66_Extremadura",
+          "IberiaV66_Castilla_la_Mancha",
+          "IberiaV66_Catalonia",
+          "IberiaV66_Murcia",
+          "IberiaV66_Valencia"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Alemanha & Europa Central",
+        "populations": [
+          "German_Controlled4_GSE73996",
+          "Czech.HO"
+        ],
+        "section": "Europeu",
+        "optional_populations": [
+          "German_Controlled4_GSE73996"
+        ]
+      },
+      {
+        "label": "França",
+        "populations": [
+          "French_Brittany.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Península Itálica & Mediterrâneo",
+        "populations": [
+          "Italian_Lombardy.HO",
+          "Italian_Campania.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Povos Eslavos & Polacos",
+        "populations": [
+          "Polish.DG",
+          "Ukrainian_Lviv.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Judeu Ashkenazi",
+        "populations": [
+          "Jew_Ashkenazi.HO"
+        ],
+        "section": "Europeu"
+      },
+      {
+        "label": "Golfo da Guiné",
+        "populations": [
+          "Yoruba.HO",
+          "ESN.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Senegâmbia & Mandingas",
+        "populations": [
+          "Mandenka_Controlled8.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Ocidentais",
+        "populations": [
+          "Kongo.DG",
+          "Semo2019_Umbundu",
+          "Semo2019_Nyaneka",
+          "Semo2019_Ganguela"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Bantos Orientais",
+        "populations": [
+          "BantuKenya.HO",
+          "LWK.HO",
+          "Luhya.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Central",
+        "populations": [
+          "Biaka.HO",
+          "Mbuti.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Caçadores-coletores da África Austral",
+        "populations": [
+          "Khomani.HO",
+          "Ju_hoan_North.HO"
+        ],
+        "section": "Subsaariano"
+      },
+      {
+        "label": "Indígenas Americanos",
+        "populations": [
+          "Surui.HO",
+          "Karitiana.HO",
+          "Pima.HO",
+          "Mixtec.HO"
+        ],
+        "section": "Indígena americano"
+      },
+      {
+        "label": "Norte da África",
+        "populations": [
+          "Moroccan.HO"
+        ],
+        "section": "Ásia Ocidental e Norte da África"
+      },
+      {
+        "label": "Judeu Sefardita — MENA & Europa",
+        "populations": [
+          "Turkish_Jew.HO",
+          "Sephardic_Bulgaria_GSE21478"
+        ],
+        "section": "Ásia Ocidental e Norte da África",
+        "optional_populations": [
+          "Sephardic_Bulgaria_GSE21478"
+        ]
+      }
+    ]
+  }
+}

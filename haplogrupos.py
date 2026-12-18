@@ -25,9 +25,9 @@ MAX_Y_PATH_MISMATCH_FRACTION = .1
 MAX_Y_ISOLATED_ANCESTOR_NEGATIVES = 1
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=5)
 def reference(kind):
-    if kind not in {'mt','y','yfull'}:raise ValueError('Unknown lineage reference')
+    if kind not in {'mt','y','yfull','y38'}:raise ValueError('Unknown lineage reference')
     filename=kind+'.json.gz'
     raw=(DATA/filename).read_bytes()
     manifest=json.loads((DATA/'manifesto.json').read_text())
@@ -36,7 +36,7 @@ def reference(kind):
     return json.loads(gzip.decompress(raw))
 
 
-def read_lineages(text):
+def read_lineages(text, build='37'):
     """Support CSV/TSV/whitespace and haploid or doubled haploid calls.
 
     23andMe 24=Y and 26=MT. Chromosome 25 is PAR, never mitochondrial.
@@ -65,7 +65,7 @@ def read_lineages(text):
             continue
         if pos <= 0 or (chrom == 'MT' and pos > 16569):
             continue
-        if chrom == 'Y' and not 2649520 < pos < 59034050:
+        if chrom == 'Y' and str(build)=='37' and not 2649520 < pos < 59034050:
             qc[chrom]['outside_msy'] += 1
             continue
         values = row[3:] if len(row) == 4 else [row[j] + row[j + 1] for j in range(3, len(row) - 1, 2)]
@@ -398,22 +398,60 @@ def paternal_expanded(calls):
         selection_policy='Independent YFull v14 preferred when supported; ISOGG retained as comparison. Names are not asserted equivalent; conflicting observed branch placements remain inconclusive.')
 
 
+@lru_cache(maxsize=1)
+def paternal_build38_map():
+    return {p38:(p37,anc,der) for p38,p37,anc,der in reference('y38')['markers']}
+
+
+def map_paternal_build38(calls):
+    mapping=paternal_build38_map();converted={};blocked=set();unmapped=0;incompatible=0
+    for pos,allele in calls.items():
+        if pos not in mapping:
+            unmapped+=1;continue
+        target,anc,der=mapping[pos]
+        if allele not in (anc,der):
+            incompatible+=1;continue
+        if target in blocked:continue
+        if target in converted and converted[target]!=allele:
+            converted.pop(target);blocked.add(target);continue
+        converted[target]=allele
+    return converted,dict(mapped_positions=len(converted),unmapped_positions=unmapped,
+        incompatible_allele_positions=incompatible,conflicting_mapped_positions=len(blocked))
+
+
 def estimate_haplogroups(text, build='37', simulation=False):
     if simulation:
         return {kind: unavailable('simulation') for kind in ('paternal', 'maternal')}
-    if str(build) != '37' or re.search(r'(?:GRCh|hg|build\s*[:=]?\s*)38\b', '\n'.join(text.splitlines()[:100]), re.I):
+    build=str(build)
+    headers='\n'.join(line for line in text.splitlines()[:100] if line.lstrip().startswith('#'))
+    declared=set(re.findall(r'(?:GRCh|hg|build\s*[:=]?\s*)(37|38)\b',headers,re.I))
+    if build not in {'37','38'} or len(declared)>1 or (build=='38' and declared=={'37'}):
         return {kind: unavailable('unsupported_build') for kind in ('paternal', 'maternal')}
-    calls, qc = read_lineages(text)
+    if declared=={'38'}:build='38'
+    calls, qc = read_lineages(text,build)
+    original_y_positions=len(calls['Y'])
+    if build=='38':
+        try:
+            calls['Y'], mapping_qc=map_paternal_build38(calls['Y'])
+            qc['Y'].update(mapping_qc)
+        except (OSError,ValueError,KeyError):
+            return dict(paternal=unavailable('unavailable',reason='reference_unavailable',input_build=build),
+                maternal=unavailable('unsupported_build'))
     result = {}
     for key, classifier, chrom in [('paternal', paternal_expanded, 'Y'), ('maternal', maternal, 'MT')]:
         try:
-            result[key] = classifier(calls[chrom])
+            result[key] = unavailable('unsupported_build') if build=='38' and chrom=='MT' else classifier(calls[chrom])
         except (OSError, ValueError, KeyError):
             # A missing reference must not discard an otherwise valid autosomal
             # report. Preserve a machine-readable reason instead of a guess.
             result[key] = unavailable('unavailable', reason='reference_unavailable')
     for key, chrom in [('paternal', 'Y'), ('maternal', 'MT')]:
         result[key]['qc'] = qc[chrom]
+        result[key]['input_build']=build
+        if key=='paternal':
+            result[key]['coordinate_build']='37'
+            result[key]['input_called_positions']=original_y_positions
+            if build=='38':result[key]['coordinate_method']='Pinned one-to-one hg38/hg19 marker mapping; no whole-genome conversion'
     return result
 
 

@@ -84,7 +84,7 @@ def _refresh_legacy_latam_sources(panel, sources):
             src['label']='Golfo da Guiné'
     # Controlled subsets are intentional selections, not legacy broad-European
     # pools. Preserve their complete configuration (including manual edits).
-    from ancestralidade import CONTROLLED_GERMAN_POPULATION
+    from ancestralidade import CONTROLLED_GERMAN_POPULATION, RESTRICTED_IMMIGRANT_POPULATIONS
     review_italian_choices = [
         {'Tuscany_TSI.DG', 'Italian_Emilia.HO'},
         {'Tuscany_Controlled8.DG', 'Italian_Emilia.HO'},
@@ -93,7 +93,9 @@ def _refresh_legacy_latam_sources(panel, sources):
     has_full_iberian=any(s['label']==IBERIAN_PENINSULAR_LABEL and set(s['populations'])==full_iberian_review for s in cleaned)
     restricted_review=has_full_iberian and any(s['label']=='Península Itálica & Mediterrâneo' and
         set(s['populations'])=={'Italian_Lombardy.HO','Italian_Campania.HO'} for s in cleaned)
-    if any(CONTROLLED_GERMAN_POPULATION in src['populations'] or
+    restricted_ids={pop for pops in RESTRICTED_IMMIGRANT_POPULATIONS.values() for pop in pops
+        if pop not in (CONTROLLED_GERMAN_POPULATION,'Polish.DG')}
+    if any(restricted_ids.intersection(src['populations']) or CONTROLLED_GERMAN_POPULATION in src['populations'] or
            (src['label']=='Península Itálica & Mediterrâneo' and
             set(src['populations']) in review_italian_choices) for src in cleaned) or restricted_review:
         return cleaned

@@ -84,7 +84,7 @@ O suplemento é reproduzível com `python scripts/extend_y_major_references.py /
 
 ## Limites comuns
 
-Só são aceitas chamadas haploides ou homozigotas em orientação positiva, em GRCh37. Não há tentativa de adivinhar strand, preencher posições ausentes, inferir sexo ou usar percentuais autossômicos como prior. Duplicatas conflitantes, heterozigotos e indels não sustentam a estimativa. O JSON do resultado guarda status, cobertura, método, referências e suporte; o cabeçalho mostra apenas o ramo estimado ou o motivo de indisponibilidade. O modo de demonstração não apresenta linhagens pessoais.
+Só são aceitas chamadas haploides ou homozigotas em orientação positiva. A análise materna usa GRCh37; a paterna aceita GRCh37 e, pelo mapeamento explícito abaixo, GRCh38. Não há tentativa de adivinhar strand, preencher posições ausentes, inferir sexo ou usar percentuais autossômicos como prior. Duplicatas conflitantes, heterozigotos e indels não sustentam a estimativa. O JSON do resultado guarda status, cobertura, método, referências e suporte; o cabeçalho mostra apenas o ramo estimado ou o motivo de indisponibilidade. O modo de demonstração não apresenta linhagens pessoais.
 
 
 ## Limites explícitos de resolução (v1.20)
@@ -107,3 +107,24 @@ atribuir um alelo. O ramo comum permanece como resultado até que dados observad
 resolvam o empate. Nenhuma regra foi parametrizada com base em um resultado
 pessoal esperado; os testes de regressão usam referências públicas e casos
 sintéticos de discordância em ancestrais.
+
+## Leitura paterna GRCh38 (v1.27.0)
+
+`y38.json.gz` contém 198.158 pares unívocos hg38/hg19 extraídos dos arquivos
+`yleaf/data/hg38/new_positions.txt` e `isogg_positions_hg38.txt` do mesmo
+[commit Yleaf](https://github.com/genid/Yleaf/tree/063f17e5882a9b85179bac8c229153f57cb51a8f/yleaf/data/hg38).
+
+Reprodução: `python scripts/extend_y38_coordinates.py /pasta/com/as/tabelas/hg38`.
+O script verifica SHA-256 e só associa registros com nome, colocação no ramo e
+alelos ancestral/derivado idênticos. As colocações ISOGG aproximadas mantêm a
+projeção ampla B–T. Exige posição única em ambas as direções, sem complementação
+de alelos, offsets ou preenchimento de posições ausentes. A classificação
+continua excluindo recorrências incompatíveis e usando as duas árvores separadas.
+
+A leitura aceita um build 38 selecionado ou declarado no cabeçalho. Se o usuário
+selecionar 38 e o arquivo declarar 37, ou houver duas declarações contraditórias,
+a leitura é rejeitada. Um RAW sem cabeçalho depende do build escolhido pelo usuário.
+A função retorna QC antes e depois do mapeamento; a árvore e os limiares não
+mudaram. Isso amplia a compatibilidade de entrada, não o número de nós YFull.
+O modo independente da interface permite essa leitura sem executar o painel
+autossômico GRCh37. A leitura materna de build 38 permanece indisponível.

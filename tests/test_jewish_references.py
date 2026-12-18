@@ -22,7 +22,7 @@ class JewishReferenceTests(unittest.TestCase):
             self.assertEqual(group['populations'],SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS)
             self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in group['populations']),20 if name==BRAZIL_NO_RECENT else 14)
             ash=next(s for s in sources if s['label']=='Judeu Ashkenazi')
-            self.assertEqual(ash['populations'],['Jew_Ashkenazi.HO'])
+            self.assertEqual(ash['populations'],['Jew_Ashkenazi_Restricted4.HO'] if name=='Brasil - Imigrantes Supercontrolados (experimental)' else ['Jew_Ashkenazi.HO'])
             self.assertEqual(p.catalog_by_id['Jew_Ashkenazi.HO']['n'],8)
             druze=[s for s in sources if 'Druze.HO' in s['populations']]
             self.assertEqual(druze,[])

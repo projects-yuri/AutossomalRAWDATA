@@ -72,9 +72,10 @@ class EuropeanReviewTests(unittest.TestCase):
         p=self.panel;data={k:v.copy() for k,v in p.z.items()}
         child=p.index['Tuscany_Controlled8.DG']
         omission=p.index['Jew_Ashkenazi_Omit06.HO']
+        extra=[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']]
         for key in ['ac','called']:
-            data[key]=np.ascontiguousarray(np.delete(data[key],[child,omission],axis=1))
-        data['populations']=np.delete(data['populations'],[child,omission])
+            data[key]=np.ascontiguousarray(np.delete(data[key],[child,omission]+extra,axis=1))
+        data['populations']=np.delete(data['populations'],[child,omission]+extra)
         content=io.BytesIO();np.savez_compressed(content,**data)
         self.assertEqual(hashlib.sha256(content.getvalue()).hexdigest(),
                          p.manifest['tuscan_subset']['parent_panel_sha256'])
