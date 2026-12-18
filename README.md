@@ -41,12 +41,13 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Alemanha/Central 14, Itália 7, Eslavos/Polacos 4; sem França |
 | Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
 | Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha 4, Itália 4, Eslavos/Polacos 1; Ashkenazi 1; sem França |
+| Brasil - Sem Imigrantes & Indigena/Judeu Controlado | As mesmas 220 referências do modelo 1 | Excluídas; indígena somente Suruí 8, sefardita 14 e Ashkenazi 1 |
 
-São cinco opções prontas. As fontes africanas, indígenas, Ashkenazi,
-Norte da África e o grupo sefardita combinado permanecem nas cinco. Os nomes
+São seis opções prontas. As fontes africanas, indígenas, Ashkenazi,
+Norte da África e o grupo sefardita combinado permanecem nas seis. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
-**Judeu Sefardita — MENA & Europa:** o modelo sem imigrantes usa um grupo
+**Judeu Sefardita — MENA & Europa:** o modelo 1 sem imigrantes usa um grupo
 intermediário de **20 indivíduos**, Turquia (8), Bulgária (6) e comunidades
 judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm
 **14**, Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente
@@ -1002,3 +1003,27 @@ e cobertura continuam no JSON. O espaçamento da imagem foi compactado.
 Configurações e sessões da versão 1.27.0 que correspondam exatamente ao antigo
 modelo 5 migram para o novo; escolhas de populações personalizadas são mantidas.
 A receita anterior fica em `referencias/modelo_v1270_historico.json`.
+
+### Sexto modelo sem imigrantes, com indígena/judaico controlado (v1.28.0)
+
+**Brasil - Sem Imigrantes & Indigena/Judeu Controlado** é uma cópia do modelo 1
+com somente três mudanças nas fontes:
+
+| Fonte | Modelo 1 | Modelo 6 |
+|---|---:|---:|
+| Indígenas Americanos | 44 (Suruí, Karitiana, Pima e Mixtec) | 8, somente Suruí |
+| Judeu Sefardita — MENA & Europa | 20 | 14, Turquia 8 + Bulgária 6 |
+| Judeu Ashkenazi | 8 | 1, o mesmo subconjunto fixo do modelo 5 |
+
+Os 220 ibéricos, todas as fontes africanas e Norte da África são idênticos ao
+primeiro modelo. Não inclui fontes italianas, alemãs, eslavas ou francesas.
+Bulgária permanece um suplemento opcional aos SNPs bem medidos, e Turquia
+continua obrigatória no grupo sefardita. Nenhuma contagem foi alterada: o sexto
+modelo utiliza somente coortes públicas já presentes no painel. Os primeiros
+cinco modelos não mudaram; a receita anterior está em `modelo_v1271_historico.json`.
+
+O nome descreve a seleção de referências e não confirma ausência de imigração
+recente ou origem judaica. Suruí não representa toda a diversidade indígena
+brasileira. Os recortes medem sensibilidade: amostras menores não garantem
+percentuais menores nem maior exatidão; não há limites ou redistribuição de pesos.
+As escolhas sobrevivem à exportação/importação JSON e às mudanças de idioma.

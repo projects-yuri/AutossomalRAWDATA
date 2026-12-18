@@ -18,8 +18,8 @@ class NativeSenegambiaTests(unittest.TestCase):
    p.validate_sources(sources)
    indigenous=[s for s in sources if s['section']=='Indígena americano']
    self.assertEqual(len(indigenous),1)
-   self.assertEqual(indigenous[0]['populations'],NATIVE_AMERICAN_POPULATIONS)
-   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in indigenous[0]['populations']),44)
+   self.assertEqual(indigenous[0]['populations'],['Surui.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else NATIVE_AMERICAN_POPULATIONS)
+   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in indigenous[0]['populations']),8 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 44)
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in ['Karitiana.HO','Surui.HO']),20)
    west=next(s for s in sources if s['label']==SENEGAMBIA_LABEL)
    self.assertEqual(west['populations'],[MANDENKA_SUBSET])
@@ -27,7 +27,7 @@ class NativeSenegambiaTests(unittest.TestCase):
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in west['populations']),8)
    self.assertEqual(sum(MANDENKA_SUBSET in s['populations'] for s in sources),1)
    self.assertFalse(any('ful' in x.lower() for s in sources for x in s['populations']))
-   self.assertEqual(next(s for s in sources if s['label']=='Judeu Ashkenazi')['populations'],['Jew_Ashkenazi_Restricted1.HO'] if name=='Brasil - Imigrantes Supercontrolados (experimental)' else ['Jew_Ashkenazi.HO'])
+   self.assertEqual(next(s for s in sources if s['label']=='Judeu Ashkenazi')['populations'],['Jew_Ashkenazi_Restricted1.HO'] if name in {'Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado'} else ['Jew_Ashkenazi.HO'])
 
  def test_known_previous_recipes_migrate_and_custom_native_population_is_preserved(self):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v121_historico.json').read_text())['models']

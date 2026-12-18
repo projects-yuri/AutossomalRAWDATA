@@ -1,0 +1,51 @@
+"""Sixth recipe remains independent, serializable and faithful to model 1."""
+from copy import deepcopy
+from pathlib import Path
+import hashlib,json,unittest
+from ancestralidade import (Panel,VERSION,BRAZIL_NO_RECENT,BRAZIL_NATIVE_JEWISH_CONTROLLED,
+ IMMIGRANT_SOURCE_LABELS,SEPHARDIC_MENA_EUROPE_LABEL,LATAM_REFERENCE_NOTE,JEWISH_PROXY_NOTE)
+from modelos import validate_config,config_bytes,refresh_latam_sources
+from i18n import translate
+ROOT=Path(__file__).resolve().parents[1]
+class NativeJewishModelTests(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
+ def test_sixth_recipe_changes_only_three_sources_and_preserves_first_five_and_data(self):
+  p=self.panel;old=json.loads((ROOT/'referencias/modelo_v1271_historico.json').read_text())
+  self.assertEqual(list(p.models)[:5],list(old['models']))
+  for name,sources in old['models'].items():self.assertEqual(p.models[name],sources)
+  self.assertEqual(hashlib.sha256((p.folder/'painel_contagens.npz').read_bytes()).hexdigest(),old['panel_sha256'])
+  self.assertEqual(list(p.models)[5],BRAZIL_NATIVE_JEWISH_CONTROLLED)
+  base={s['label']:s for s in p.models[BRAZIL_NO_RECENT]};src=p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED]
+  changed={'Indígenas Americanos':(['Surui.HO'],8),'Judeu Ashkenazi':(['Jew_Ashkenazi_Restricted1.HO'],1),
+   SEPHARDIC_MENA_EUROPE_LABEL:(['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478'],14)}
+  self.assertEqual([s['label'] for s in src],list(base))
+  for s in src:
+   if s['label'] in changed:
+    pops,n=changed[s['label']];self.assertEqual(s['populations'],pops)
+    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in pops),n)
+   else:self.assertEqual(s,base[s['label']])
+  self.assertFalse(set(base)&IMMIGRANT_SOURCE_LABELS)
+  seph=next(s for s in src if s['label']==SEPHARDIC_MENA_EUROPE_LABEL)
+  self.assertEqual(seph['optional_populations'],['Sephardic_Bulgaria_GSE21478'])
+ def test_round_trip_custom_population_and_independent_model_lists(self):
+  p=self.panel;original=deepcopy(p.models);src=p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED]
+  config=validate_config(p,dict(version=VERSION,sources=src))
+  self.assertEqual(validate_config(p,json.loads(config_bytes(config)))['sources'],src)
+  self.assertEqual(refresh_latam_sources(p,src),src)
+  for label,pops in [('Indígenas Americanos',['Karitiana.HO']),(SEPHARDIC_MENA_EUROPE_LABEL,['Turkish_Jew.HO'])]:
+   custom=deepcopy(src);s=next(s for s in custom if s['label']==label);s['populations']=pops;s.pop('optional_populations',None)
+   self.assertEqual(validate_config(p,dict(version=VERSION,sources=custom))['sources'],custom)
+  self.assertEqual(p.models,original)
+  for lang in ['en','es']:
+   for message in [BRAZIL_NATIVE_JEWISH_CONTROLLED,LATAM_REFERENCE_NOTE,JEWISH_PROXY_NOTE]:self.assertNotEqual(translate(message,lang),message)
+ def test_ui_sixth_selection_language_switch_and_return_to_first(self):
+  from streamlit.testing.v1 import AppTest
+  p=self.panel;at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30).run()
+  self.assertEqual(len(at.selectbox(key='preset').options),6)
+  at.selectbox(key='preset').select(BRAZIL_NATIVE_JEWISH_CONTROLLED).run()
+  for lang in ['en','es','pt']:
+   at.selectbox(key='language').select(lang).run();self.assertFalse(at.exception)
+   self.assertEqual(at.session_state.sources,p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED])
+  at.selectbox(key='preset').select(BRAZIL_NO_RECENT).run();self.assertFalse(at.exception)
+  self.assertEqual(at.session_state.sources,p.models[BRAZIL_NO_RECENT])
