@@ -23,7 +23,7 @@ class ItalianReferenceTests(unittest.TestCase):
         for sources in [p.models['Brasil - Amostra com Imigrantes Recentes']]:
             p.validate_sources(sources)
             italian=next(s for s in sources if s['label']=='Península Itálica & Mediterrâneo')
-            self.assertEqual(italian['populations'],['Italian_North.HO','Italian_Campania.HO'])
+            self.assertEqual(italian['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])
             self.assertFalse(any('Druze.HO' in s['populations'] for s in sources))
 
     def test_old_southern_pool_and_separate_druze_control_migrate_on_import(self):

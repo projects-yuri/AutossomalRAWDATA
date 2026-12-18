@@ -672,6 +672,17 @@
     "n": 8
   },
   {
+    "id": "Jew_Ashkenazi_Omit06.HO",
+    "label": "Ashkenazi — omissão experimental da referência 6 (7)",
+    "region": "Europeu",
+    "n": 7,
+    "subset_of": "Jew_Ashkenazi.HO",
+    "source": "AADR v66 — verified original HO counts",
+    "omitted_reference_index": 6,
+    "omitted_reference_id_sha256": "c21d3237993293f0d1b9239d79646337416fbb2a710b237f0454834faa92427a",
+    "selection_reason": "Explicit sensitivity control, not independent quality exclusion or validated ancestry refinement"
+  },
+  {
     "id": "Jew_Iraqi.DG",
     "label": "Iraqi Jewish — adicionais",
     "region": "Ásia Ocidental e Norte da África",
@@ -1430,6 +1441,17 @@
     "label": "Turkish West",
     "region": "Ásia Ocidental e Norte da África",
     "n": 11
+  },
+  {
+    "id": "Tuscany_Controlled8.DG",
+    "label": "Toscana — subamostra fixa (8)",
+    "region": "Europeu",
+    "n": 8,
+    "source": "AADR v66 — original HO subset",
+    "subset_of": "Tuscany_TSI.DG",
+    "selection_seed": "central-italy-reference-v1",
+    "selection_method": "first eight SHA-256(seed + colon + normalized public reference ID)",
+    "selected_ids_sha256": "da95cad5e45f7c8d71248d2ee4abcb2f1edbcd9deae41f2c8204949d4f862c08"
   },
   {
     "id": "Tuscany_TSI.DG",

@@ -55,7 +55,7 @@ class IberianRegionTests(unittest.TestCase):
 
     def test_public_comparison_excludes_heldout_families_and_uses_same_loci(self):
         r=json.loads((ROOT/'referencias/auditoria_competicao_sefardita.json').read_text())
-        self.assertEqual(r['panel_sha256'],self.panel.manifest['panel_sha256'])
+        self.assertEqual(r['panel_sha256'],self.panel.manifest['tuscan_subset']['parent_panel_sha256'])
         self.assertEqual(len(r['rows']),64)
         for row in r['rows']:
             training={x for s in row['training_sources'] for x in s['populations']}

@@ -5,6 +5,9 @@ from html.parser import HTMLParser
 LANGUAGES={'pt':'Português','en':'English','es':'Español'}
 # Portuguese | English | Spanish. No network service is used for translation.
 _DATA='''
+França|France|Francia
+Haplogrupo paterno|Paternal Haplogroup|Haplogrupo paterno
+Haplogrupo materno|Maternal Haplogroup|Haplogrupo materno
 Ancestralidade Aberta|Open Ancestry|Ascendencia Abierta
 ANCESTRALIDADE ABERTA|OPEN ANCESTRY|ASCENDENCIA ABIERTA
 Seu DNA, suas referências|Your DNA, your references|Tu ADN, tus referencias
@@ -202,6 +205,20 @@ MESSAGES.update({'Componentes abaixo de 0,01% são ocultados. Grupos e component
 MESSAGES.update({'Ibérico: 172 referências continentais e 2 canárias HO. Outros Europeus — Norte/Central: apenas ingleses (n=66); irlandeses e alemães modernos ainda ausentes. Mediterrâneo: somente Itália (n=37). Golfo da Guiné: Yoruba e Esan (n=29), sem Igbo; Ghana, Togo e Benim ainda ausentes. Bantos Ocidentais: Kongo, Umbundu, Nyaneka e Ganguela (n=40). Bantos Orientais: somente Quênia (n=14), sem Moçambique no padrão. Judeu Sefardita/Mizharim: proxy com Druze (n=79). Judeu Ashkenazi: separado em Europeu (n=8). Faltam portugueses modernos, Açores e Madeira.': {'en': 'Iberian: 172 mainland and 2 HO Canary Islander references. Others Europeans — North/Central: English only (n=66); modern Irish and German references are still missing. Mediterranean: Italy only (n=37). Gulf of Guinea: Yoruba and Esan (n=29), without Igbo; Ghana, Togo and Benin are still missing. Western Bantu: Kongo, Umbundu, Nyaneka and Ganguela (n=40). Eastern Bantu: Kenya only (n=14), without Mozambique in the default. Sephardic/Mizrahi Jewish: proxy including Druze (n=79). Ashkenazi Jewish: separately under European (n=8). Modern Portuguese, Azores and Madeira references remain missing.', 'es': 'Ibérico: 172 referencias continentales y 2 canarias HO. Europeo amplio: solo ingleses (n=66); faltan referencias irlandesas y alemanas modernas. Mediterráneo: solo Italia (n=37). Golfo de Guinea: Yoruba y Esan (n=29), sin Igbo; faltan Ghana, Togo y Benín. Bantúes occidentales: Kongo, Umbundu, Nyaneka y Ganguela (n=40). Bantúes orientales: solo Kenia (n=14), sin Mozambique en el modelo predeterminado. Judío sefardí/mizrají: proxy con drusos (n=79). Judío asquenazí: separado en Europeo (n=8). Faltan referencias portuguesas modernas, de Azores y Madeira.'}, 'O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.': {'en': 'The eastern default uses only 14 Kenyan references. Mozambique appears only in optional comparison scenarios; the test measures sensitivity, not accuracy.', 'es': 'El modelo oriental predeterminado usa solo 14 referencias de Kenia. Mozambique participa únicamente en los escenarios opcionales de esta comparación; la prueba mide sensibilidad, no precisión.'}})
 
 MESSAGES.update({
+ 'Os modelos 2 e 3 incluem França com nove referências da Bretanha francesa e Itália restrita a Lombardia (3) e Campânia (4). O modelo 1 exclui essas fontes. O modelo 2 usa 20 ibéricos; o modelo 3 mantém 220. As diferenças de referências alemãs e eslavas são preservadas. Ashkenazi usa oito referências no padrão; a omissão de uma delas é um controle experimental opcional, sem percentual garantido. As contagens não limitam percentuais nem datam ancestrais.': {
+  'en':'Models 2 and 3 include France with nine references from French Brittany and Italian references restricted to Lombardy (3) and Campania (4). Model 1 excludes these sources. Model 2 uses 20 Iberians; model 3 retains 220. Differences in German and Slavic references are preserved. Ashkenazi uses eight references by default; omitting one is an optional experimental control, without a guaranteed percentage. Counts do not cap percentages or date ancestors.',
+  'es':'Los modelos 2 y 3 incluyen Francia con nueve referencias de Bretaña francesa e Italia restringida a Lombardía (3) y Campania (4). El modelo 1 excluye estas fuentes. El modelo 2 usa 20 ibéricos; el modelo 3 conserva 220. Se mantienen las diferencias de referencias alemanas y eslavas. Asquenazí usa ocho referencias por defecto; omitir una es un control experimental opcional, sin porcentaje garantizado. Los recuentos no limitan porcentajes ni datan ancestros.'},
+ 'Ashkenazi — omissão experimental da referência 6': {'en':'Ashkenazi — experimental omission of reference 6','es':'Asquenazí — omisión experimental de la referencia 6'},
+ 'Mantém as referências italianas, alemãs, francesas e eslavas escolhidas. Compara os grupos sefarditas e controles sem Ashkenazi ou com a omissão experimental da referência 6, nos mesmos SNPs.': {
+  'en':'Keeps the selected Italian, German, French and Slavic references. Compares Sephardic groups and controls without Ashkenazi or with experimental omission of reference 6 on identical SNPs.',
+  'es':'Conserva las referencias italianas, alemanas, francesas y eslavas elegidas. Compara grupos sefardíes y controles sin asquenazí o con omisión experimental de la referencia 6 con los mismos SNP.'},
+ 'A omissão é experimental: a referência retirada não apresentou falha de qualidade estabelecida. O resultado muda com as demais fontes; nenhum percentual é garantido.': {
+  'en':'The omission is experimental: no quality failure was established for the omitted reference. Results change with the other sources; no percentage is guaranteed.',
+  'es':'La omisión es experimental: no se estableció un fallo de calidad en la referencia retirada. El resultado cambia con las demás fuentes; no se garantiza ningún porcentaje.'},
+ 'Baixar modelo experimental — Ashkenazi 7': {'en':'Download experimental model — Ashkenazi 7','es':'Descargar modelo experimental — asquenazí 7'},
+ 'Referência regional da Bretanha francesa; não representa toda a França.': {
+  'en':'Regional reference from French Brittany; does not represent all of France.',
+  'es':'Referencia regional de Bretaña francesa; no representa toda Francia.'},
     'Dados insuficientes': {'en': 'Insufficient data', 'es': 'Datos insuficientes'},
     'Inconclusivo': {'en': 'Inconclusive', 'es': 'No concluyente'},
     'Não aplicável': {'en': 'Not applicable', 'es': 'No aplicable'},
@@ -333,3 +350,55 @@ MESSAGES['Compara as fontes atuais, a retirada de Mandenka, um controle Mende e 
 'es':'Compara las fuentes actuales, la retirada de Mandenka, un control Mende y la cohorte completa de 17 Mandenka en los mismos SNP. Mende tiene solo una referencia; los controles son experimentales y no modifican el informe principal.'}
 
 MESSAGES.update({'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes usa 220 referências em Península Ibérica, núcleo sefardita de 20 e Norte da África somente com Moroccan (10). Amostra com Imigrantes Recentes usa 20 ibéricos e núcleo sefardita de 14. Imigrantes Controlados usa 220 ibéricos, núcleo sefardita de 14 e conjuntos imigrantes menores: Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Nos três, Senegâmbia & Mandingas usa uma subamostra fixa de 8 pessoas e Indígenas Americanos usa 44 referências, em um grupo único. A contagem de referências não limita percentuais nem data ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.': {'en': 'Three Brazil models are available. Without Recent Immigrant References uses 220 Iberian Peninsula references, a Sephardic core of 20 and Moroccan-only North African references (10). With Recent Immigrant References uses 20 Iberians and a Sephardic core of 14. Controlled Immigrant References uses 220 Iberians, a Sephardic core of 14 and smaller immigrant cohorts: Germany & Central Europe (14), Italian Peninsula & Mediterranean (7) and Slavic & Polish Peoples (4). All three use a fixed eight-person Senegambia & Mandinka subset and 44 Indigenous American references in one group. Reference counts do not cap percentages or date ancestors. Trace keeps components from 0.01% to below 0.50%.', 'es': 'Hay tres modelos Brasil. Sin referencias de inmigrantes recientes usa 220 referencias de Península ibérica, un núcleo sefardí de 20 y referencias norteafricanas solo Moroccan (10). Con referencias de inmigrantes recientes usa 20 ibéricos y un núcleo sefardí de 14. Referencias de Inmigrantes Controladas usa 220 ibéricos, un núcleo sefardí de 14 y grupos inmigrantes menores: Alemania y Europa Central (14), Península itálica y Mediterráneo (7) y Pueblos eslavos y polacos (4). Los tres usan un subconjunto fijo de ocho personas en Senegambia y Mandinga y 44 referencias indígenas americanas en un único grupo. El número de referencias no limita porcentajes ni fecha ancestros. Trace mantiene componentes desde 0,01% hasta menos de 0,50%.'}})
+
+MESSAGES.update({
+ 'Comparar referências europeias': {'en':'Compare European references','es':'Comparar referencias europeas'},
+ 'Executar comparação europeia': {'en':'Run European comparison','es':'Ejecutar comparación europea'},
+ 'Comparando referências europeias…': {'en':'Comparing European references…','es':'Comparando referencias europeas…'},
+ 'Baixar comparação europeia JSON': {'en':'Download European comparison JSON','es':'Descargar comparación europea JSON'},
+ 'Baixar modelo de revisão europeia': {'en':'Download European review model','es':'Descargar modelo de revisión europea'},
+ 'Compara alemães, eslavos, alternativas da Itália central e controles sem Ashkenazi. Cada comparação usa os mesmos SNPs; o relatório principal permanece independente.': {
+   'en':'Compares Germans, Slavs, central Italian alternatives and controls without Ashkenazi. Each comparison shares the same SNPs; the main report remains independent.',
+   'es':'Compara alemanes, eslavos, alternativas de Italia central y controles sin asquenazí. Cada comparación comparte los mismos SNP; el informe principal permanece independiente.'},
+ 'O controle alemão separado exige SNPs medidos nos alemães. Toscana e Emília são referências regionais; ampliar uma coorte pode aumentar atribuições cruzadas.': {
+   'en':'The separate German control requires SNPs measured in Germans. Tuscany and Emilia are regional references; expanding a cohort can increase cross-assignment.',
+   'es':'El control alemán separado requiere SNP medidos en alemanes. Toscana y Emilia son referencias regionales; ampliar una cohorte puede aumentar las asignaciones cruzadas.'},
+ 'Somente SNPs medidos nos alemães': {'en':'Only SNPs measured in Germans','es':'Solo SNP medidos en alemanes'},
+ 'Fontes atuais': {'en':'Current sources','es':'Fuentes actuales'},
+ 'Alemanha ampliada': {'en':'Expanded German cohort','es':'Cohorte alemana ampliada'},
+ 'Itália central': {'en':'Central Italy','es':'Italia central'},
+ 'Eslavos ampliados': {'en':'Expanded Slavic cohorts','es':'Cohortes eslavas ampliadas'},
+ 'Revisão combinada': {'en':'Combined review','es':'Revisión combinada'},
+ 'Revisão sem Ashkenazi': {'en':'Review without Ashkenazi','es':'Revisión sin asquenazí'},
+ 'Revisão central com 15 referências': {'en':'Central Italian review with 15 references','es':'Revisión de Italia central con 15 referencias'},
+ 'Revisão central sem Ashkenazi': {'en':'Central Italian review without Ashkenazi','es':'Revisión de Italia central sin asquenazí'},
+ 'A revisão europeia requer as fontes alemã, italiana, eslava e Ashkenazi.': {
+   'en':'The European review requires German, Italian, Slavic and Ashkenazi sources.',
+   'es':'La revisión europea requiere fuentes alemanas, italianas, eslavas y asquenazíes.'},
+ 'Toscana — subamostra fixa (8)': {'en':'Tuscany — fixed subset (8)','es':'Toscana — subconjunto fijo (8)'},
+ 'Controlar sinal Ashkenazi': {'en':'Check Ashkenazi signal','es':'Comprobar señal asquenazí'},
+ 'Executar controle Ashkenazi': {'en':'Run Ashkenazi check','es':'Ejecutar control asquenazí'},
+ 'Verificando sinal Ashkenazi…': {'en':'Checking Ashkenazi signal…','es':'Verificando señal asquenazí…'},
+ 'Baixar controle Ashkenazi JSON': {'en':'Download Ashkenazi check JSON','es':'Descargar control asquenazí JSON'},
+ 'Ashkenazi — referências atuais': {'en':'Ashkenazi — current references','es':'Asquenazí — referencias actuales'},
+ 'Ashkenazi com núcleo sefardita de 20': {'en':'Ashkenazi with Sephardic core of 20','es':'Asquenazí con núcleo sefardí de 20'},
+ 'Ashkenazi com grupo sefardita de 36': {'en':'Ashkenazi with Sephardic group of 36','es':'Asquenazí con grupo sefardí de 36'},
+ 'Controle sem referência Ashkenazi': {'en':'Control without Ashkenazi reference','es':'Control sin referencia asquenazí'},
+ 'Mantém as referências italianas, alemãs e eslavas escolhidas. Compara o grupo sefardita atual, alternativas de 20 e 36 pessoas e um controle sem Ashkenazi, nos mesmos SNPs.': {
+   'en':'Keeps the selected Italian, German and Slavic references. Compares the current Sephardic group, alternatives of 20 and 36 people and a control without Ashkenazi on identical SNPs.',
+   'es':'Conserva las referencias italianas, alemanas y eslavas elegidas. Compara el grupo sefardí actual, alternativas de 20 y 36 personas y un control sin asquenazí con los mismos SNP.'},
+ 'O controle mede sensibilidade. Um coeficiente menor não comprova correção; omitir a referência não estima 0% dessa origem.': {
+   'en':'This check measures sensitivity. A smaller coefficient does not establish a correction; omitting a reference does not estimate 0% of that ancestry.',
+   'es':'El control mide sensibilidad. Un coeficiente menor no demuestra una corrección; omitir la referencia no estima un 0% de ese origen.'},
+ 'Afinidade Ashkenazi não confirmada. As variações abaixo são sensibilidade às referências, sem probabilidade genealógica ou intervalo de confiança.': {
+   'en':'Unconfirmed Ashkenazi affinity. The variations below describe reference sensitivity, without genealogical probability or a confidence interval.',
+   'es':'Afinidad asquenazí no confirmada. Las variaciones siguientes describen sensibilidad a las referencias, sin probabilidad genealógica ni intervalo de confianza.'},
+ 'Controle de estabilidade aplicado; sinal não confirmado.': {
+   'en':'Stability check applied; signal unconfirmed.',
+   'es':'Control de estabilidad aplicado; señal no confirmada.'},
+ 'Revisão com italiano restrito': {'en':'Review with restricted Italian references','es':'Revisión con referencias italianas restringidas'},
+ 'Italiano restrito sem Ashkenazi': {'en':'Restricted Italian references without Ashkenazi','es':'Referencias italianas restringidas sin asquenazí'},
+ 'O modelo para download mantém alemães e eslavos ampliados e restaura as sete referências italianas anteriores. Toscana e Emília ficam nos controles de sensibilidade.': {
+   'en':'The downloadable model retains expanded German and Slavic cohorts and restores the previous seven Italian references. Tuscany and Emilia remain in sensitivity controls.',
+   'es':'El modelo descargable conserva las cohortes alemanas y eslavas ampliadas y restaura las siete referencias italianas anteriores. Toscana y Emilia quedan en los controles de sensibilidad.'},
+})

@@ -28,7 +28,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_latam_regional_sources_use_actual_references(self):
   p=self.panel;sources=p.models['Brasil - Amostra com Imigrantes Recentes']
-  self.assertEqual(len(sources),14)
+  self.assertEqual(len(sources),15)
   groups={s['label']:s for s in sources}
   self.assertIn('Península Ibérica',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)
@@ -40,17 +40,18 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Alemanha & Europa Central']['populations']),32)
   self.assertEqual(groups['Alemanha & Europa Central']['populations'],['German_GSE73996','Czech.HO'])
   self.assertFalse(any(x.startswith('English') for src in sources for x in src['populations']))
-  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),24)
-  self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Italian_North.HO','Italian_Campania.HO'})
+  self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Península Itálica & Mediterrâneo']['populations']),7)
+  self.assertEqual(set(groups['Península Itálica & Mediterrâneo']['populations']),{'Italian_Lombardy.HO','Italian_Campania.HO'})
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Judeu Sefardita — MENA & Europa']['populations']),14)
   for language in ['en','es']:
    self.assertNotEqual(translate(LATAM_REFERENCE_NOTE,language),LATAM_REFERENCE_NOTE)
   # Ampersands must not split the translated category into untranslated pieces.
+  rendered_sources=[groups['Alemanha & Europa Central'],groups['Península Itálica & Mediterrâneo']]
   result=dict(name='Example',rows=[dict(source=s['label'],section='Europeu',percent=50,
       reference_n=sum(p.catalog_by_id[x]['n'] for x in s['populations']),populations=s['populations'])
-      for s in sources[1:3]],warnings=[],reference_manifest=[dict(**s,
+      for s in rendered_sources],warnings=[],reference_manifest=[dict(**s,
       n=sum(p.catalog_by_id[x]['n'] for x in s['populations']),
-      population_details=[p.catalog_by_id[x] for x in s['populations']]) for s in sources[1:3]],
+      population_details=[p.catalog_by_id[x] for x in s['populations']]) for s in rendered_sources],
       qc=dict(n_snps=1000,n_chromosomes=22))
   page=render_html(result,'en')
   self.assertIn('Germany &amp; Central Europe',page)

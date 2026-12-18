@@ -8,6 +8,8 @@ from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, I
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
+from revisao_europeia import compare_european, european_variants, conservative_european_sources
+from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
 from i18n import LANGUAGES, translate, html_translation
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='Autossomal RAWDATA · Ancestralidade', page_icon='🧬', layout='wide')
@@ -33,7 +35,7 @@ def load_preset(panel):
 def initialize(panel):
     if 'sources' not in st.session_state:
         st.session_state.sources = deepcopy(next(iter(panel.models.values())))
-    for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=0.02, generations=8, coverage=0.8, build='37').items():
+    for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, european_comparison=None, european_comparison_fingerprint=None, ashkenazi_control=None, ashkenazi_control_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=0.02, generations=8, coverage=0.8, build='37').items():
         if key not in st.session_state:
             st.session_state[key] = value
     retired=st.session_state.get('preset',BRAZIL_NO_RECENT)
@@ -45,7 +47,7 @@ def initialize(panel):
         elif retired in ('Norte da África','Oriente Médio — experimental'):
             replace_sources(panel.models[st.session_state.preset])
     if st.session_state.get('model_version') != VERSION:
-        updated = refresh_latam_sources(panel, st.session_state.sources)
+        updated = refresh_latam_sources(panel, st.session_state.sources, previous_version=st.session_state.get('model_version'))
         if updated != st.session_state.sources:
             st.session_state.sources = updated
             st.session_state.editor_epoch += 1
@@ -58,6 +60,10 @@ def initialize(panel):
         st.session_state.senegambia_fingerprint = None
         st.session_state.jewish_comparison = None
         st.session_state.jewish_comparison_fingerprint = None
+        st.session_state.european_comparison = None
+        st.session_state.european_comparison_fingerprint = None
+        st.session_state.ashkenazi_control = None
+        st.session_state.ashkenazi_control_fingerprint = None
         st.session_state.model_version = VERSION
 
 
@@ -85,6 +91,10 @@ def clear_session():
     st.session_state.jewish_comparison_fingerprint = None
     st.session_state.senegambia_comparison = None
     st.session_state.senegambia_fingerprint = None
+    st.session_state.european_comparison = None
+    st.session_state.european_comparison_fingerprint = None
+    st.session_state.ashkenazi_control = None
+    st.session_state.ashkenazi_control_fingerprint = None
     st.session_state.demo_raw = None
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
@@ -361,6 +371,89 @@ def app():
                         t('Mende — controle experimental')+' (%)':r['mende'],
                         t('Total subsaariano')+' (%)':r['ssa_total'],'SNPs':r['snps']} for r in diagnostic['rows']]),hide_index=True,width='stretch')
                     st.download_button(t('Baixar comparação JSON'),json.dumps(diagnostic,ensure_ascii=False,indent=2).encode(),'comparacao_senegambia.json','application/json')
+            with st.expander(t('Controlar sinal Ashkenazi')):
+                st.caption(t('Mantém as referências italianas, alemãs, francesas e eslavas escolhidas. Compara os grupos sefarditas e controles sem Ashkenazi ou com a omissão experimental da referência 6, nos mesmos SNPs.'))
+                st.caption(t('O controle mede sensibilidade. Um coeficiente menor não comprova correção; omitir a referência não estima 0% dessa origem.'))
+                try:
+                    ashkenazi_variants(result['config']['sources'])
+                    ashkenazi_eligible = True
+                except ValueError:
+                    ashkenazi_eligible = False
+                if st.button(t('Executar controle Ashkenazi'), disabled=not ashkenazi_eligible or current != st.session_state.result_fingerprint):
+                    st.session_state.ashkenazi_control = None
+                    st.session_state.ashkenazi_control_fingerprint = None
+                    try:
+                        with st.spinner(t('Verificando sinal Ashkenazi…')):
+                            diagnostic = compare_ashkenazi(panel, raw, result['config'], filename=filename)
+                        st.session_state.ashkenazi_control = diagnostic
+                        st.session_state.ashkenazi_control_fingerprint = current
+                    except (ValueError, RuntimeError) as e:
+                        st.error(t(str(e)))
+                diagnostic = st.session_state.get('ashkenazi_control')
+                if diagnostic and st.session_state.get('ashkenazi_control_fingerprint') == current == st.session_state.result_fingerprint:
+                    st.caption(t('Afinidade Ashkenazi não confirmada. As variações abaixo são sensibilidade às referências, sem probabilidade genealógica ou intervalo de confiança.'))
+                    st.dataframe(pd.DataFrame([{t('Cenário'): t(r['variant']),
+                        t('Judeu Ashkenazi')+' (%)': round(r['ashkenazi'], 2) if r['ashkenazi'] is not None else '—',
+                        t(SEPHARDIC_MENA_EUROPE_LABEL)+' (%)': round(r['sephardic'], 2),
+                        t('Total dos proxies judaicos')+' (%)': round(r['jewish_reference_total'], 2),
+                        t('Península Itálica & Mediterrâneo')+' (%)': round(r['italian'], 2) if r['italian'] is not None else '—',
+                        t('Povos Eslavos & Polacos')+' (%)': round(r['slavic'], 2) if r['slavic'] is not None else '—',
+                        t('França')+' (%)': round(r['france'], 2) if r.get('france') is not None else '—',
+                        'SNPs': r['snps']} for r in diagnostic['rows']]), hide_index=True, width='stretch')
+                    st.download_button(t('Baixar controle Ashkenazi JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
+                        'controle_ashkenazi.json', 'application/json')
+                    from controle_ashkenazi import ASH_OMISSION_POPULATION
+                    if ASH_OMISSION_POPULATION in panel.index:
+                        alternative=deepcopy(result['config'])
+                        next(s for s in alternative['sources'] if s['label']=='Judeu Ashkenazi')['populations']=[ASH_OMISSION_POPULATION]
+                        alternative['version']=VERSION
+                        st.caption(t('A omissão é experimental: a referência retirada não apresentou falha de qualidade estabelecida. O resultado muda com as demais fontes; nenhum percentual é garantido.'))
+                        st.download_button(t('Baixar modelo experimental — Ashkenazi 7'),config_bytes(validate_config(panel,alternative)),
+                            'modelo_ashkenazi_omissao6.json','application/json')
+            with st.expander(t('Comparar referências europeias')):
+                st.caption(t('Compara alemães, eslavos, alternativas da Itália central e controles sem Ashkenazi. Cada comparação usa os mesmos SNPs; o relatório principal permanece independente.'))
+                st.caption(t('O controle alemão separado exige SNPs medidos nos alemães. Toscana e Emília são referências regionais; ampliar uma coorte pode aumentar atribuições cruzadas.'))
+                try:
+                    european_variants(result['config']['sources'])
+                    european_eligible = True
+                except ValueError:
+                    european_eligible = False
+                if st.button(t('Executar comparação europeia'), disabled=not european_eligible or current != st.session_state.result_fingerprint):
+                    st.session_state.european_comparison = None
+                    st.session_state.european_comparison_fingerprint = None
+                    try:
+                        with st.spinner(t('Comparando referências europeias…')):
+                            diagnostic = compare_european(panel, raw, result['config'], filename=filename)
+                        st.session_state.european_comparison = diagnostic
+                        st.session_state.european_comparison_fingerprint = current
+                    except (ValueError, RuntimeError) as e:
+                        st.error(t(str(e)))
+                diagnostic = st.session_state.get('european_comparison')
+                if diagnostic and st.session_state.get('european_comparison_fingerprint') == current == st.session_state.result_fingerprint:
+                    experiments = [(None, diagnostic['rows'])]
+                    if diagnostic.get('german_supported'):
+                        experiments.append(('Somente SNPs medidos nos alemães', diagnostic['german_supported']['rows']))
+                    for title, rows in experiments:
+                        if title:
+                            st.caption(t(title))
+                        st.dataframe(pd.DataFrame([{t('Cenário'): t(r['variant']),
+                            t('Península Ibérica')+' (%)': round(r['iberian'], 2) if r['iberian'] is not None else '—',
+                            t('Alemanha & Europa Central')+' (%)': round(r['german'], 2),
+                            t('Península Itálica & Mediterrâneo')+' (%)': round(r['italian'], 2),
+                            t('Povos Eslavos & Polacos')+' (%)': round(r['slavic'], 2),
+                            t('França')+' (%)': round(r['france'], 2) if r.get('france') is not None else '—',
+                            t('Judeu Ashkenazi')+' (%)': round(r['ashkenazi'], 2) if r['ashkenazi'] is not None else '—',
+                            'SNPs': r['snps']} for r in rows]), hide_index=True, width='stretch')
+                    if diagnostic.get('german_supported_error'):
+                        st.caption(t(diagnostic['german_supported_error']))
+                    st.download_button(t('Baixar comparação europeia JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
+                        'comparacao_europeia.json', 'application/json')
+                if european_eligible:
+                    alternative = deepcopy(result['config'])
+                    alternative['sources'] = conservative_european_sources(alternative['sources'])
+                    st.caption(t('O modelo para download mantém alemães e eslavos ampliados e restaura as sete referências italianas anteriores. Toscana e Emília ficam nos controles de sensibilidade.'))
+                    st.download_button(t('Baixar modelo de revisão europeia'), config_bytes(validate_config(panel, alternative)),
+                        'modelo_revisao_europeia.json', 'application/json')
             with st.expander(t('Comparar referências judaicas')):
                 if any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
                     st.caption(t(JEWISH_PROXY_NOTE))

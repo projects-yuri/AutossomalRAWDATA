@@ -30,7 +30,7 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(at.session_state.sources),11)
         self.assertTrue(next(b for b in at.button if b.label=='Analisar DNA').disabled)
         self.assertIsNone(at.session_state.result)
-        self.assertEqual(len(at.dataframe[0].value),206)
+        self.assertEqual(len(at.dataframe[0].value),len(self.panel.catalog))
 
     def test_demo_full_analysis_and_stale_result(self):
         at=self.app();self.click(at,'Carregar demonstração')
@@ -82,7 +82,7 @@ class StreamlitTests(unittest.TestCase):
         at.file_uploader(key='model_upload').set_value(('modelo.json',json.dumps(payload).encode(),'application/json')).run()
         self.click(at,'Aplicar modelo importado')
         self.assertFalse(at.exception)
-        self.assertEqual(len(at.session_state.sources),14)
+        self.assertEqual(len(at.session_state.sources),15)
         self.assertEqual(at.session_state.spacing_cm,.05)
         self.assertEqual(at.session_state.build,'37')
         at.selectbox(key='known_pop').select('Japanese.HO')

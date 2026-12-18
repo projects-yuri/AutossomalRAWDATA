@@ -54,6 +54,6 @@ class IntermediateReferenceProfileTests(unittest.TestCase):
   self.assertEqual(src,saved)
  def test_public_candidates_share_loci_and_exclude_target_cohorts(self):
   a=json.loads((ROOT/'referencias/auditoria_sefardita_intermediaria_na_v124.json').read_text())
-  self.assertEqual(a['panel_sha256'],self.panel.manifest['panel_sha256']);self.assertEqual(len(a['rows']),108)
+  self.assertEqual(a['panel_sha256'],self.panel.manifest['tuscan_subset']['parent_panel_sha256']);self.assertEqual(len(a['rows']),108)
   for r in a['rows']:self.assertFalse(set(r['excluded_populations'])&{p for s in r['training_sources'] for p in s['populations']})
   for target in {r['target'] for r in a['rows']}:self.assertEqual(len({r['loci_sha256'] for r in a['rows'] if r['target']==target}),1)

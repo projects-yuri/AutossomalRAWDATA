@@ -41,7 +41,7 @@ class NativeSenegambiaTests(unittest.TestCase):
 
  def test_audit_uses_identical_loci_and_excludes_heldout_cohorts(self):
   a=json.loads((ROOT/'referencias/auditoria_nativos_senegambia_ashkenazi.json').read_text())
-  self.assertEqual(a['panel_sha256'],self.panel.manifest['panel_sha256'])
+  self.assertEqual(a['panel_sha256'],self.panel.manifest['tuscan_subset']['parent_panel_sha256'])
   self.assertEqual(len(a['rows']),60)
   for r in a['rows']:
    self.assertFalse(set(r['excluded']) & {p for s in r['training_sources'] for p in s['populations']})

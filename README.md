@@ -34,11 +34,11 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
 - Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
 
-| Modelo pronto | Península Ibérica | Fontes italianas, alemãs/centro-europeias e eslavas/polonesas |
+| Modelo pronto | Península Ibérica | Fontes francesas, italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
 | Brasil - Sem Amostras de Imigrantes Recentes | Península Ibérica: 220 referências em uma fonte única | Excluídas |
-| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | Mantidas: Alemanha/Central 32, Itália 24, Eslavos/Polacos 26 |
-| Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | Reduzidas: Alemanha/Central 14, Itália 7, Eslavos/Polacos 4 |
+| Brasil - Amostra com Imigrantes Recentes | 20 referências: Galícia, Andaluzia e Extremadura | França 9, Alemanha/Central 32, Itália 7, Eslavos/Polacos 26 |
+| Brasil - Imigrantes Controlados | As mesmas 220 referências do modelo sem imigrantes | França 9, Alemanha/Central 14, Itália 7, Eslavos/Polacos 4 |
 
 São as três opções prontas. As fontes africanas, indígenas, Ashkenazi,
 Norte da África e o grupo sefardita combinado permanecem nas três. Os nomes
@@ -61,7 +61,8 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | Península Ibérica | Sem imigrantes e controlados: **n=220** (189 continentais + 31 baleares); com imigrantes recentes: **n=20** (Galícia, Andaluzia e Extremadura) | Uma fonte por modelo; identidades originais preservadas no catálogo e relatório |
 | Ibéricos Atlânticos — Açores & Madeira | Nome reservado, sem fonte ativa nos modelos prontos | Canários não são reclassificados como açorianos/madeirenses; não recebe percentual |
 | Alemanha & Europa Central | German (GSE73996; **n=22**) e Czech.HO (**n=10**); total **n=32** | Ingleses removidos do padrão; uma população alemã e uma centro-europeia (tcheca), com contagens reais de genótipos |
-| Península Itálica & Mediterrâneo | Uma população do norte (20) e uma do sul, Campânia (4); **n=24** | Famílias geográficas completas, sem seleção individual por componentes judaicos/MENA; afinidade não comprova origem italiana recente |
+| França | Bretanha francesa (`French_Brittany.HO`); **n=9**, nos modelos 2 e 3 | Referência regional, não representante de toda a França; maior diferenciação das referências alemãs nesta auditoria, sem garantia de separação genealógica |
+| Península Itálica & Mediterrâneo | Lombardia (3) e Campânia (4); **n=7**, nos modelos 2 e 3 | Conjunto restrito; as alternativas ampliadas ficam nos diagnósticos, sem teto percentual |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
 | Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
@@ -785,3 +786,138 @@ normalizada ao importar ou atualizar a fonte padrão. Uma seleção personalizad
 com apenas Mozabite permanece editável. As fontes sefarditas continuam com
 20 referências no modelo sem imigrantes e 14 nos outros dois. As demais
 fontes, o painel de genótipos e as auditorias históricas são preservados.
+
+### Competição entre referências europeias (v1.25.0)
+
+O diagnóstico **Comparar referências europeias** testa, nos mesmos loci, o
+modelo atual, cada ampliação separada, a combinação e controles sem Ashkenazi.
+Os três presets são preservados. A comparação inclui uma alternativa central
+com 107 Toscani in Italia e sete referências da Emília, e outra com oito
+Toscani previamente selecionados por SHA-256 dos IDs públicos e as mesmas sete
+referências da Emília. Nenhum indivíduo é escolhido por resultado pessoal,
+componentes ancestrais ou alegada pureza genética. A subamostra e a coorte
+completa nunca entram juntas no modelo.
+
+O modelo alternativo para download usa 22 alemães documentados no GSE73996
+e dez tchecos, 15 referências da Toscana/Emília e 26 eslavos/poloneses. A
+referência polonesa propriamente dita continua com apenas um indivíduo; os
+demais pertencem a populações ucranianas e bielorrussas. A ampliação usa dados
+existentes, não novos doadores ou SNPs imputados. Os oito Toscani não são
+novos participantes independentes dos 107. A importação preserva a receita
+alternativa, seus 220 ibéricos e as escolhas personalizadas.
+
+As referências alemãs medem apenas parte dos loci do painel; nos demais, o
+grupo Alemanha & Europa Central usa os tchecos. Um segundo experimento exige
+chamadas alemãs observadas e apresenta seu par com/sem Ashkenazi em uma
+tabela separada. O hash dos loci precisa ser idêntico dentro de cada
+experimento. Resultados entre as duas tabelas não são comparações controladas
+pelos mesmos marcadores. Omissão aparece como ausente, nunca como 0%.
+
+`referencias/auditoria_competicao_europeia.json` contém 30 ajustes públicos
+de frequências, reproduzíveis com `python scripts/audit_european_competition.py`.
+Cada população alvo e suas subamostras são excluídas das fontes. Essas médias
+não validam o HMM individual nem fornecem acurácia ou probabilidade genealógica.
+A coorte toscana completa aumenta a retenção de alguns controles italianos,
+mas também aumenta a atribuição italiana em controles ibéricos: reduzir o
+coeficiente Ashkenazi isoladamente não demonstra melhora. Os controles
+servem para expor essa sensibilidade. Não há teto, penalização especial ou
+redistribuição automática de pesos judaicos.
+
+Proveniência e contexto: [Coriell — Toscani in Italia](https://www.coriell.org/1/NHGRI/Collections/HapMap-Collections/Toscani-in-Italia-TSI)
+descreve origem próxima a Florença e pelo menos três avós toscanos declarados;
+a coorte não representa toda a Itália. [GEO GSE73996](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE73996)
+documenta a fonte alemã e os dados PLINK. O estudo
+[Orchestra, Nature Communications 2025](https://www.nature.com/articles/s41467-025-59936-3)
+mostra como a ausência de uma referência europeia pode produzir atribuições
+a populações próximas; isso não permite concluir o destino verdadeiro de um
+coeficiente numa pessoa específica.
+
+As auditorias históricas preservam seus hashes e resultados originais. A
+remoção apenas da nova coluna toscana reconstrói o NPZ anterior byte por byte;
+o teste verifica seu SHA-256, registrado como `tuscan_subset.parent_panel_sha256`.
+
+### Restrição da fonte italiana na revisão (v1.25.1)
+
+O modelo alternativo para download deixa de usar Toscana/Emília (15) e
+restaura o conjunto italiano anterior do modelo controlado: Lombardia (3) e
+Campânia (4), mantendo os 22 alemães + dez tchecos e os 26 eslavos/poloneses.
+Essa receita é uma alternativa mais restrita; não é apresentada como
+comprovadamente mais precisa. Não há teto, desconto nem redistribuição manual
+do percentual italiano. A restauração mantém exatamente as contagens já
+existentes. A coorte toscana completa e a alternativa de 15 continuam somente
+como controles opcionais, sem entrar no modelo para download.
+
+O diagnóstico passa a ter dez cenários amplos. O par separado com chamadas
+alemãs observadas usa agora a receita de italiano restrito com/sem Ashkenazi.
+A auditoria pública passa de 30 para 40 ajustes, preservando a exclusão de
+alvos e subamostras e os mesmos loci por alvo. A importação da nova receita
+preserva os 220 ibéricos e as fontes escolhidas. Os três presets do aplicativo
+permanecem iguais; a versão online não é publicada por essa alteração local.
+
+### Controle do sinal Ashkenazi (v1.25.2)
+
+O painel **Controlar sinal Ashkenazi** preserva todas as fontes não judaicas,
+incluindo o italiano restrito. Compara a receita sefardita atual, os grupos de
+20 e 36 e um controle sem Ashkenazi nos mesmos SNPs. Uma referência omitida
+continua ausente, sem ser tratada como estimativa de 0%. Não há seleção de
+receita por produzir menor peso Ashkenazi, teto, desconto ou redistribuição
+manual. O relatório mantém a distinção entre afinidade e origem confirmada.
+
+A auditoria pública `auditoria_controle_ashkenazi.json` tem 48 ajustes de
+frequências: oito médias populacionais e oito indivíduos Ashkenazi deixados
+fora do treino, cada qual comparado com três receitas sefarditas. Os tipos de
+alvo são resumidos separadamente. Não são taxas de falsos positivos do HMM
+individual, limites percentuais de detecção ou probabilidade genealógica.
+
+`python scripts/audit_ashkenazi_control.py /caminho/ho_merged_plink` reproduz a
+auditoria a partir da fonte pública original. O código exige hash do BED,
+mesmos marcadores/alelos e reprodução exata das contagens dos oito Ashkenazi.
+As famílias `Ignore_*` não entram no cálculo. Cada controle individual exclui
+o próprio alvo das contagens Ashkenazi. A função de diagnóstico também permite
+avaliar o RAW privado com os oito painéis temporários de sete referências,
+retirando todas as oito pessoas em sequência, sem escolher uma exclusão pelo
+percentual produzido. Os painéis temporários registram seus próprios hashes e
+o painel original; nenhum genótipo individual é gravado no aplicativo.
+
+As faixas obtidas por trocar referências medem sensibilidade, não intervalos
+de confiança. Convergência numérica e um coeficiente menor não validam origem
+Ashkenazi. Os presets e o modelo italiano restrito para download permanecem
+iguais.
+
+### França, restrição italiana e haplogrupos localizados (v1.26.0)
+
+Os modelos 2 e 3 recebem a fonte **França**, com os nove indivíduos da
+Bretanha francesa (`French_Brittany.HO`). O modelo 1 continua sem essa fonte.
+A auditoria pública `auditoria_franca_italia_v126.json`, reproduzida por
+`python scripts/audit_france_italy.py`, compara duas coortes francesas e quatro
+receitas italianas em dez alvos deixados fora do treino, totalizando 80 ajustes.
+Os alvos e suas subamostras são excluídos. Todos os candidatos usam os mesmos
+marcadores por alvo. A dissimilaridade francesa com alemães e tchecos também
+usa o mesmo conjunto de SNPs nos quatro pares.
+
+A Bretanha apresentou maior dissimilaridade das referências alemãs e menor
+atribuição francesa nos controles alemães que a coorte francesa geral. Isso
+motivou a escolha regional; não garante separação nacional ou genealogia
+francesa. A fonte não recebe indivíduos alemães. A Itália passa a usar apenas
+Lombardia (3) + Campânia (4) nos dois modelos. O conjunto restrito reduziu
+algumas atribuições cruzadas, com perda de sensibilidade em alguns controles
+italianos; não há teto percentual ou alegação de maior precisão universal.
+
+O padrão Ashkenazi mantém oito pessoas. A omissão da referência 6 fica
+disponível como **controle experimental** e modelo opcional para download,
+com as contagens observadas dos outros sete, sem novos participantes nem
+imputação. `scripts/import_ashkenazi_omission.py` reproduz a importação.
+A amostra retirada não apresentou falha de leitura estabelecida; a retirada
+não é um filtro de qualidade nem garante reproduzir um percentual anterior.
+Os presets não escolhem uma exclusão para coincidir com o resultado de uma
+pessoa. Pai e subamostra nunca podem aparecer juntos no mesmo modelo.
+
+Configurações reconhecidas da v1.25.2 recebem França e a Itália restrita ao
+migrar. Modelos atuais explicitamente editados preservam a retirada manual
+de França e outras escolhas. `modelo_v1252_historico.json` congela as receitas
+anteriores para reproduzir as auditorias históricas. A remoção das duas novas
+colunas experimentais reconstrói o painel original byte por byte em ordem C.
+
+Em português, os cabeçalhos passam a **Haplogrupo paterno** e
+**Haplogrupo materno**, em negrito, no HTML e na imagem. Inglês e espanhol
+recebem seus próprios rótulos; a estrutura de dados dos haplogrupos é mantida.

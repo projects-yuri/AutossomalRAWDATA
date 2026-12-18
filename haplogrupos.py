@@ -426,4 +426,6 @@ def haplogroup_line(result, language='pt'):
         fallback = {'inconclusive': 'Inconclusivo', 'simulation': 'Não aplicável',
                     'unavailable': 'Não disponível', 'unsupported_build': 'Build não suportado'}.get(status, 'Dados insuficientes')
         values.append(row.get('haplogroup') or translate(fallback, language))
-    return f'Paternal Haplogroup: {values[0]} — Maternal Haplogroup: {values[1]}'
+    paternal_label=translate('Haplogrupo paterno',language)
+    maternal_label=translate('Haplogrupo materno',language)
+    return f'{paternal_label}: {values[0]} — {maternal_label}: {values[1]}'

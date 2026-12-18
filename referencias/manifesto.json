@@ -1,14 +1,14 @@
 {
-  "version": "1.24.0",
+  "version": "1.26.0",
   "source": "MADAI4342_ho_v66_HO_plink.zip, fornecido pelo usuário",
   "description": "Painel de contagens em loci HO, com referências modernas HO/DG e painéis públicos Guillen-Guio 2018 Semo 2019 e GSE73996 (alemães modernos). Não é o AADR completo.",
   "build": "GRCh37/b37 — conforme metadados herdados da análise anterior; não auditado independentemente",
   "map_units": "Morgans, conforme painel e análise anterior",
   "n_snps": 28228,
-  "n_individuals": 2679,
-  "n_populations": 206,
+  "n_individuals": 2694,
+  "n_populations": 208,
   "bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
-  "panel_sha256": "1a7eec708207fcad2c2d9a41a895d2261f85311964a5b1a20d95d25b3b05d855",
+  "panel_sha256": "f67f289aaaa52cd3aae9d93fc9a15a16daea92562f370026cb3f65b6da14cf82",
   "doi": "https://doi.org/10.7910/DVN/FFIDCW",
   "paper": "https://doi.org/10.1038/s41597-024-03031-7",
   "notes": [
@@ -523,5 +523,26 @@
     "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
     "parent_counts_verified": true,
     "note": "Alternative view of eight existing participants, not eight new independent participants. Never combine with parent; no ancestry-based selection or imputation."
+  },
+  "tuscan_subset": {
+    "id": "Tuscany_Controlled8.DG",
+    "subset_of": "Tuscany_TSI.DG",
+    "n": 8,
+    "seed": "central-italy-reference-v1",
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "parent_counts_verified": true,
+    "parent_panel_sha256": "1a7eec708207fcad2c2d9a41a895d2261f85311964a5b1a20d95d25b3b05d855",
+    "note": "Alternative view of eight existing Tuscan participants, not eight new independent participants. Never combine with parent; no ancestry-based selection or imputation."
+  },
+  "ashkenazi_omission_control": {
+    "id": "Jew_Ashkenazi_Omit06.HO",
+    "subset_of": "Jew_Ashkenazi.HO",
+    "n": 7,
+    "parent_panel_sha256": "6fdc3aec107d1acba1b8defa290527b154270976fae1f1c7be0b2160769d0e02",
+    "source_bed_sha256": "210c9141318fa90e75ef7680ed4c1564158dfbd3860b36a39d63c59ad6650fdf",
+    "parent_counts_verified": true,
+    "omitted_reference_index": 6,
+    "omitted_reference_id_sha256": "c21d3237993293f0d1b9239d79646337416fbb2a710b237f0454834faa92427a",
+    "note": "Seven existing references, not seven new people. Experimental omission control; no quality failure established, no target percentage guaranteed. Parent remains default and cannot be selected with subset."
   }
 }

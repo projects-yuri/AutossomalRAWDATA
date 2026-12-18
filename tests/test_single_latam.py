@@ -15,8 +15,8 @@ class SingleLatinTests(unittest.TestCase):
         p=self.panel
         self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados'})
         s=next(s for s in p.models['Brasil - Amostra com Imigrantes Recentes'] if s['label']=='Península Itálica & Mediterrâneo')
-        self.assertEqual(s['populations'],['Italian_North.HO','Italian_Campania.HO'])
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),24)
+        self.assertEqual(s['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),7)
 
     def test_old_omission_and_tuscan_config_migrate_to_one_current_preset(self):
         p=self.panel;current=p.models['Brasil - Amostra com Imigrantes Recentes']

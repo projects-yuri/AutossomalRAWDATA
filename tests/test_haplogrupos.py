@@ -122,10 +122,12 @@ class HaplogroupTests(unittest.TestCase):
                                        maternal=dict(haplogroup='H', status='estimated')))
         for language in ['pt', 'en', 'es']:
             page = render_html(result, language)
+            paternal_label='Paternal Haplogroup' if language=='en' else 'Haplogrupo paterno'
+            maternal_label='Maternal Haplogroup' if language=='en' else 'Haplogrupo materno'
             self.assertIn('K &lt;script&gt;', page)
-            self.assertLess(page.index('</h1>'), page.index('Paternal Haplogroup:'))
-            self.assertIn('Maternal Haplogroup: H', page)
-            self.assertIn('<strong>Paternal Haplogroup:', page)
+            self.assertLess(page.index('</h1>'), page.index(paternal_label+':'))
+            self.assertIn(maternal_label+': H', page)
+            self.assertIn('<strong>'+paternal_label+':', page)
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(matplotlib.axes.Axes, 'text', autospec=True) as text:
                 save_png(result, Path(temp)/'report.png', 'en')

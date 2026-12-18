@@ -1,4 +1,4 @@
-"""Ancestralidade Aberta 1.24.1: independent exploratory unphased diploid HMM.
+"""Ancestralidade Aberta 1.26.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,7 +14,7 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 
-VERSION = '1.24.1'
+VERSION = '1.26.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = {
  'Europeu':'#096d93', 'Subsaariano':'#a50f59',
@@ -78,7 +78,9 @@ LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
     'IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura',
     'IberiaV66_Castilla_la_Mancha','IberiaV66_Catalonia','IberiaV66_Murcia','IberiaV66_Valencia']
 LATAM_BROAD_POPULATIONS = ['German_GSE73996','Czech.HO']
-LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_North.HO','Italian_Campania.HO']
+LATAM_MEDITERRANEAN_POPULATIONS = ['Italian_Lombardy.HO','Italian_Campania.HO']
+FRENCH_LABEL = 'França'
+FRENCH_POPULATIONS = ['French_Brittany.HO']
 LATAM_SLAVIC_POPULATIONS = ['Polish.DG','Ukrainian.HO','Ukrainian_Lviv.HO','Ukrainian_North.HO','Belarusian.HO']
 LATAM_EASTERN_BANTU_POPULATIONS = ['BantuKenya.HO','LWK.HO','Luhya.HO']
 LATAM_WESTERN_BANTU_POPULATIONS = ['Kongo.DG','Semo2019_Umbundu','Semo2019_Nyaneka','Semo2019_Ganguela']
@@ -99,7 +101,7 @@ NATIVE_AMERICAN_POPULATIONS = ['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO']
 SENEGAMBIA_LABEL = 'Senegâmbia & Mandingas'
 MANDENKA_SUBSET = 'Mandenka_Controlled8.HO'
 SENEGAMBIA_POPULATIONS = [MANDENKA_SUBSET]
-IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos'}
+IMMIGRANT_SOURCE_LABELS = {'Alemanha & Europa Central','Península Itálica & Mediterrâneo','Povos Eslavos & Polacos',FRENCH_LABEL}
 REDUCED_IBERIAN_POPULATIONS = ['Spanish_Galicia.HO','IberiaV66_Galicia','Spanish_Andalucia.HO','Spanish_Extremadura.HO','IberiaV66_Extremadura']
 SEPHARDIC_MENA_EUROPE_LABEL = 'Judeu Sefardita — MENA & Europa'
 SEPHARDIC_MENA_EUROPE_POPULATIONS = ['Turkish_Jew.HO','Libyan_Jew.HO','Jew_Libyan.HO','Moroccan_Jew.HO','Jew_Moroccan.HO','Tunisian_Jew.HO','Sephardic_Bulgaria_GSE21478']
@@ -149,7 +151,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo sem imigrantes, Judeu Sefardita — MENA & Europa usa 20 referências: Turquia (8), Bulgária (6) e comunidades judaicas marroquinas (6). Os modelos com imigrantes e controlado mantêm 14: Turquia (8) e Bulgária (6). Bulgária complementa SNPs suficientemente medidos; as demais populações definem a cobertura obrigatória. Os grupos de 14, 20 e 36 podem ser comparados no diagnóstico, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado. Mais diversidade pode recuperar sinal e aumentar atribuição cruzada.'
-LATAM_REFERENCE_NOTE = 'Há três modelos Brasil. Sem Amostras de Imigrantes Recentes usa 220 referências em Península Ibérica, núcleo sefardita de 20 e Norte da África somente com Moroccan (10). Amostra com Imigrantes Recentes usa 20 ibéricos e núcleo sefardita de 14. Imigrantes Controlados usa 220 ibéricos, núcleo sefardita de 14 e conjuntos imigrantes menores: Alemanha & Europa Central (14), Península Itálica & Mediterrâneo (7) e Povos Eslavos & Polacos (4). Nos três, Senegâmbia & Mandingas usa uma subamostra fixa de 8 pessoas e Indígenas Americanos usa 44 referências, em um grupo único. A contagem de referências não limita percentuais nem data ancestrais. Trace mantém componentes de 0,01% até menos de 0,50%.'
+LATAM_REFERENCE_NOTE = 'Os modelos 2 e 3 incluem França com nove referências da Bretanha francesa e Itália restrita a Lombardia (3) e Campânia (4). O modelo 1 exclui essas fontes. O modelo 2 usa 20 ibéricos; o modelo 3 mantém 220. As diferenças de referências alemãs e eslavas são preservadas. Ashkenazi usa oito referências no padrão; a omissão de uma delas é um controle experimental opcional, sem percentual garantido. As contagens não limitam percentuais nem datam ancestrais.'
 
 
 
@@ -162,6 +164,7 @@ def presets(catalog):
     latin=[
         source('Península Ibérica',eu[0]['populations']+LATAM_IBERIAN_ADDITIONS,'Europeu'),
         source('Alemanha & Europa Central',broad,'Europeu',optional_populations=['German_GSE73996']),
+        source(FRENCH_LABEL,FRENCH_POPULATIONS,'Europeu'),
         source('Península Itálica & Mediterrâneo',LATAM_MEDITERRANEAN_POPULATIONS,'Europeu'),
         source('Povos Eslavos & Polacos',LATAM_SLAVIC_POPULATIONS,'Europeu'),ashkenazi_source(),
         source('Golfo da Guiné',['Yoruba.HO','ESN.HO'],'Subsaariano'),
@@ -579,7 +582,12 @@ def reference_description(row, result,language='pt'):
     if detail['populations']==LATAM_MEDITERRANEAN_POPULATIONS:
         text+=' · '+translate('Afinidade regional; não comprova origem italiana recente.',language)
     if detail['label']=='Judeu Ashkenazi':
-        text+=' · '+translate('Afinidade de referência; pode se sobrepor a ibéricos e mediterrâneos. Não confirma ancestralidade Ashkenazi.',language)
+        if result.get('ashkenazi_control'):
+            text+=' · '+translate('Controle de estabilidade aplicado; sinal não confirmado.',language)
+        else:
+            text+=' · '+translate('Afinidade de referência; pode se sobrepor a ibéricos e mediterrâneos. Não confirma ancestralidade Ashkenazi.',language)
+    if detail['label']==FRENCH_LABEL:
+        text+=' · '+translate('Referência regional da Bretanha francesa; não representa toda a França.',language)
     return f"{detail['n']} referências · {text}"
 
 def percent(value,language='pt'):

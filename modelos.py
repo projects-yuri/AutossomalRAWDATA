@@ -45,7 +45,7 @@ def validate_config(panel, payload):
     # Retain only supported fields; do not import arbitrary app state.
     clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations']),
         **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {})) for s in sources]
-    clean=refresh_latam_sources(panel,clean)
+    clean=refresh_latam_sources(panel,clean,previous_version=payload.get('version'))
     panel.validate_sources(clean)
     build=str(payload.get('build','37'))
     if build!='37':
@@ -85,7 +85,17 @@ def _refresh_legacy_latam_sources(panel, sources):
     # Controlled subsets are intentional selections, not legacy broad-European
     # pools. Preserve their complete configuration (including manual edits).
     from ancestralidade import CONTROLLED_GERMAN_POPULATION
-    if any(CONTROLLED_GERMAN_POPULATION in src['populations'] for src in cleaned):
+    review_italian_choices = [
+        {'Tuscany_TSI.DG', 'Italian_Emilia.HO'},
+        {'Tuscany_Controlled8.DG', 'Italian_Emilia.HO'},
+    ]
+    full_iberian_review=set(european_sources(panel.catalog)[0]['populations'])|set(LATAM_IBERIAN_ADDITIONS)
+    has_full_iberian=any(s['label']==IBERIAN_PENINSULAR_LABEL and set(s['populations'])==full_iberian_review for s in cleaned)
+    restricted_review=has_full_iberian and any(s['label']=='Península Itálica & Mediterrâneo' and
+        set(s['populations'])=={'Italian_Lombardy.HO','Italian_Campania.HO'} for s in cleaned)
+    if any(CONTROLLED_GERMAN_POPULATION in src['populations'] or
+           (src['label']=='Península Itálica & Mediterrâneo' and
+            set(src['populations']) in review_italian_choices) for src in cleaned) or restricted_review:
         return cleaned
     # Collapse only recognized, unchanged regional preset cohorts. Custom
     # population choices are preserved. Canary cohorts are retired from this
@@ -150,6 +160,7 @@ def _refresh_legacy_latam_sources(panel, sources):
             continue
         elif latin and src['label'] in ('Mediterrâneo',med_label) and pops in (
                 old_med,{'Italian_North.HO','Italian_Calabria.HO','Sicilian.HO'},
+                {'Italian_North.HO','Italian_Campania.HO'},
                 {'Italian_Calabria.HO','Sicilian.HO'},{'Tuscany_TSI.DG'},
                 {'Italian_North.HO','Italian_North_Additional.DG'},set(defaults[med_label]['populations'])):
             src=deepcopy(defaults[med_label])
@@ -187,10 +198,26 @@ def _refresh_legacy_latam_sources(panel, sources):
     return updated
 
 
-def refresh_latam_sources(panel, sources):
+def _upgrade_france_presets(panel,sources,previous_version):
+    from ancestralidade import BRAZIL_RECENT,BRAZIL_CONTROLLED,FRENCH_LABEL
+    if previous_version==VERSION or any(s['label']==FRENCH_LABEL for s in sources):
+        return sources
+    path=panel.folder/'modelo_v1252_historico.json'
+    if not path.exists():return sources
+    previous=json.loads(path.read_text())['models']
+    signature=lambda items:{s['label']:s for s in items}
+    for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
+        current_without_france=[s for s in panel.models[name] if s['label']!=FRENCH_LABEL]
+        if signature(sources) in [signature(previous[name]),signature(current_without_france)]:
+            return deepcopy(panel.models[name])
+    return sources
+
+
+def refresh_latam_sources(panel, sources, previous_version=None):
     """Upgrade recognized preset native pools; preserve custom population edits."""
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
+    sources=_upgrade_france_presets(panel,sources,previous_version)
     updated=_refresh_legacy_latam_sources(panel,sources)
     from ancestralidade import MANDENKA_SUBSET, NORTH_AFRICAN_EXPANDED_POPULATIONS
     for src in updated:
@@ -226,4 +253,4 @@ def refresh_latam_sources(panel, sources):
     def signature(items):return {s['label']:s for s in items}
     if signature(updated)==signature(expected):
         updated=deepcopy(panel.models[BRAZIL_NO_RECENT])
-    return updated
+    return _upgrade_france_presets(panel,updated,previous_version)
