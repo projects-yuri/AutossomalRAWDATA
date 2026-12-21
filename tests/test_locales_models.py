@@ -150,7 +150,7 @@ class LocaleModelTests(unittest.TestCase):
    at.selectbox(key='language').select(lang).run()
    self.assertFalse(at.exception)
    self.assertEqual(at.session_state.sources,original)
-   self.assertEqual(at.title[0].value,translate('Seu DNA, suas referências',lang))
+   self.assertTrue(any('ya-masthead' in md.value and '<h1>'+translate('Análise de ancestralidade',lang)+'</h1>' in md.value for md in at.markdown))
    self.assertEqual(at.selectbox(key='preset').value,'Brasil - Sem Amostras de Imigrantes Recentes')
 
 if __name__=='__main__':unittest.main(verbosity=2)
