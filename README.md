@@ -1191,3 +1191,11 @@ Não é um teste de parentesco, prova geográfica, probabilidade calibrada,
 nem garantia de distinção entre subpopulações próximas. O próprio ajuste
 global pode influenciar o contexto. Os escores, suporte, candidatos e SHA
 dos SNPs comuns ficam no objeto `similarity` de `resultado.json`.
+
+### v1.33.1 — índice de semelhança em escadinha
+
+A hierarquia visual passa a ser componente → ✦ Índice de semelhança → lista
+vertical recuada, uma população por linha, na ordem e nas cores calculadas.
+A apresentação é a mesma no relatório ao vivo, HTML exportado e PNG.
+As fórmulas, referências, percentuais, critérios de classificação e tema
+escuro dos downloads não mudaram.

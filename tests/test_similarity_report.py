@@ -44,6 +44,37 @@ class SimilarityTests(unittest.TestCase):
         empty,_,_=score_candidates(P,g,ctx,0,freqs,np.arange(n)<199)
         self.assertFalse(empty)
 
+    def test_similarity_is_a_vertical_indented_list_in_html_and_png(self):
+        from unittest.mock import patch
+        from matplotlib.axes import Axes
+        candidates=[dict(label=label,tier=tier) for label,tier in
+                    [('Umbundu','high'),('Nyaneka','mid'),('Ganguela','low')]]
+        result=dict(name='Exemplo', warnings=[], rows=[
+            dict(source='Bantos Ocidentais',section='Subsaariano',percent=100)],
+            similarity={'sources':{'Bantos Ocidentais':{'status':'ranked','candidates':candidates}}})
+        for embedded in (False,True):
+            page=render_html(result,show_references=False,embedded=embedded)
+            expected='<ul class="aa-sim-list">'+''.join(
+                f'<li class="aa-sim-{c["tier"]}">{c["label"]}</li>' for c in candidates)+'</ul>'
+            self.assertIn(expected,page)
+            self.assertIn('list-style:disc outside',page)
+            self.assertIn('display:list-item',page)
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(Axes,'text',autospec=True) as draw:
+                save_png(result,Path(folder)/'report.png',show_references=False)
+            positions={call.args[3]:call.args[1:3] for call in draw.call_args_list
+                       if call.args[3] in ['Bantos Ocidentais','✦ Índice de semelhança:']+[c['label'] for c in candidates]}
+            parent=positions['Bantos Ocidentais']
+            heading=positions['✦ Índice de semelhança:']
+            children=[positions[c['label']] for c in candidates]
+            self.assertGreater(heading[0],parent[0]);self.assertGreater(heading[1],parent[1])
+            self.assertTrue(all(x>heading[0] for x,y in children))
+            self.assertTrue(heading[1]<children[0][1]<children[1][1]<children[2][1])
+            self.assertEqual(len({x for x,y in children}),1)
+        # No model migration for this presentation-only release.
+        original=deepcopy(next(iter(self.p.models.values())))
+        self.assertEqual(validate_config(self.p,dict(version='1.33.0',sources=original))['sources'],original)
+
     def test_real_panel_candidates_and_dark_exports(self):
         p=self.p;s=list(p.models.values())[1];original=deepcopy(s)
         r=analyze(p,simulated_raw(p),s,name='Nome do relatório',marker_ids=np.arange(0,len(p.z['rsid']),3))

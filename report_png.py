@@ -73,15 +73,16 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
         for row in rows:
             label=wrap([(t(row['source']),ink)],7.1,13,'bold')
             items=similarity_items(result,row)
-            sim=[]
+            sim=None
+            sim_height=0.
             if items:
-                runs=[('✦ '+t(TITLE)+': ',muted)]
-                for j,(name,tier) in enumerate(items):
-                    if j:runs.append((' · ',muted))
-                    runs.append((t(name),SIMILARITY_COLORS[tier]))
-                sim=wrap(runs,8.6,10,'normal')
+                heading=wrap([('✦ '+t(TITLE)+':',muted)],8.42,10,'normal')
+                candidates=[(SIMILARITY_COLORS[tier],wrap([(t(name),SIMILARITY_COLORS[tier])],8.05,10,'normal'))
+                            for name,tier in items]
+                sim=(heading,candidates)
+                sim_height=.08+.21*len(heading)+.045+sum(.21*len(lines)+.025 for _,lines in candidates)
             desc=wrap([(reference_description(row,result,language=language),muted)],8.6,9,'normal') if show_references else []
-            rh=.34+.27*len(label)+(.08+.21*len(sim) if sim else 0)+(.1+.19*len(desc) if desc else 0)
+            rh=.34+.27*len(label)+sim_height+(.1+.19*len(desc) if desc else 0)
             entries.append(('row',rh,color,row['percent'],(label,sim,desc)))
     notes=[]
     for item in result.get('unavailable_references',[]):
@@ -106,9 +107,14 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
             ax.text(9.55,y+.15,percent(val,language),fontsize=17,weight='bold',color=ink,va='top',ha='right',parse_math=False)
             cursor=y+.16+.27*len(label)
             if sim:
+                heading,candidates=sim
                 cursor+=.08
-                draw(sim,.9,cursor,10,'normal',.21)
-                cursor+=.21*len(sim)
+                draw(heading,1.05,cursor,10,'normal',.21)
+                cursor+=.21*len(heading)+.045
+                for bullet_color,lines in candidates:
+                    ax.text(1.25,cursor,'•',fontsize=10,color=bullet_color,va='top',parse_math=False)
+                    draw(lines,1.48,cursor,10,'normal',.21)
+                    cursor+=.21*len(lines)+.025
             if desc:
                 cursor+=.10
                 draw(desc,.9,cursor,9,'normal',.19)

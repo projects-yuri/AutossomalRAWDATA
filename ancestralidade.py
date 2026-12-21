@@ -1,4 +1,4 @@
-"""yAdmixture 1.33.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.33.1: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -17,7 +17,7 @@ from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIM
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE, LEGEND as SIMILARITY_LEGEND, NOTE as SIMILARITY_NOTE
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.33.0'
+VERSION = '1.33.1'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -702,9 +702,9 @@ def _similarity_markup(row,result,language):
     if not items:
         return ''
     esc=html.escape
-    names=' <span class="aa-sim-separator">·</span> '.join(
-        f'<span class="aa-sim-{tier}">{esc(translate(label,language))}</span>' for label,tier in items)
-    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(SIMILARITY_TITLE,language))}:</span> {names}</div>'
+    names=''.join(
+        f'<li class="aa-sim-{tier}">{esc(translate(label,language))}</li>' for label,tier in items)
+    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(SIMILARITY_TITLE,language))}:</span><ul class="aa-sim-list">{names}</ul></div>'
 
 
 def _render_html_pt(result,language='pt',show_references=True):
@@ -731,7 +731,7 @@ html,body{{margin:0;background:{c['canvas']};color:{c['ink']};color-scheme:dark}
 .aa-head{{padding:32px 38px 26px}}.aa-head-top h1{{min-width:0;overflow-wrap:anywhere}}.aa-brand-wrap{{white-space:nowrap}}.aa-brand{{display:inline;white-space:nowrap;font-weight:800;letter-spacing:-.5px}}.aa-brand-y,.aa-brand-word{{color:{c['brand']}}}.aa-head h1{{font-size:34px;margin:0 0 8px;line-height:1.25}}.aa-head p{{color:var(--aa-muted);margin:7px 0}}.aa-head .aa-haplogroups{{font-size:20px;line-height:1.4;color:{c['ink']};margin-top:14px;overflow-wrap:anywhere}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
 .aa-row{{display:flex;align-items:flex-start;gap:22px;padding:23px 38px;border-bottom:1px solid {c['edge']}}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px;outline:1px solid #ffffff40}}.aa-row div{{min-width:0}}.aa-row>div{{flex:1}}.aa-row strong{{font-size:21px;overflow-wrap:anywhere}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:18px;padding-bottom:18px}}.aa-row small{{display:block;color:var(--aa-muted);font-size:14px;margin-top:10px}}
-.aa-similarity{{font-size:14px;line-height:1.55;margin-top:6px;font-weight:600;overflow-wrap:anywhere}}.aa-sim-prefix,.aa-sim-separator{{color:var(--aa-muted);font-weight:400}}.aa-sim-high{{color:var(--aa-high)}}.aa-sim-mid{{color:var(--aa-mid)}}.aa-sim-low{{color:var(--aa-low)}}.aa-sim-neutral{{color:var(--aa-neutral)}}.aa-sim-legend{{color:var(--aa-muted);font-size:12px;padding:17px 38px}}
+.aa-similarity{{font-size:14px;line-height:1.5;margin-top:6px;margin-inline-start:.45rem;font-weight:600;overflow-wrap:anywhere}}.aa-sim-prefix{{display:block;color:var(--aa-muted);font-weight:400}}.aa-sim-list{{display:block;list-style:disc outside;margin:3px 0 0;padding-inline-start:1.5em}}.aa-sim-list li{{display:list-item;margin:0;padding:0}}.aa-sim-list li+li{{margin-top:2px}}.aa-sim-high{{color:var(--aa-high)}}.aa-sim-mid{{color:var(--aa-mid)}}.aa-sim-low{{color:var(--aa-low)}}.aa-sim-neutral{{color:var(--aa-neutral)}}.aa-sim-legend{{color:var(--aa-muted);font-size:12px;padding:17px 38px}}
 .aa-notice{{padding:18px 38px;background:#302217;color:#f8dca3;font-size:14px}}
 @media(max-width:600px){{.aa-head,.aa-row,.aa-notice,.aa-sim-legend{{padding:18px}}.aa-head h1{{font-size:25px}}.aa-head .aa-haplogroups{{font-size:16px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:20px}}.aa-similarity{{font-size:12.5px}}}}
 </style><article class="aa-report{'' if show_references else ' aa-clean'}"><header class="aa-head">
