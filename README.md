@@ -12,7 +12,7 @@ O tema pode ser alternado no menu **⋮** (opções Light, Dark ou System). O mo
 
 A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, com fundo branco, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
 
-A revisão é exclusivamente visual: a versão do modelo científico continua 1.30.1; os seis modelos, a matriz de referências, os genótipos, os algoritmos, os limiares de Traço e as regras de cálculo permanecem os mesmos.
+A interface 2.1 mantém o tema escuro e o formato dos downloads. A revisão científica 1.31.0 abaixo muda somente três fontes de referência nos seis modelos; a matriz de contagens original, os algoritmos e os limiares de Traço permanecem os mesmos.
 
 ## Publicar no Streamlit Community Cloud
 
@@ -80,9 +80,9 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
 | Bantos Orientais | Somente BantuKenya, LWK e Luhya, **n=14** | Moçambique fora do modelo padrão desde a versão 1.5.3 |
-| Caçadores-coletores da África Central | Biaka + Mbuti | — |
-| Caçadores-coletores da África Austral | Khomani + Ju_hoan_North | — |
-| Indígenas Americanos | Suruí (8) + Karitiana (12) + Pima (14) + Mixtec (10): **44**, sendo 20 brasileiros, em uma fonte única | Sem atribuição tribal individual |
+| Caçadores-coletores da África Central | Mbuti (10 indivíduos) | Uma população |
+| Caçadores-coletores da África Austral | Ju_hoan_North (5 indivíduos) | Uma população |
+| Indígenas Americanos | Somente Brasil: Suruí (8) + Karitiana (12), **20 indivíduos** em uma fonte única | Sem atribuição tribal individual |
 | Senegâmbia & Mandingas | Mandenka_Controlled8.HO: **8** | Subamostra fixa de Mandenka.HO, sem Fulani ou teto de percentual; nunca combinar com a coorte original |
 | Norte da África | Somente Moroccan (10), nos três modelos | Mozabite permanece no catálogo e nas auditorias históricas |
 | Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=20**; demais modelos: **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
@@ -1089,3 +1089,27 @@ e lista de referências. A imagem fica mais compacta. A visualização no aplica
 conserva essas informações para consulta; arquivos de dados/modelo preservam
 metadados técnicos e as populações usadas. As categorias do CSV são traduzidas
 para o idioma do relatório. Nenhum percentual ou haplogrupo foi recalculado.
+
+### v1.31.0 — referências brasileiras e caçadores-coletores simplificados
+
+Os seis modelos agora usam exclusivamente as duas coortes indígenas brasileiras
+modernas verificadas no painel: Suruí (8) e Karitiana (12), total de 20 indivíduos.
+Pima e Mixtec foram removidos dos presets, mas permanecem disponíveis no
+catálogo para modelos personalizados. O relatório na tela resume a referência
+como **Indígenas Brasileiros**, mantendo os IDs e as contagens no JSON de auditoria.
+Para África Central permanece somente a população Mbuti (10) e para África
+Austral somente Ju|'hoan North (5), sem Biaka e Khomani nos presets. Cada grupo
+africano conserva todos os indivíduos da população selecionada; não é um
+único indivíduo. A matriz de contagens não foi modificada.
+
+A revisão não adicionou novas coortes: Xavante, Guarani, Zoró, Apalaí, Arara e
+Urubu Kaapor são candidatos documentados em [Skoglund et al. (2015)](https://doi.org/10.1038/nature14895),
+mas dependem de autorização de acesso e uso; o projeto IAGDP também oferece
+dados sob [acesso controlado](https://ega-archive.org/dacs/EGAC50000000368).
+As fontes, restrições e status ficam em `referencias/pesquisa_fontes.json`.
+Não se substituíram coortes modernas por genomas antigos ou coordenadas simuladas.
+Suruí e Karitiana não representam toda a diversidade indígena brasileira.
+Os pesos podem mudar devido às referências, não há ajuste para forçar percentuais.
+A receita anterior está em `referencias/modelo_v1301_historico.json`; as receitas
+padrão reconhecidas migram para a nova seleção e escolhas personalizadas são
+preservadas.

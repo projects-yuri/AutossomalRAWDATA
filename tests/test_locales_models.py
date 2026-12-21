@@ -19,7 +19,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)','Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado'})
   for sources in p.models.values():p.validate_sources(sources)
   latin=p.models['Brasil - Amostra com Imigrantes Recentes']
-  self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO'])
+  self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Karitiana.HO'])
   mena=[s for s in latin if s['section']=='Ásia Ocidental e Norte da África']
   self.assertEqual(len(mena),2)
   self.assertFalse(any('Lebanese' in pop for s in mena for pop in s['populations']))
@@ -67,7 +67,7 @@ class LocaleModelTests(unittest.TestCase):
   self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['Bantos Orientais']['populations']),14)
   self.assertEqual(groups['Bantos Orientais']['populations'],['BantuKenya.HO','LWK.HO','Luhya.HO'])
   self.assertFalse(any(x.startswith('Semo2019_') for x in groups['Bantos Orientais']['populations']))
-  self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Khomani.HO','Ju_hoan_North.HO'])
+  self.assertEqual(groups['Caçadores-coletores da África Austral']['populations'],['Ju_hoan_North.HO'])
   self.assertFalse(set(groups['Alemanha & Europa Central']['populations']) & set(groups['Península Ibérica']['populations']))
   self.assertNotIn('IBS_CanaryIslands.HO',groups['Alemanha & Europa Central']['populations'])
   self.assertEqual(p.catalog_by_id['Kongo.DG']['n'],1)

@@ -215,11 +215,42 @@ def _upgrade_france_presets(panel,sources,previous_version):
     return sources
 
 
+def _brazil_reference_candidate(sources):
+    """Return a candidate preset upgrade; never mutate custom input."""
+    from ancestralidade import (NATIVE_AMERICAN_POPULATIONS,
+        CENTRAL_HUNTER_POPULATIONS,SOUTHERN_HUNTER_POPULATIONS)
+    legacy = {
+        'Indígenas Americanos': (
+            [{'Surui.HO','Pima.HO','Mixtec.HO'},
+             {'Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO'}],
+            NATIVE_AMERICAN_POPULATIONS),
+        'Caçadores-coletores da África Central': (
+            [{'Biaka.HO','Mbuti.HO'}],CENTRAL_HUNTER_POPULATIONS),
+        'Caçadores-coletores da África Austral': (
+            [{'Khomani.HO','Ju_hoan_North.HO'}],SOUTHERN_HUNTER_POPULATIONS),
+    }
+    updated=deepcopy(sources)
+    for src in updated:
+        rule=legacy.get(src['label'])
+        if rule and set(src['populations']) in rule[0] and not src.get('optional_populations'):
+            src['populations']=rule[1].copy()
+    return updated
+
+
 def refresh_latam_sources(panel, sources, previous_version=None):
     """Upgrade recognized preset native pools; preserve custom population edits."""
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
     from ancestralidade import BRAZIL_NATIVE_JEWISH_CONTROLLED
+    signature=lambda items:{s['label']:s for s in items}
+    # The interface 2.1 recipes were unchanged from scientific v1.29.0.
+    # Upgrade only exact former defaults; current-version custom configs
+    # and deliberate custom reference choices remain available.
+    prior=panel.folder/'modelo_v1301_historico.json'
+    if previous_version!=VERSION and prior.exists():
+        for name,recipe in json.loads(prior.read_text())['models'].items():
+            if signature(sources)==signature(recipe):
+                return deepcopy(panel.models[name])
     old_sixth=panel.folder/'modelo_v1280_historico.json'
     if previous_version=='1.28.0' and old_sixth.exists():
         old=json.loads(old_sixth.read_text())['models'][BRAZIL_NATIVE_JEWISH_CONTROLLED]
@@ -268,6 +299,13 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     def signature(items):return {s['label']:s for s in items}
     if signature(updated)==signature(expected):
         updated=deepcopy(panel.models[BRAZIL_NO_RECENT])
+    if previous_version!=VERSION:
+        candidate=_brazil_reference_candidate(updated)
+        if signature(candidate)==signature(expected):
+            return deepcopy(panel.models[BRAZIL_NO_RECENT])
+        for recipe in panel.models.values():
+            if signature(candidate)==signature(recipe):
+                return deepcopy(recipe)
     return _upgrade_france_presets(panel,updated,previous_version)
 
 

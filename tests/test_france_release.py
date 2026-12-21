@@ -1,5 +1,6 @@
 """French reference separation, conservative Italy and explicit omission control."""
 from copy import deepcopy
+from _reference_revision_expectations import expected_reference_revision
 from pathlib import Path
 import hashlib,io,json,unittest
 import numpy as np
@@ -19,16 +20,16 @@ class FranceReleaseTests(unittest.TestCase):
         p=self.panel
         previous=json.loads((ROOT/'referencias/modelo_v1260_historico.json').read_text())['models']
         self.assertEqual(list(p.models),[BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,BRAZIL_NATIVE_JEWISH_CONTROLLED])
-        self.assertEqual(p.models[BRAZIL_NO_RECENT],previous[BRAZIL_NO_RECENT])
+        self.assertEqual(p.models[BRAZIL_NO_RECENT],expected_reference_revision(previous[BRAZIL_NO_RECENT]))
         self.assertFalse(any(s['label']=='França' for s in p.models[BRAZIL_NO_RECENT]))
         for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
             groups={s['label']:s for s in p.models[name]}
             self.assertEqual(len(groups),14)
             self.assertNotIn('França',groups)
-            self.assertEqual(p.models[name],[s for s in previous[name] if s['label']!='França'])
+            self.assertEqual(p.models[name],expected_reference_revision([s for s in previous[name] if s['label']!='França']))
             self.assertEqual(groups['Península Itálica & Mediterrâneo']['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])
             self.assertEqual(groups['Judeu Ashkenazi']['populations'],[ASH_POPULATION])
-        self.assertEqual(p.models[BRAZIL_OUTLIERS],previous[BRAZIL_CONTROLLED])
+        self.assertEqual(p.models[BRAZIL_OUTLIERS],expected_reference_revision(previous[BRAZIL_CONTROLLED]))
         groups={s['label']:s for s in p.models[BRAZIL_OUTLIERS]}
         self.assertEqual(groups['França']['populations'],['French_Brittany.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in groups['França']['populations']),9)

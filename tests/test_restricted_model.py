@@ -1,5 +1,6 @@
 """Fixed cohort selection, preserved old recipes and actual observed counts."""
 from copy import deepcopy
+from _reference_revision_expectations import expected_reference_revision
 from pathlib import Path
 import hashlib,io,json,sys,unittest
 import numpy as np
@@ -15,7 +16,7 @@ class RestrictedModelTests(unittest.TestCase):
  def test_old_four_models_preserved_and_only_requested_cohorts_restricted(self):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v1261_historico.json').read_text())['models']
   self.assertEqual(list(p.models)[:4],list(old))
-  for name,sources in old.items():self.assertEqual(p.models[name],sources)
+  for name,sources in old.items():self.assertEqual(p.models[name],expected_reference_revision(sources))
   changed={'Península Itálica & Mediterrâneo':4,'Alemanha & Europa Central':4,'Povos Eslavos & Polacos':1,'Judeu Ashkenazi':1}
   baseline={s['label']:s for s in p.models[BRAZIL_CONTROLLED]}
   for src in p.models[BRAZIL_RESTRICTED]:
@@ -57,7 +58,7 @@ class RestrictedModelTests(unittest.TestCase):
   from modelos import migrate_preset_sources
   from streamlit.testing.v1 import AppTest
   p=self.panel;previous=json.loads((ROOT/'referencias/modelo_v1270_historico.json').read_text())['models']
-  for name in list(p.models)[:4]:self.assertEqual(p.models[name],previous[name])
+  for name in list(p.models)[:4]:self.assertEqual(p.models[name],expected_reference_revision(previous[name]))
   old=deepcopy(previous[BRAZIL_RESTRICTED]);expected=p.models[BRAZIL_RESTRICTED]
   self.assertEqual(validate_config(p,dict(version='1.27.0',sources=old))['sources'],expected)
   self.assertEqual(migrate_preset_sources(p,old,BRAZIL_RESTRICTED,'1.27.0'),expected)

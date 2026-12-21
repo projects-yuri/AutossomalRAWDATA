@@ -1,5 +1,6 @@
 """Sixth recipe remains independent, serializable and faithful to model 1."""
 from copy import deepcopy
+from _reference_revision_expectations import expected_reference_revision
 from pathlib import Path
 import hashlib,json,unittest
 from ancestralidade import (Panel,VERSION,BRAZIL_NO_RECENT,BRAZIL_NATIVE_JEWISH_CONTROLLED,
@@ -10,14 +11,14 @@ ROOT=Path(__file__).resolve().parents[1]
 class NativeJewishModelTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
- def test_sixth_recipe_changes_only_three_sources_and_preserves_first_five_and_data(self):
+ def test_sixth_recipe_changes_only_two_sources_after_common_reference_policy(self):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v1271_historico.json').read_text())
   self.assertEqual(list(p.models)[:5],list(old['models']))
-  for name,sources in old['models'].items():self.assertEqual(p.models[name],sources)
+  for name,sources in old['models'].items():self.assertEqual(p.models[name],expected_reference_revision(sources))
   self.assertEqual(hashlib.sha256((p.folder/'painel_contagens.npz').read_bytes()).hexdigest(),old['panel_sha256'])
   self.assertEqual(list(p.models)[5],BRAZIL_NATIVE_JEWISH_CONTROLLED)
   base={s['label']:s for s in p.models[BRAZIL_NO_RECENT]};src=p.models[BRAZIL_NATIVE_JEWISH_CONTROLLED]
-  changed={'Indígenas Americanos':(['Surui.HO','Karitiana.HO'],20),'Judeu Ashkenazi':(['Jew_Ashkenazi_Restricted1.HO'],1),
+  changed={'Judeu Ashkenazi':(['Jew_Ashkenazi_Restricted1.HO'],1),
    SEPHARDIC_MENA_EUROPE_LABEL:(['Turkish_Jew.HO'],8)}
   self.assertEqual([s['label'] for s in src],list(base))
   for s in src:
@@ -58,4 +59,4 @@ class NativeJewishModelTests(unittest.TestCase):
   custom=deepcopy(old);next(s for s in custom if s['label']=='Indígenas Americanos')['populations']=['Karitiana.HO']
   self.assertEqual(validate_config(p,dict(version='1.28.0',sources=custom))['sources'],custom)
   self.assertEqual(old,saved)
-  for name,sources in list(previous['models'].items())[:5]:self.assertEqual(p.models[name],sources)
+  for name,sources in list(previous['models'].items())[:5]:self.assertEqual(p.models[name],expected_reference_revision(sources))

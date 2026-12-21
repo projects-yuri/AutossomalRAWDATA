@@ -1,4 +1,4 @@
-"""yAdmixture 1.30.1: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.31.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -15,7 +15,7 @@ from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
 
-VERSION = '1.30.1'
+VERSION = '1.31.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -30,7 +30,7 @@ def african_sources():
         source('África ocidental',['Yoruba.HO','ESN.HO','Mandenka.HO','Mende.HO'],'Subsaariano'),
         source('Bantu — Malawi e África austral',['Malawi_Chewa.HO','Malawi_Tumbuka.HO','Malawi_Yao.HO','Malawi_Ngoni.HO','BantuSA.HO','BantuSA_Herero.HO','BantuSA_Ovambo.HO'],'Subsaariano'),
         source('Bantu — África oriental',['BantuKenya.HO','LWK.HO','Luhya.HO'],'Subsaariano'),
-        source('Florestas centro-africanas',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
+        source('Florestas centro-africanas',CENTRAL_HUNTER_POPULATIONS,'Subsaariano'),
     ]
 
 
@@ -67,7 +67,7 @@ def ashkenazi_source():
 def demonstration_sources(catalog):
     return [european_sources(catalog)[0],
         source('Subsaariano',sum((s['populations'] for s in african_sources()),[]),'Subsaariano'),
-        source('Indígena americano',['Surui.HO','Pima.HO','Mixtec.HO'],'Indígena americano')]
+        source('Indígena americano',NATIVE_AMERICAN_POPULATIONS,'Indígena americano')]
 
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
@@ -102,7 +102,11 @@ CONTROLLED_IMMIGRANT_POPULATIONS = {
     'Península Itálica & Mediterrâneo': ['Italian_Lombardy.HO', 'Italian_Campania.HO'],
     'Povos Eslavos & Polacos': ['Polish.DG', 'Ukrainian_Lviv.HO'],
 }
-NATIVE_AMERICAN_POPULATIONS = ['Surui.HO','Karitiana.HO','Pima.HO','Mixtec.HO']
+# Modern, geographically documented Brazilian cohorts; do not substitute
+# ancient DNA or populations outside Brazil for missing contemporary references.
+NATIVE_AMERICAN_POPULATIONS = ['Surui.HO','Karitiana.HO']
+CENTRAL_HUNTER_POPULATIONS = ['Mbuti.HO']
+SOUTHERN_HUNTER_POPULATIONS = ['Ju_hoan_North.HO']
 SENEGAMBIA_LABEL = 'Senegâmbia & Mandingas'
 MANDENKA_SUBSET = 'Mandenka_Controlled8.HO'
 SENEGAMBIA_POPULATIONS = [MANDENKA_SUBSET]
@@ -156,7 +160,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Traço, ao final. Componentes abaixo de 0,01% não são listados. Traço é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo 1, Judeu Sefardita — MENA & Europa usa 20 referências. Os modelos 2–5 usam 14: Turquia (8) e Bulgária (6), com Bulgária como suplemento opcional. O modelo 6 usa somente o núcleo turco (8), sem suplemento búlgaro. Os recortes de 8, 14, 20 e 36 medem sensibilidade às referências, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado; nos modelos 5 e 6 usa uma referência.'
-LATAM_REFERENCE_NOTE = 'Há seis modelos. França aparece somente no modelo 4, Amostras imigrantes controladas (Outlier Brasileiros). O modelo 5 usa Itália 4, Alemanha 4, poloneses 1 e Ashkenazi 1. O modelo 6, Brasil - Sem Imigrantes & Indigena/Judeu Controlado, usa Suruí e Karitiana (20), sefardita somente Turquia (8) e Ashkenazi (1). Mantém os 220 ibéricos e as fontes africanas e norte-africanas do primeiro modelo, sem Itália, Alemanha, eslavos ou França. São recortes experimentais: não garantem um percentual desejado nem maior exatidão.'
+LATAM_REFERENCE_NOTE = 'Os seis modelos usam somente referências indígenas brasileiras (20), Mbuti (10) para caçadores-coletores da África Central e Ju hoan North (5) para a África Austral. França aparece somente no modelo 4. O modelo 5 usa Itália 4, Alemanha 4, poloneses 1 e Ashkenazi 1. O modelo 6 usa sefarditas da Turquia (8) e Ashkenazi (1), sem imigrantes recentes. O painel não representa toda a diversidade indígena brasileira; os recortes não garantem percentuais desejados nem maior exatidão.'
 
 
 
@@ -175,8 +179,8 @@ def presets(catalog):
         source(SENEGAMBIA_LABEL,SENEGAMBIA_POPULATIONS,'Subsaariano'),
         source('Bantos Ocidentais',LATAM_WESTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
-        source('Caçadores-coletores da África Central',['Biaka.HO','Mbuti.HO'],'Subsaariano'),
-        source('Caçadores-coletores da África Austral',['Khomani.HO','Ju_hoan_North.HO'],'Subsaariano'),
+        source('Caçadores-coletores da África Central',CENTRAL_HUNTER_POPULATIONS,'Subsaariano'),
+        source('Caçadores-coletores da África Austral',SOUTHERN_HUNTER_POPULATIONS,'Subsaariano'),
         source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano'),
         source('Norte da África',['Moroccan.HO'],mena),
         jewish_source(recent=True)]
@@ -203,9 +207,7 @@ def presets(catalog):
             src.pop('optional_populations',None)
     native_jewish=deepcopy(without)
     for src in native_jewish:
-        if src['label']=='Indígenas Americanos':
-            src['populations']=['Surui.HO','Karitiana.HO']
-        elif src['label']=='Judeu Ashkenazi':
+        if src['label']=='Judeu Ashkenazi':
             src['populations']=['Jew_Ashkenazi_Restricted1.HO']
         elif src['label']==SEPHARDIC_MENA_EUROPE_LABEL:
             src['populations']=['Turkish_Jew.HO']
@@ -604,8 +606,13 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
 def reference_description(row, result,language='pt'):
     detail=next(s for s in result['reference_manifest'] if s['label']==row['source'])
     names=[translate(p['label'],language) for p in detail['population_details']]
-    text=', '.join(names[:4])
-    if len(names)>4:
+    brazil_native = (
+        detail['label'] in ('Indígenas Americanos','Indígena americano')
+        and bool(detail['populations'])
+        and set(detail['populations']) <= set(NATIVE_AMERICAN_POPULATIONS)
+    )
+    text=translate('Indígenas Brasileiros',language) if brazil_native else ', '.join(names[:4])
+    if not brazil_native and len(names)>4:
         text+=f' e mais {len(names)-4} populações'
     if detail['label']==IBERIAN_CANARY_LABEL and all(p.startswith('Canary2018_') for p in detail['populations']):
         text=translate(IBERIAN_ATLANTIC_PARTIAL_NOTE,language)+' · '+text

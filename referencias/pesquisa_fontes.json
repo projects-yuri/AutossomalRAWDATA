@@ -46,5 +46,32 @@
       "https://www.nature.com/articles/s41562-024-01888-7"
     ],
     "note": "Irish DNA Atlas requires contacting the corresponding author; the WTCCC present-day Irish and other European cohorts cited by the 2024 study require access via EGA. These are examples found, not proof that every possible source is controlled. Only English references are currently included in Broadly European."
+  },
+  "brazil_indigenous_modern": {
+    "status": "controlled_access_not_imported",
+    "integrated_current_cohorts": {
+      "Surui.HO": 8,
+      "Karitiana.HO": 12
+    },
+    "candidates": [
+      {
+        "paper": "https://doi.org/10.1038/nature14895",
+        "study": "Skoglund et al. (2015), Genetic evidence for two founding populations of the Americas",
+        "n_total_new": 48,
+        "note": "Human Origins genotypes from additional contemporary Brazilian peoples include Apalaí, Arara, Guarani, Urubu Kaapor, Xavante and Zoró. The supplement restricts redistribution and use; no permission obtained. Counts cannot be added without approved data access and duplicate/relatedness checks.",
+        "terms": "https://reich.hms.harvard.edu/sites/reich.hms.harvard.edu/files/inline-files/s1-nature14895_Skoglund_2015.pdf"
+      },
+      {
+        "paper": "https://doi.org/10.1038/nature11258",
+        "note": "Reich et al. (2012) data available under an inter-institutional agreement for non-profit research in population history; no access agreement obtained."
+      },
+      {
+        "paper": "https://doi.org/10.1038/s41586-026-10406-w",
+        "accession": "EGAD50000002396",
+        "url": "https://ega-archive.org/dacs/EGAC50000000368",
+        "note": "128 genomes from 8 countries; Brazilian subset must be confirmed from metadata. Controlled access through EGA/DAC."
+      }
+    ],
+    "note": "Do not use ancient Brazilian genomes, admixed urban cohorts, duplicated participants or foreign Indigenous groups as substitutes. No new genotypes, synthetic counts or coordinates were imported."
   }
 }
