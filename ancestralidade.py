@@ -1,4 +1,4 @@
-"""yAdmixture 1.33.1: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.33.2: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,10 +14,10 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
-from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE, LEGEND as SIMILARITY_LEGEND, NOTE as SIMILARITY_NOTE
+from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.33.1'
+VERSION = '1.33.2'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -720,23 +720,20 @@ def _render_html_pt(result,language='pt',show_references=True):
     warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
     unavailable=''.join(f'<p><strong>{esc(translate(x["label"],language))}</strong>: {esc(translate(x["reason"],language))}</p>' for x in result.get('unavailable_references',[]))
     unavailable_box=f'<div class="aa-notice">{unavailable}</div>' if unavailable else ''
-    legend=''
-    if result.get('similarity'):
-        legend=f'<div class="aa-sim-legend">{esc(translate(SIMILARITY_LEGEND,language))}. {esc(translate(SIMILARITY_NOTE,language))}</div>'
     c=DARK_REPORT;sc=SIMILARITY_COLORS
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(result['name'])} — yAdmixture</title><style>
 html,body{{margin:0;background:{c['canvas']};color:{c['ink']};color-scheme:dark}}
 .aa-report{{--aa-muted:{c['muted']};--aa-high:{sc['high']};--aa-mid:{sc['mid']};--aa-low:{sc['low']};--aa-neutral:{sc['neutral']};font-family:Arial,sans-serif;background:{c['background']};color:{c['ink']};max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid {c['edge']};border-radius:16px;overflow:hidden}}
 .aa-head{{padding:32px 38px 26px}}.aa-head-top h1{{min-width:0;overflow-wrap:anywhere}}.aa-brand-wrap{{white-space:nowrap}}.aa-brand{{display:inline;white-space:nowrap;font-weight:800;letter-spacing:-.5px}}.aa-brand-y,.aa-brand-word{{color:{c['brand']}}}.aa-head h1{{font-size:34px;margin:0 0 8px;line-height:1.25}}.aa-head p{{color:var(--aa-muted);margin:7px 0}}.aa-head .aa-haplogroups{{font-size:20px;line-height:1.4;color:{c['ink']};margin-top:14px;overflow-wrap:anywhere}}
-.aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
-.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:23px 38px;border-bottom:1px solid {c['edge']}}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px;outline:1px solid #ffffff40}}.aa-row div{{min-width:0}}.aa-row>div{{flex:1}}.aa-row strong{{font-size:21px;overflow-wrap:anywhere}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:18px;padding-bottom:18px}}.aa-row small{{display:block;color:var(--aa-muted);font-size:14px;margin-top:10px}}
-.aa-similarity{{font-size:14px;line-height:1.5;margin-top:6px;margin-inline-start:.45rem;font-weight:600;overflow-wrap:anywhere}}.aa-sim-prefix{{display:block;color:var(--aa-muted);font-weight:400}}.aa-sim-list{{display:block;list-style:disc outside;margin:3px 0 0;padding-inline-start:1.5em}}.aa-sim-list li{{display:list-item;margin:0;padding:0}}.aa-sim-list li+li{{margin-top:2px}}.aa-sim-high{{color:var(--aa-high)}}.aa-sim-mid{{color:var(--aa-mid)}}.aa-sim-low{{color:var(--aa-low)}}.aa-sim-neutral{{color:var(--aa-neutral)}}.aa-sim-legend{{color:var(--aa-muted);font-size:12px;padding:17px 38px}}
-.aa-notice{{padding:18px 38px;background:#302217;color:#f8dca3;font-size:14px}}
-@media(max-width:600px){{.aa-head,.aa-row,.aa-notice,.aa-sim-legend{{padding:18px}}.aa-head h1{{font-size:25px}}.aa-head .aa-haplogroups{{font-size:16px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:20px}}.aa-similarity{{font-size:12.5px}}}}
+.aa-band{{display:flex;justify-content:space-between;gap:18px;padding:16px 38px;color:white;font-size:26px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:30px}}
+.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:18px 38px;border-bottom:1px solid {c['edge']}}}.aa-row i{{width:15px;height:15px;border-radius:50%;flex:none;margin-top:10px;outline:1px solid #ffffff40}}.aa-row div{{min-width:0}}.aa-row>div{{flex:1}}.aa-row strong{{font-size:25px;overflow-wrap:anywhere}}.aa-row b{{font-size:30px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:14px;padding-bottom:14px}}.aa-row small{{display:block;color:var(--aa-muted);font-size:17px;margin-top:8px}}
+.aa-similarity{{font-size:19px;line-height:1.38;margin-top:4px;margin-inline-start:.45rem;font-weight:600;overflow-wrap:anywhere}}.aa-sim-prefix{{display:block;color:var(--aa-muted);font-weight:400}}.aa-sim-list{{display:block;list-style:disc outside;margin:3px 0 0;padding-inline-start:1.5em}}.aa-sim-list li{{display:list-item;margin:0;padding:0}}.aa-sim-list li+li{{margin-top:1px}}.aa-sim-high{{color:var(--aa-high)}}.aa-sim-mid{{color:var(--aa-mid)}}.aa-sim-low{{color:var(--aa-low)}}.aa-sim-neutral{{color:var(--aa-neutral)}}
+.aa-notice{{padding:18px 38px;background:#302217;color:#f8dca3;font-size:17px}}
+@media(max-width:600px){{.aa-head,.aa-row,.aa-notice{{padding:16px 18px}}.aa-head h1{{font-size:25px}}.aa-head .aa-haplogroups{{font-size:16px}}.aa-band{{padding:14px 18px;font-size:20px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:20px}}.aa-row b,.aa-band b{{font-size:23px}}.aa-similarity{{font-size:16px}}.aa-row small{{font-size:15px}}}}
 </style><article class="aa-report{'' if show_references else ' aa-clean'}"><header class="aa-head">
 <div class="aa-head-top"><h1>{esc(result['name'])} <span class="aa-brand-wrap">— <span class="aa-brand"><span class="aa-brand-y">y</span><span class="aa-brand-word">Admixture</span></span></span></h1></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
-{warning_box}{''.join(cards)}{unavailable_box}{legend}</article></html>'''
+{warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
 
 def render_html(result, language='pt', show_references=True, embedded=False):

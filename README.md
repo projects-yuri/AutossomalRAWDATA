@@ -1199,3 +1199,12 @@ vertical recuada, uma população por linha, na ordem e nas cores calculadas.
 A apresentação é a mesma no relatório ao vivo, HTML exportado e PNG.
 As fórmulas, referências, percentuais, critérios de classificação e tema
 escuro dos downloads não mudaram.
+
+### v1.33.2 — legibilidade do relatório
+
+Fontes ampliadas abaixo dos haplogrupos, especialmente nos índices e nomes
+de populações, com espaçamento mais compacto para capturas em celular.
+A legenda de cores e explicação do índice não aparecem mais no rodapé do
+relatório ao vivo, PNG ou HTML; a explicação metodológica fica documentada
+neste README e os dados de auditoria permanecem no resultado JSON.
+A hierarquia, cores, referências e percentuais continuam inalterados.

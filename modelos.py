@@ -254,7 +254,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     from ancestralidade import BRAZIL_NATIVE_JEWISH_CONTROLLED
     signature=lambda items:{s['label']:s for s in items}
     # v1.32.0 onward: presentation and post-fit comparisons only.
-    if previous_version in ("1.32.0", "1.33.0"):
+    if previous_version in ("1.32.0", "1.33.0", "1.33.1"):
         return deepcopy(sources)
     # The interface 2.1 recipes were unchanged from scientific v1.29.0.
     # Upgrade only exact former defaults; current-version custom configs

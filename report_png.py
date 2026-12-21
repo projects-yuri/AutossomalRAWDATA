@@ -3,7 +3,7 @@ import re
 from i18n import translate
 from haplogrupos import haplogroup_line
 from interface import DARK_REPORT, SIMILARITY_COLORS
-from similaridade import similarity_items, TITLE, LEGEND, NOTE
+from similaridade import similarity_items, TITLE
 
 def render_png(result,path,language,show_references,report_sections,percent,reference_description):
     import matplotlib
@@ -16,6 +16,8 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
     t=lambda text:translate(text,language)
     c=DARK_REPORT
     ink,muted=c['ink'],c['muted']
+    band_font=17; label_font=16; value_font=20; sim_font=14; detail_font=12
+    band_step=.31; label_step=.30; sim_step=.25; detail_step=.23
     measure=RendererAgg(72,72,72)
     @lru_cache(maxsize=2048)
     def width(text,size,weight):
@@ -67,29 +69,27 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
     start=haplo_y+len(haplo)*haplo_step+.28
     entries=[]
     for section,color,rows,total in report_sections(result):
-        band_label=wrap([(t(section),'white')],7.65,14,'bold')
-        bh=max(.59,.27*len(band_label)+.26)
+        band_label=wrap([(t(section),'white')],7.55,band_font,'bold')
+        bh=max(.60,band_step*len(band_label)+.25)
         entries.append(('band',bh,color,total,band_label))
         for row in rows:
-            label=wrap([(t(row['source']),ink)],7.1,13,'bold')
+            label=wrap([(t(row['source']),ink)],7.0,label_font,'bold')
             items=similarity_items(result,row)
             sim=None
             sim_height=0.
             if items:
-                heading=wrap([('✦ '+t(TITLE)+':',muted)],8.42,10,'normal')
-                candidates=[(SIMILARITY_COLORS[tier],wrap([(t(name),SIMILARITY_COLORS[tier])],8.05,10,'normal'))
+                heading=wrap([('✦ '+t(TITLE)+':',muted)],8.42,sim_font,'normal')
+                candidates=[(SIMILARITY_COLORS[tier],wrap([(t(name),SIMILARITY_COLORS[tier])],8.05,sim_font,'normal'))
                             for name,tier in items]
                 sim=(heading,candidates)
-                sim_height=.08+.21*len(heading)+.045+sum(.21*len(lines)+.025 for _,lines in candidates)
-            desc=wrap([(reference_description(row,result,language=language),muted)],8.6,9,'normal') if show_references else []
-            rh=.34+.27*len(label)+sim_height+(.1+.19*len(desc) if desc else 0)
+                sim_height=.035+sim_step*len(heading)+.025+sum(sim_step*len(lines)+.008 for _,lines in candidates)
+            desc=wrap([(reference_description(row,result,language=language),muted)],8.6,detail_font,'normal') if show_references else []
+            rh=.23+label_step*len(label)+sim_height+(.06+detail_step*len(desc) if desc else 0)
             entries.append(('row',rh,color,row['percent'],(label,sim,desc)))
     notes=[]
     for item in result.get('unavailable_references',[]):
-        notes+=wrap([(t(item['label'])+': '+t(item['reason']),muted)],9.1,9,'normal')
-    if result.get('similarity'):
-        notes+=wrap([(t(LEGEND)+'. '+t(NOTE),muted)],9.1,9,'normal')
-    height=start+sum(x[1] for x in entries)+(.24+.20*len(notes) if notes else .18)
+        notes+=wrap([(t(item['label'])+': '+t(item['reason']),muted)],9.1,detail_font,'normal')
+    height=start+sum(x[1] for x in entries)+(.22+detail_step*len(notes) if notes else .12)
     fig=plt.figure(figsize=(10,height),facecolor=c['background'])
     ax=fig.add_axes([0,0,1,1]);ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
     draw(title,.45,top,23,'bold',title_step)
@@ -98,27 +98,27 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
     for kind,h,color,val,data in entries:
         if kind=='band':
             ax.add_patch(Rectangle((0,y),10,h,color=color))
-            draw(data,.45,y+(h-.27*len(data))/2,14,'bold',.27)
-            ax.text(9.55,y+h/2,percent(val,language),fontsize=17,weight='bold',color='white',va='center',ha='right',parse_math=False)
+            draw(data,.45,y+(h-band_step*len(data))/2,band_font,'bold',band_step)
+            ax.text(9.55,y+h/2,percent(val,language),fontsize=value_font,weight='bold',color='white',va='center',ha='right',parse_math=False)
         else:
             label,sim,desc=data
-            ax.scatter([.57],[y+.27],s=65,color=color,edgecolors='#ffffff50',linewidths=.6)
-            draw(label,.9,y+.16,13,'bold',.27)
-            ax.text(9.55,y+.15,percent(val,language),fontsize=17,weight='bold',color=ink,va='top',ha='right',parse_math=False)
-            cursor=y+.16+.27*len(label)
+            ax.scatter([.57],[y+.25],s=78,color=color,edgecolors='#ffffff50',linewidths=.6)
+            draw(label,.9,y+.11,label_font,'bold',label_step)
+            ax.text(9.55,y+.09,percent(val,language),fontsize=value_font,weight='bold',color=ink,va='top',ha='right',parse_math=False)
+            cursor=y+.11+label_step*len(label)
             if sim:
                 heading,candidates=sim
-                cursor+=.08
-                draw(heading,1.05,cursor,10,'normal',.21)
-                cursor+=.21*len(heading)+.045
+                cursor+=.035
+                draw(heading,1.05,cursor,sim_font,'normal',sim_step)
+                cursor+=sim_step*len(heading)+.025
                 for bullet_color,lines in candidates:
-                    ax.text(1.25,cursor,'•',fontsize=10,color=bullet_color,va='top',parse_math=False)
-                    draw(lines,1.48,cursor,10,'normal',.21)
-                    cursor+=.21*len(lines)+.025
+                    ax.text(1.25,cursor,'•',fontsize=sim_font,color=bullet_color,va='top',parse_math=False)
+                    draw(lines,1.48,cursor,sim_font,'normal',sim_step)
+                    cursor+=sim_step*len(lines)+.008
             if desc:
-                cursor+=.10
-                draw(desc,.9,cursor,9,'normal',.19)
+                cursor+=.06
+                draw(desc,.9,cursor,detail_font,'normal',detail_step)
             ax.plot([.9,9.55],[y+h-.03,y+h-.03],color=c['edge'],lw=.8)
         y+=h
-    if notes:draw(notes,.45,y+.10,9,'normal',.20)
+    if notes:draw(notes,.45,y+.10,detail_font,'normal',detail_step)
     fig.savefig(path,dpi=180,facecolor=c['background']);plt.close(fig)

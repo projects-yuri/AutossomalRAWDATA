@@ -59,6 +59,11 @@ class SimilarityTests(unittest.TestCase):
             self.assertIn(expected,page)
             self.assertIn('list-style:disc outside',page)
             self.assertIn('display:list-item',page)
+            self.assertIn('.aa-similarity{font-size:19px',page)
+            self.assertIn('.aa-row strong{font-size:25px',page)
+            self.assertNotIn('aa-sim-legend',page)
+            self.assertNotIn('Azul: maior',page)
+            self.assertNotIn('Semelhança relativa às referências comparadas',page)
         with tempfile.TemporaryDirectory() as folder:
             with patch.object(Axes,'text',autospec=True) as draw:
                 save_png(result,Path(folder)/'report.png',show_references=False)
@@ -71,9 +76,15 @@ class SimilarityTests(unittest.TestCase):
             self.assertTrue(all(x>heading[0] for x,y in children))
             self.assertTrue(heading[1]<children[0][1]<children[1][1]<children[2][1])
             self.assertEqual(len({x for x,y in children}),1)
+            text_sizes={call.args[3]:call.kwargs.get('fontsize') for call in draw.call_args_list}
+            self.assertEqual(text_sizes['Bantos Ocidentais'],16)
+            self.assertEqual(text_sizes['✦ Índice de semelhança:'],14)
+            self.assertTrue(all(text_sizes[c['label']]==14 for c in candidates))
+            self.assertNotIn('Azul: maior',' '.join(text_sizes))
+            self.assertNotIn('Semelhança relativa às referências comparadas',' '.join(text_sizes))
         # No model migration for this presentation-only release.
         original=deepcopy(next(iter(self.p.models.values())))
-        self.assertEqual(validate_config(self.p,dict(version='1.33.0',sources=original))['sources'],original)
+        self.assertEqual(validate_config(self.p,dict(version='1.33.1',sources=original))['sources'],original)
 
     def test_real_panel_candidates_and_dark_exports(self):
         p=self.p;s=list(p.models.values())[1];original=deepcopy(s)

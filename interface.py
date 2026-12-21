@@ -1,7 +1,7 @@
 """Visual layer of yAdmixture. Presentation only; no genetics or model logic."""
 from html import escape
 
-UI_VERSION = '2.2.1'
+UI_VERSION = '2.2.2'
 
 # High contrast hues for white text on the original report's color bands.
 BRAND_PURPLE = '#7C3AED'
