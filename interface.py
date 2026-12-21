@@ -1,7 +1,7 @@
 """Visual layer of yAdmixture. Presentation only; no genetics or model logic."""
 from html import escape
 
-UI_VERSION = '2.0'
+UI_VERSION = '2.1'
 
 # High contrast hues for white text on the original report's color bands.
 BRAND_PURPLE = '#7C3AED'
@@ -20,19 +20,29 @@ TRACE_COLOR = '#64748B'
 # Interface designed to remain usable with Streamlit's native widgets and focus
 # handling. The sidebar palette is set in .streamlit/config.toml.
 APP_STYLE = """<style>
-:root {
-  --ya-violet:#7c3aed; --ya-violet-deep:#6d28d9; --ya-lavender:#ede9fe;
-  --ya-text:#172033; --ya-muted:#526078; --ya-bg:#f7f7fb;
-  --ya-edge:#e3e5ed; --ya-surface:#ffffff; --ya-sidebar:#151a2e;
+/* Streamlit sets the app and sidebar color-scheme when the viewer changes
+   its native theme. light-dark() follows that setting, not the OS alone. */
+.stApp {
+  --ya-violet:light-dark(#7c3aed,#a78bfa);
+  --ya-violet-deep:light-dark(#6d28d9,#c4b5fd);
+  --ya-text:light-dark(#172033,#f1f0f7);
+  --ya-muted:light-dark(#526078,#b0adbf);
+  --ya-bg:light-dark(#f7f7fb,#0b0b10);
+  --ya-edge:light-dark(#e3e5ed,#31313f);
+  --ya-surface:light-dark(#ffffff,#17171f);
+  --ya-sidebar:#151a2e;
+  --ya-tabs:light-dark(#eef0f7,#111119);
+  --ya-input:light-dark(#fcfcfe,#1b1b26);
+  --ya-subtle:light-dark(#fafafe,#1b1b26);
+  font-variant-numeric:tabular-nums;
 }
-.stApp {font-variant-numeric:tabular-nums;}
 .ya-wordmark,.ya-masthead h1 {
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 [data-testid="stMainBlockContainer"] {
   max-width:1320px; padding:3.65rem 3.25rem 4rem;
 }
-[data-testid="stHeader"] {background:rgba(247,247,251,.94);}
+[data-testid="stHeader"] {background:var(--ya-bg);}
 [data-testid="stMain"] h1,[data-testid="stMain"] h2,[data-testid="stMain"] h3 {
   letter-spacing:-.035em; font-weight:680;
 }
@@ -47,12 +57,12 @@ APP_STYLE = """<style>
   font-size:clamp(1.55rem,3vw,2.2rem); line-height:1.17;
   margin:.38rem 0 0; padding:0; color:var(--ya-text);
 }
-.ya-sidebar-brand {padding:0 0 1.1rem; margin-bottom:.2rem; border-bottom:1px solid #30374d;}
+.ya-sidebar-brand {padding:0 0 1.1rem; margin-bottom:.2rem; border-bottom:1px solid #353545;}
 .ya-sidebar-brand .ya-wordmark {color:#c4b5fd; font-size:26px;}
-[data-testid="stSidebar"] {border-right:1px solid #252d44;}
+[data-testid="stSidebar"] {border-right:1px solid #353545;}
 [data-testid="stSidebarContent"] {padding-top:.35rem;}
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
-  border:1px dashed #676483; border-radius:14px; background:#242942;
+  border:1px dashed #676483; border-radius:14px; background:color-mix(in srgb,currentColor 7%,transparent);
   padding:.8rem .8rem;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"]:hover {
@@ -74,15 +84,15 @@ APP_STYLE = """<style>
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] span {color:#b3bed3!important;opacity:1!important;}
 [data-testid="stMain"] [data-testid="stTabs"] [role="tablist"] {
-  gap:.35rem; padding:.35rem; background:#eef0f7; border:1px solid #e3e5ed;
+  gap:.35rem; padding:.35rem; background:var(--ya-tabs); border:1px solid var(--ya-edge);
   border-radius:13px; width:100%;
 }
 [data-testid="stMain"] [role="tablist"] [role="tab"] {
   min-height:42px; padding:.52rem .95rem; border-radius:9px; flex:none;
-  font-weight:620; color:#536078; white-space:nowrap;
+  font-weight:620; color:var(--ya-muted); white-space:nowrap;
 }
 [data-testid="stMain"] [role="tablist"] [role="tab"][aria-selected="true"] {
-  background:#fff; color:var(--ya-violet-deep); box-shadow:0 1px 5px #18203312;
+  background:var(--ya-surface); color:var(--ya-violet-deep); box-shadow:0 1px 5px #18203312;
 }
 [data-testid="stMain"] [role="tablist"] [role="tab"]:focus-visible {
   outline:2px solid var(--ya-violet); outline-offset:1px;
@@ -103,10 +113,10 @@ APP_STYLE = """<style>
 .st-key-ya_run {border-top:3px solid var(--ya-violet)!important;}
 .st-key-ya_sources [data-testid="stTabs"] [role="tablist"],
 .st-key-ya_analysis_details [data-testid="stTabs"] [role="tablist"] {
-  background:#f5f5fa; border-color:#eaeaf2;
+  background:var(--ya-tabs); border-color:var(--ya-edge);
 }
 .st-key-ya_sources [data-testid="stExpander"] details {
-  background:#fafafe; border:1px solid #e6e7ef!important; border-radius:11px;
+  background:var(--ya-subtle); border:1px solid var(--ya-edge)!important; border-radius:11px;
 }
 [data-testid="stMain"] [data-testid="stExpander"] details {
   border-color:var(--ya-edge); border-radius:11px;
@@ -116,7 +126,7 @@ APP_STYLE = """<style>
 [data-testid="stMain"] [data-baseweb="input"],
 [data-testid="stMain"] [data-baseweb="select"] > div,
 [data-testid="stMain"] [data-baseweb="base-input"] {
-  border-color:#d9dce8; border-radius:9px; background:#fcfcfe;
+  border-color:var(--ya-edge); border-radius:9px; background:var(--ya-input);
 }
 [data-testid="stMain"] [data-baseweb="input"]:focus-within,
 [data-testid="stMain"] [data-baseweb="select"]:focus-within > div {
@@ -126,17 +136,34 @@ APP_STYLE = """<style>
   min-height:42px; border-radius:9px; font-weight:620; transition:background-color .15s, border-color .15s;
 }
 [data-testid="stMain"] button[kind="primary"] {
-  background:var(--ya-violet-deep); color:white; border:1px solid var(--ya-violet-deep);
+  background:light-dark(#6d28d9,#a78bfa); color:light-dark(#ffffff,#170d2e); border:1px solid var(--ya-violet);
 }
-[data-testid="stMain"] button[kind="primary"]:hover:not(:disabled) {background:#5b21b6;border-color:#5b21b6;}
-[data-testid="stMain"] button[kind="primary"]:disabled {background:#e9e4f3;color:#756d87;border-color:#e9e4f3;}
+[data-testid="stMain"] button[kind="primary"]:hover:not(:disabled) {background:light-dark(#5b21b6,#c4b5fd);border-color:var(--ya-violet);}
+[data-testid="stMain"] button[kind="primary"]:disabled {background:light-dark(#e9e4f3,#282431);color:light-dark(#756d87,#9a94a9);border-color:var(--ya-edge);}
 .ya-upload-note {
-  background:#f2edff; border:1px solid #e0d5fc; color:#4c2f83; padding:1rem 1.1rem;
+  background:light-dark(#f2edff,#201831); border:1px solid light-dark(#e0d5fc,#44335f); color:light-dark(#4c2f83,#ded1ff); padding:1rem 1.1rem;
   border-radius:12px; font-size:.92rem; line-height:1.6;
 }
 [data-testid="stAlert"] {border-radius:11px;}
 .st-key-ya_report_title {margin-top:.7rem;}
-[data-testid="stMain"] iframe {border-radius:14px;}
+/* Scoped to the on-screen report, not the exported HTML. */
+[data-testid="stMain"] .aa-report.aa-live {
+  background:var(--ya-surface);color:var(--ya-text);border-color:var(--ya-edge);
+}
+[data-testid="stMain"] .aa-live .aa-head p,
+[data-testid="stMain"] .aa-live .aa-row small {color:var(--ya-muted);}
+[data-testid="stMain"] .aa-live .aa-head .aa-haplogroups,
+[data-testid="stMain"] .aa-live .aa-foot strong {color:var(--ya-text);}
+[data-testid="stMain"] .aa-live .aa-brand-y,
+[data-testid="stMain"] .aa-live .aa-brand-word {color:var(--ya-violet-deep);}
+[data-testid="stMain"] .aa-live .aa-row {border-color:var(--ya-edge);}
+[data-testid="stMain"] .aa-live .aa-foot {background:var(--ya-tabs);color:var(--ya-muted);}
+[data-testid="stMain"] .aa-live .aa-notice {
+  background:light-dark(#fff2d9,#302217);color:light-dark(#685120,#f8dca3);
+}
+[data-testid="stMain"] .aa-live .aa-row i {
+  outline:1px solid light-dark(transparent,#ffffff40);
+}
 [data-testid="stMain"] [data-testid="stDataFrame"] {border-radius:11px;}
 @media(max-width:900px) {
   [data-testid="stMainBlockContainer"] {padding:3.65rem 1.8rem 3rem;}

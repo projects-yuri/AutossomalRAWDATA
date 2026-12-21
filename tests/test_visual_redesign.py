@@ -1,9 +1,11 @@
 """Presentation changes must not mutate estimate values, ordering or trace policy."""
 import re
+import tomllib
+from pathlib import Path
 import unittest
 from copy import deepcopy
 from ancestralidade import SECTIONS, report_sections, render_html, percent, report_rows
-from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
+from interface import APP_STYLE, BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
 from i18n import translate
 
 def contrast_on_white(hex_color):
@@ -40,3 +42,27 @@ class VisualRedesignTests(unittest.TestCase):
                 self.assertIn(percent(row['percent'],lang),report)
             self.assertIn('>'+translate('Trace',lang)+'</span>',report)
         self.assertEqual(result,original)
+
+    def test_dual_theme_and_live_report(self):
+        root = Path(__file__).resolve().parents[1]
+        themes = tomllib.loads((root/'.streamlit/config.toml').read_text())['theme']
+        self.assertIn('light',themes)
+        self.assertIn('dark',themes)
+        self.assertEqual(themes['dark']['backgroundColor'],'#0B0B10')
+        self.assertIn('sidebar',themes['dark'])
+        self.assertIn('light-dark(',APP_STYLE)
+        self.assertIn('.aa-report.aa-live',APP_STYLE)
+        result = dict(name='<Teste>',rows=[
+            dict(source='Península Ibérica',section='Europeu',percent=100)
+        ],warnings=[])
+        for lang in ('pt','en','es'):
+            export = render_html(result,lang,show_references=False)
+            live = render_html(result,lang,show_references=False,embedded=True)
+            self.assertTrue(export.startswith('<!doctype html>'))
+            self.assertNotIn('aa-live',export)
+            self.assertTrue(live.startswith('<style>'))
+            self.assertIn('aa-report aa-live aa-clean',live)
+            self.assertIn('&lt;Teste&gt;',live)
+            self.assertNotIn('<Teste>',live)
+            self.assertEqual(export.split('<article class="aa-report aa-clean">',1)[1].removesuffix('</html>'),
+                             live.split('<article class="aa-report aa-live aa-clean">',1)[1])

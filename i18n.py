@@ -451,3 +451,5 @@ MESSAGES.update({
  'A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.': {'en':'Selection applies the model immediately. Edit sources in the Models tab; Load model restores the preset.','es':'La selección aplica el modelo inmediatamente. Edita las fuentes en la pestaña Modelos; Cargar modelo restaura el valor predeterminado.'},
  'Resultados exploratórios, não confirmação de origem familiar.': {'en':'Exploratory results, not confirmation of family origins.','es':'Resultados exploratorios, no confirmación del origen familiar.'},
 })
+
+MESSAGES['Tema: ⋮ → Dark / Light'] = {'en':'Theme: ⋮ → Dark / Light','es':'Tema: ⋮ → Dark / Light'}

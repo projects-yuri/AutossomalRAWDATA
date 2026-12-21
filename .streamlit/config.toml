@@ -1,20 +1,36 @@
 [theme]
-base = "light"
+font = "sans serif"
+showWidgetBorder = true
+baseRadius = "medium"
+
+[theme.light]
 primaryColor = "#7C3AED"
 backgroundColor = "#F7F7FB"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#172033"
-font = "sans serif"
 borderColor = "#E3E5ED"
-showWidgetBorder = true
-baseRadius = "medium"
 
-[theme.sidebar]
+[theme.light.sidebar]
 backgroundColor = "#151A2E"
 secondaryBackgroundColor = "#252B43"
 textColor = "#E2E8F0"
 primaryColor = "#A78BFA"
 borderColor = "#424A63"
+
+[theme.dark]
+primaryColor = "#A78BFA"
+backgroundColor = "#0B0B10"
+secondaryBackgroundColor = "#17171F"
+textColor = "#F1F0F7"
+borderColor = "#31313F"
+linkColor = "#C4B5FD"
+
+[theme.dark.sidebar]
+backgroundColor = "#101017"
+secondaryBackgroundColor = "#1B1B26"
+textColor = "#E4E1EE"
+primaryColor = "#A78BFA"
+borderColor = "#353545"
 
 [server]
 maxUploadSize = 40

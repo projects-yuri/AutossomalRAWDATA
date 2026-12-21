@@ -674,11 +674,17 @@ def _render_html_pt(result,language='pt',show_references=True):
 <div class="aa-head-top"><h1>{esc(result['name'])}</h1><div class="aa-brand" role="img" aria-label="yAdmixture"><span class="aa-brand-y" aria-hidden="true">y</span><span class="aa-brand-word" aria-hidden="true">Admixture</span></div></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
 {warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
 
-def render_html(result, language='pt', show_references=True):
+def render_html(result, language='pt', show_references=True, embedded=False):
     from copy import deepcopy
     view=deepcopy(result)
     view['warnings']=[translate(w,language) for w in result['warnings']]
-    return html_translation(_render_html_pt(view,language,show_references=show_references),language,protected=[result['name']])
+    markup = _render_html_pt(view,language,show_references=show_references)
+    if embedded:
+        # Render in the main document so the report reacts to live theme changes.
+        # The original self-contained white report remains the download default.
+        markup = '<style>' + markup.split('<style>',1)[1].rsplit('</html>',1)[0]
+        markup = markup.replace('<article class="aa-report', '<article class="aa-report aa-live',1)
+    return html_translation(markup,language,protected=[result['name']])
 
 
 def save_png(result,path,language='pt',show_references=True):

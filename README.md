@@ -4,9 +4,11 @@ Na versão 1.24.1, o resultado inclui abaixo do nome, **em negrito no aplicativo
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Interface 2.0 — atualização visual
+## Interface 2.1 — atualização visual e modo escuro
 
 O aplicativo tem uma navegação reorganizada, identidade violeta, barra lateral em azul noturno e painéis claros. A aba **Analisar DNA** concentra o fluxo de análise; **Modelos** reúne o editor de fontes, a importação/exportação de modelos e os parâmetros avançados. O catálogo e a metodologia permanecem separados. Os detalhes de qualidade, haplogrupos e comparações continuam disponíveis depois do relatório.
+
+O tema pode ser alternado no menu **⋮** (opções Light, Dark ou System). O modo escuro usa superfícies quase pretas, detalhes em violeta e texto claro; o relatório na tela acompanha a escolha. O formato dos downloads HTML e PNG continua claro, sem alteração.
 
 A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, com fundo branco, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
 

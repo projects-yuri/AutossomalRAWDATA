@@ -113,6 +113,8 @@ def app():
         lang = st.selectbox('Idioma / Language / Idioma', list(LANGUAGES), format_func=LANGUAGES.get, key='language')
     t = lambda text, **values: translate(text, lang, **values)
     th = lambda markup: html_translation(markup, lang)
+    with locale:
+        st.caption(t('Tema: ⋮ → Dark / Light'))
     with masthead:
         st.markdown(brand_header(t('Análise de ancestralidade')), unsafe_allow_html=True)
     with st.sidebar:
@@ -309,7 +311,7 @@ def app():
             italian_active=any(set(s['populations']) & {'Tuscany_TSI.DG','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO','Italian_North_Additional.DG'}
                 for s in result['config']['sources'])
             st.info(t('Este resultado inclui uma fonte italiana.' if italian_active else 'Este resultado não inclui uma fonte italiana.'))
-            st.iframe(render_html(result, language=lang), height='content')
+            st.html(render_html(result, language=lang, embedded=True))
             with st.container(key='ya_analysis_details'):
                 details_tab, comparisons_tab = st.tabs([t('Detalhes e qualidade'), t('Comparações de referência')])
                 with details_tab:
