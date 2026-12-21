@@ -460,3 +460,35 @@ MESSAGES['Os seis modelos usam somente referências indígenas brasileiras (20),
 
 # Published Amazon frequency supplement (reference catalog).
 MESSAGES.update({'Frequências amazônicas complementares': {'en': 'Supplemental Amazonian allele frequencies', 'es': 'Frecuencias alélicas amazónicas complementarias'}, 'Frequências publicadas (complementares)': {'en': 'Published allele frequencies (supplemental)', 'es': 'Frecuencias alélicas publicadas (complementarias)'}, 'Somente para SNPs publicados; não são genótipos individuais.': {'en': 'Published SNPs only; not individual genotypes.', 'es': 'Solo SNP publicados; no son genotipos individuales.'}, 'Frequências complementares inválidas ou duplicadas.': {'en': 'Invalid or duplicate supplemental frequencies.', 'es': 'Frecuencias complementarias inválidas o duplicadas.'}, 'As frequências amazônicas exigem uma fonte indígena brasileira baseada em genótipos.': {'en': 'Amazonian frequencies require a Brazilian Indigenous genotype-based source.', 'es': 'Las frecuencias amazónicas requieren una fuente indígena brasileña basada en genotipos.'}, 'Os seis modelos usam 20 referências indígenas brasileiras por genótipos e frequências publicadas de seis populações amazônicas adicionais (35 participantes), complementares e não equivalentes a novos genótipos completos. Mbuti (10) e Ju hoan North (5) permanecem. Os recortes não garantem percentuais desejados nem maior exatidão.': {'en': 'All six models use 20 Brazilian Indigenous genotype-based references and published frequencies from six additional Amazonian populations (35 participants), supplemental and not equivalent to new complete genotypes. Mbuti (10) and Ju hoan North (5) remain. These subsets do not guarantee desired percentages or greater accuracy.', 'es': 'Los seis modelos usan 20 referencias indígenas brasileñas por genotipos y frecuencias publicadas de seis poblaciones amazónicas adicionales (35 participantes), complementarias y no equivalentes a genotipos completos nuevos. Mbuti (10) y Ju hoan North (5) permanecen. Los recortes no garantizan porcentajes deseados ni mayor exactitud.'}})
+
+# Conditional similarity report (ordinal, not ancestry percentages).
+MESSAGES.update({
+ 'Índice de semelhança': {'en':'Similarity index','es':'Índice de similitud'},
+ 'Azul: maior · Amarelo: intermediária · Vermelho: menor · Cinza: sem classificação': {
+  'en':'Blue: highest · Yellow: intermediate · Red: lowest · Gray: unranked',
+  'es':'Azul: mayor · Amarillo: intermedia · Rojo: menor · Gris: sin clasificación'},
+ 'Semelhança relativa às referências comparadas; não é percentual de ancestralidade.': {
+  'en':'Similarity relative to the compared references; not an ancestry percentage.',
+  'es':'Similitud relativa a las referencias comparadas; no es un porcentaje de ascendencia.'},
+ 'Dados insuficientes para comparar': {'en':'Insufficient data to compare','es':'Datos insuficientes para comparar'},
+ 'Norte da Itália': {'en':'Northern Italy','es':'Norte de Italia'},
+ 'Campânia': {'en':'Campania','es':'Campania'},
+ 'Calábria': {'en':'Calabria','es':'Calabria'},
+ 'Sicília': {'en':'Sicily','es':'Sicilia'},
+ 'Judeus da Turquia': {'en':'Turkish Jews','es':'Judíos de Turquía'},
+ 'Sefarditas da Bulgária': {'en':'Bulgarian Sephardic Jews','es':'Sefardíes de Bulgaria'},
+ 'Judeus marroquinos': {'en':'Moroccan Jews','es':'Judíos marroquíes'},
+ 'Judeus marroquinos (adicionais)': {'en':'Moroccan Jews (additional)','es':'Judíos marroquíes (adicionales)'},
+})
+
+MESSAGES.update({
+ 'Alemães': {'en':'Germans','es':'Alemanes'},
+ 'Tchecos': {'en':'Czechs','es':'Checos'},
+ 'Poloneses': {'en':'Poles','es':'Polacos'},
+ 'Ucranianos': {'en':'Ukrainians','es':'Ucranianos'},
+ 'Ucranianos do Norte': {'en':'Northern Ukrainians','es':'Ucranianos del norte'},
+ 'Ucranianos de Lviv': {'en':'Lviv Ukrainians','es':'Ucranianos de Leópolis'},
+ 'Bielorrussos': {'en':'Belarusians','es':'Bielorrusos'},
+ 'Marroquinos': {'en':'Moroccans','es':'Marroquíes'},
+ 'Bretanha francesa': {'en':'French Brittany','es':'Bretaña francesa'},
+})

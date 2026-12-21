@@ -10,7 +10,7 @@ O aplicativo tem uma navegação reorganizada, identidade violeta, barra lateral
 
 O tema pode ser alternado no menu **⋮** (opções Light, Dark ou System). O modo escuro usa superfícies quase pretas, detalhes em violeta e texto claro; o relatório na tela acompanha a escolha. O formato dos downloads HTML e PNG continua claro, sem alteração.
 
-A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, com fundo branco, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
+A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, agora com fundo escuro, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
 
 A interface 2.1 mantém o tema escuro e o formato dos downloads. A revisão 1.32.0 acrescenta frequências amazônicas complementares ao modelo indígena brasileiro dos seis presets; a matriz de contagens original, cobertura obrigatória, HMM e limiares de Traço permanecem preservados.
 
@@ -1155,3 +1155,39 @@ Não se selecionaram referências em função de percentuais individuais desejad
 O importador reproduz a tabela com `python scripts/import_amazon_frequency_supplement.py TABLE.xlsx`
 (requer openpyxl). A receita 1.31.0 está preservada em
 `referencias/modelo_v1310_historico.json`. Os dados derivados mantêm a licença CC BY 4.0.
+
+### v1.33.0 — composição dark e índice de semelhança
+
+O relatório usa o cabeçalho `Nome no relatório — yAdmixture`, com a marca
+lilás junto do nome. PNG e HTML baixados são sempre escuros, independentemente
+da preferência de tema do aplicativo. Os percentuais, as faixas continentais,
+a ordem e os haplogrupos permanecem como antes. O HTML ao vivo segue Dark/Light.
+
+A linha ✦ Índice de semelhança abaixo de cada componente indica **ordem
+relativa entre as referências comparadas**, não uma decomposição percentual
+adicional. Azul = maior, amarelo = intermediária, vermelho = menor, cinza =
+sem classificação (incluindo referência única). O índice geral ibérico
+permanece neutro ("Península Ibérica") até existirem referências portuguesas
+regionais adequadas. Para a fonte italiana, compara Norte da Itália, Campânia,
+Calábria e Sicília, já presentes no catálogo; não acrescenta essas coortes
+ao HMM de ancestralidade. Outras fontes usam seus próprios grupos selecionados.
+As médias amazônicas publicadas são complementos da estimativa principal;
+não recebem classificação com genótipos de cobertura muito mais ampla.
+
+**Cálculo exploratório:** aproveita os SNPs harmonizados e espaçados do HMM
+já ajustado e mantém os pesos da mistura e as demais fontes fixos. Para cada
+SNP, remove a emissão focal da distribuição posterior dos estados diploides,
+obtendo a distribuição preditiva contextual. Condiciona aos estados em que
+pelo menos um homólogo tem a fonte em análise. Substitui a frequência dessa
+fonte pela frequência de cada coorte candidata e calcula a verossimilhança
+do genótipo. O escore é a média de log-verossimilhança ponderada pela
+probabilidade contextual de presença da fonte, usando exatamente os mesmos
+SNPs para todas as coortes classificadas daquele componente. Exige cobertura
+mínima configurada para cada coorte, 200 SNPs em comum, soma mínima de
+probabilidades igual a 50 e pelo menos dois indivíduos por coorte classificada.
+Coortes pequenas/sem cobertura ficam sem classificação; empates não são
+separados artificialmente. Os limiares são heurísticos, não validados.
+Não é um teste de parentesco, prova geográfica, probabilidade calibrada,
+nem garantia de distinção entre subpopulações próximas. O próprio ajuste
+global pode influenciar o contexto. Os escores, suporte, candidatos e SHA
+dos SNPs comuns ficam no objeto `similarity` de `resultado.json`.

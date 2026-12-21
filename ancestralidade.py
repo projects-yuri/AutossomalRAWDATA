@@ -1,4 +1,4 @@
-"""yAdmixture 1.32.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.33.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,10 +13,11 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
-from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
+from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
+from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE, LEGEND as SIMILARITY_LEGEND, NOTE as SIMILARITY_NOTE
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.32.0'
+VERSION = '1.33.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -492,7 +493,7 @@ def hmm_forward(E, retention, w):
     return ll
 
 @njit(cache=True)
-def hmm_posterior(E, retention, w):
+def hmm_posterior_context(E, retention, w):
     n,k,_=E.shape
     hist=np.empty((n,k,k)); scales=np.empty(n); a=np.zeros((k,k))
     for t in range(n):
@@ -507,6 +508,10 @@ def hmm_posterior(E, retention, w):
     b=np.ones((k,k)); q=np.empty((n,k))
     for t in range(n-1,-1,-1):
         post=hist[t]*b; post/=post.sum(); q[t]=post.sum(axis=1)
+        # Reuse the forward buffer for the predictive state distribution.
+        # E is strictly positive for smoothed allele frequencies.
+        predictive=post/np.maximum(E[t],1e-300)
+        hist[t]=predictive/predictive.sum()
         if t==0:
             break
         v=b*E[t]/scales[t]
@@ -515,6 +520,11 @@ def hmm_posterior(E, retention, w):
         for i in range(k):
             for j in range(k):
                 b[i,j]=x*x*v[i,j]+x*y*(r[i]+c[j])+y*y*total
+    return q,hist
+
+@njit(cache=True)
+def hmm_posterior(E, retention, w):
+    q,_=hmm_posterior_context(E,retention,w)
     return q
 
 def emissions(P,g):
@@ -581,7 +591,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     best=min(successful,key=lambda f:f.fun)
     w=np.ascontiguousarray(best.x/best.x.sum())
     say('Calculando o resumo e preparando o relatório…')
-    q=hmm_posterior(E,retention,w)
+    q,context=hmm_posterior_context(E,retention,w)
     valid=(ch[1:]==ch[:-1])&(np.diff(pos)>0)&(np.diff(pos)<2_000_000)
     length=np.where(valid,np.diff(pos),0)
     if length.sum()==0:
@@ -619,9 +629,10 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()),
               analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest(),
               reference_metrics=panel.reference_metrics(sources,ids,coverage=coverage))
+    similarity=compute_similarity(panel,sources,ids,g,P,context,coverage)
     haplogroups = estimate_haplogroups(unpack_raw(raw, filename), build=build)
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
-                rows=rows,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
+                rows=rows,similarity=similarity,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
                 reference_min_coverage=coverage,build='37'),reference_manifest=manifest,
                 panel=panel.manifest,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
                 optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
@@ -686,29 +697,47 @@ def report_rows(result):
     return [dict(r,report_section=section) for section,_,rows,_ in report_sections(result) for r in rows]
 
 
+def _similarity_markup(row,result,language):
+    items=similarity_items(result,row)
+    if not items:
+        return ''
+    esc=html.escape
+    names=' <span class="aa-sim-separator">·</span> '.join(
+        f'<span class="aa-sim-{tier}">{esc(translate(label,language))}</span>' for label,tier in items)
+    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(SIMILARITY_TITLE,language))}:</span> {names}</div>'
+
+
 def _render_html_pt(result,language='pt',show_references=True):
     esc=html.escape
     cards=[]
     for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(translate(section,language))}</span><b>{esc(percent(total,language))}</b></div>'
         body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'+
+                     _similarity_markup(r,result,language)+
                      (f'<small>{esc(reference_description(r,result,language=language))}</small>' if show_references else '')+f'</div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)
     warnings=''.join(f'<li>{esc(x)}</li>' for x in result['warnings'])
     warning_box=f'<div class="aa-notice"><b>Qualidade do ajuste</b><ul>{warnings}</ul></div>' if warnings else ''
     unavailable=''.join(f'<p><strong>{esc(translate(x["label"],language))}</strong>: {esc(translate(x["reason"],language))}</p>' for x in result.get('unavailable_references',[]))
     unavailable_box=f'<div class="aa-notice">{unavailable}</div>' if unavailable else ''
+    legend=''
+    if result.get('similarity'):
+        legend=f'<div class="aa-sim-legend">{esc(translate(SIMILARITY_LEGEND,language))}. {esc(translate(SIMILARITY_NOTE,language))}</div>'
+    c=DARK_REPORT;sc=SIMILARITY_COLORS
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(result['name'])} · yAdmixture</title><style>
-.aa-report{{font-family:Arial,sans-serif;background:#fff;color:#18283f;max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid #e1e5eb;border-radius:16px;overflow:hidden}}
-.aa-head{{padding:36px 38px 28px}}.aa-head-top{{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}}.aa-head-top h1{{flex:1;min-width:0;overflow-wrap:anywhere}}.aa-brand{{display:inline-flex;flex:none;white-space:nowrap;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.8px;margin-top:6px}}.aa-brand-y{{color:{BRAND_PURPLE}}}.aa-brand-word{{color:{BRAND_PURPLE}}}.aa-head h1{{font-size:38px;margin:0 0 8px;line-height:1.2}}.aa-head p{{color:#59677c;margin:7px 0}}.aa-head .aa-haplogroups{{font-size:22px;line-height:1.4;color:#18283f;margin-top:14px;overflow-wrap:anywhere}}
+<title>{esc(result['name'])} — yAdmixture</title><style>
+html,body{{margin:0;background:{c['canvas']};color:{c['ink']};color-scheme:dark}}
+.aa-report{{--aa-muted:{c['muted']};--aa-high:{sc['high']};--aa-mid:{sc['mid']};--aa-low:{sc['low']};--aa-neutral:{sc['neutral']};font-family:Arial,sans-serif;background:{c['background']};color:{c['ink']};max-width:1100px;margin:0 auto;line-height:1.4;border:1px solid {c['edge']};border-radius:16px;overflow:hidden}}
+.aa-head{{padding:32px 38px 26px}}.aa-head-top h1{{min-width:0;overflow-wrap:anywhere}}.aa-brand-wrap{{white-space:nowrap}}.aa-brand{{display:inline;white-space:nowrap;font-weight:800;letter-spacing:-.5px}}.aa-brand-y,.aa-brand-word{{color:{c['brand']}}}.aa-head h1{{font-size:34px;margin:0 0 8px;line-height:1.25}}.aa-head p{{color:var(--aa-muted);margin:7px 0}}.aa-head .aa-haplogroups{{font-size:20px;line-height:1.4;color:{c['ink']};margin-top:14px;overflow-wrap:anywhere}}
 .aa-band{{display:flex;justify-content:space-between;gap:18px;padding:18px 38px;color:white;font-size:22px;font-weight:700}}.aa-band b{{white-space:nowrap;font-size:26px}}
-.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:25px 38px;border-bottom:1px solid #e1e5eb}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px}}.aa-row div{{flex:1;min-width:0}}.aa-row strong{{font-size:21px}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:20px;padding-bottom:20px;align-items:center}}.aa-clean .aa-row i{{margin-top:0}}.aa-row small{{display:block;color:#59677c;font-size:14px;margin-top:10px}}
-.aa-foot{{background:#f1f4f8;padding:26px 38px;font-size:13px;color:#59677c}}.aa-foot strong{{color:#18283f}}.aa-notice{{padding:18px 38px;background:#fff2d9;color:#685120;font-size:14px}}
-@media(max-width:600px){{.aa-head,.aa-row,.aa-foot,.aa-notice{{padding:20px}}.aa-head h1{{font-size:28px}}.aa-head-top{{gap:16px}}.aa-brand{{font-size:24px;margin-top:4px}}.aa-head .aa-haplogroups{{font-size:20px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:21px}}}}
+.aa-row{{display:flex;align-items:flex-start;gap:22px;padding:23px 38px;border-bottom:1px solid {c['edge']}}}.aa-row i{{width:13px;height:13px;border-radius:50%;flex:none;margin-top:10px;outline:1px solid #ffffff40}}.aa-row div{{min-width:0}}.aa-row>div{{flex:1}}.aa-row strong{{font-size:21px;overflow-wrap:anywhere}}.aa-row b{{font-size:25px;white-space:nowrap}}.aa-clean .aa-row{{padding-top:18px;padding-bottom:18px}}.aa-row small{{display:block;color:var(--aa-muted);font-size:14px;margin-top:10px}}
+.aa-similarity{{font-size:14px;line-height:1.55;margin-top:6px;font-weight:600;overflow-wrap:anywhere}}.aa-sim-prefix,.aa-sim-separator{{color:var(--aa-muted);font-weight:400}}.aa-sim-high{{color:var(--aa-high)}}.aa-sim-mid{{color:var(--aa-mid)}}.aa-sim-low{{color:var(--aa-low)}}.aa-sim-neutral{{color:var(--aa-neutral)}}.aa-sim-legend{{color:var(--aa-muted);font-size:12px;padding:17px 38px}}
+.aa-notice{{padding:18px 38px;background:#302217;color:#f8dca3;font-size:14px}}
+@media(max-width:600px){{.aa-head,.aa-row,.aa-notice,.aa-sim-legend{{padding:18px}}.aa-head h1{{font-size:25px}}.aa-head .aa-haplogroups{{font-size:16px}}.aa-band{{padding:16px 20px;font-size:17px}}.aa-row{{gap:12px}}.aa-row strong{{font-size:17px}}.aa-row b,.aa-band b{{font-size:20px}}.aa-similarity{{font-size:12.5px}}}}
 </style><article class="aa-report{'' if show_references else ' aa-clean'}"><header class="aa-head">
-<div class="aa-head-top"><h1>{esc(result['name'])}</h1><div class="aa-brand" role="img" aria-label="yAdmixture"><span class="aa-brand-y" aria-hidden="true">y</span><span class="aa-brand-word" aria-hidden="true">Admixture</span></div></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
-{warning_box}{''.join(cards)}{unavailable_box}</article></html>'''
+<div class="aa-head-top"><h1>{esc(result['name'])} <span class="aa-brand-wrap">— <span class="aa-brand"><span class="aa-brand-y">y</span><span class="aa-brand-word">Admixture</span></span></span></h1></div><p class="aa-haplogroups"><strong>{esc(haplogroup_line(result,language))}</strong></p></header>
+{warning_box}{''.join(cards)}{unavailable_box}{legend}</article></html>'''
+
 
 def render_html(result, language='pt', show_references=True, embedded=False):
     from copy import deepcopy
@@ -716,65 +745,16 @@ def render_html(result, language='pt', show_references=True, embedded=False):
     view['warnings']=[translate(w,language) for w in result['warnings']]
     markup = _render_html_pt(view,language,show_references=show_references)
     if embedded:
-        # Render in the main document so the report reacts to live theme changes.
-        # The original self-contained white report remains the download default.
+        # Keep the app theme native: never inject document-level CSS into it.
         markup = '<style>' + markup.split('<style>',1)[1].rsplit('</html>',1)[0]
+        markup = markup.replace(f"html,body{{margin:0;background:{DARK_REPORT['canvas']};color:{DARK_REPORT['ink']};color-scheme:dark}}",'',1)
         markup = markup.replace('<article class="aa-report', '<article class="aa-report aa-live',1)
     return html_translation(markup,language,protected=[result['name']])
 
 
 def save_png(result,path,language='pt',show_references=True):
-    t=lambda text:translate(text,language)
-    import textwrap
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
-    from matplotlib.patches import Rectangle
-    from matplotlib.offsetbox import TextArea, AnnotationBbox
-    # Absolute row positions in inches keep long names and many sections legible.
-    entries=[]
-    for section,color,rows,total in report_sections(result):
-        entries.append(('band',section,color,total))
-        for r in rows:
-            entries.append(('row',r,color,r['percent']))
-    title='\n'.join(textwrap.wrap(result['name'],width=30))
-    title_lines=max(1,len(title.splitlines()))
-    haplo_lines='\n'.join(textwrap.wrap(haplogroup_line(result,language),width=68))
-    haplo_height=.34*len(haplo_lines.splitlines())
-    start_y=1.05+.4*(title_lines-1)+haplo_height+.35
-    unavailable_lines=[]
-    for item in result.get('unavailable_references',[]):
-        unavailable_lines.extend(textwrap.wrap(t(item['label'])+': '+t(item['reason']),width=110))
-    row_height=1.05 if show_references else .68
-    height=start_y+.15+sum(.64 if x[0]=='band' else row_height for x in entries)+.25*len(unavailable_lines)
-    fig=plt.figure(figsize=(10,height),facecolor='white');ax=fig.add_axes([0,0,1,1])
-    ax.set_xlim(0,10);ax.set_ylim(height,0);ax.axis('off')
-    ink='#18283f';gray='#59677c'
-    wordmark=TextArea('yAdmixture',textprops=dict(color=BRAND_PURPLE,fontsize=22,weight='bold'))
-    ax.add_artist(AnnotationBbox(wordmark,(9.55,.45),xycoords='data',
-        box_alignment=(1,1),frameon=False,pad=0))
-    ax.text(.45,.45,title,fontsize=24,weight='bold',color=ink,va='top',linespacing=1.2)
-    ax.text(.45,1.05+.4*(title_lines-1),haplo_lines,fontsize=14,weight='bold',color=ink,va='top',linespacing=1.3)
-    y=start_y
-    for kind,obj,color,val in entries:
-        if kind=='band':
-            ax.add_patch(Rectangle((0,y),10,.64,color=color))
-            ax.text(.45,y+.32,t(obj),fontsize=14,weight='bold',color='white',va='center')
-            ax.text(9.55,y+.32,percent(val,language),fontsize=18,weight='bold',color='white',va='center',ha='right');y+=.64
-        else:
-            label='\n'.join(textwrap.wrap(t(obj['source']),width=48))
-            text_y=y+.16 if show_references else y+row_height/2
-            valign='top' if show_references else 'center'
-            ax.scatter([.57],[y+.28 if show_references else y+row_height/2],s=65,color=color)
-            ax.text(.9,text_y,label,fontsize=13,weight='bold',color=ink,va=valign)
-            ax.text(9.55,text_y,percent(val,language),fontsize=17,weight='bold',color=ink,va=valign,ha='right')
-            if show_references:
-                desc='\n'.join(textwrap.wrap(t(reference_description(obj,result,language=language)),width=100)[:2])
-                ax.text(.9,y+.65,desc,fontsize=8.5,color=gray,va='top')
-            ax.plot([.9,9.55],[y+row_height-.04,y+row_height-.04],color='#e1e5eb',lw=.8);y+=row_height
-    for line in unavailable_lines:
-        ax.text(.45,y+.1,line,fontsize=9,color=gray,va='top');y+=.25
-    fig.savefig(path,dpi=180,facecolor='white');plt.close(fig)
+    from report_png import render_png
+    render_png(result,path,language,show_references,report_sections,percent,reference_description)
 
 def export_result(result, folder,language='pt'):
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)

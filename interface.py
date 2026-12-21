@@ -1,10 +1,12 @@
 """Visual layer of yAdmixture. Presentation only; no genetics or model logic."""
 from html import escape
 
-UI_VERSION = '2.1'
+UI_VERSION = '2.2'
 
 # High contrast hues for white text on the original report's color bands.
 BRAND_PURPLE = '#7C3AED'
+DARK_REPORT = dict(background='#17171F',canvas='#0B0B10',ink='#F1F0F7',muted='#B0ADBF',edge='#31313F',brand='#C4B5FD')
+SIMILARITY_COLORS = {'high':'#82B6F9','mid':'#F3D78C','low':'#F3A0AA','neutral':'#B0ADBF'}
 REPORT_COLORS = {
     'Europeu': '#2563EB',
     'Subsaariano': '#B45309',
@@ -149,6 +151,11 @@ APP_STYLE = """<style>
 /* Scoped to the on-screen report, not the exported HTML. */
 [data-testid="stMain"] .aa-report.aa-live {
   background:var(--ya-surface);color:var(--ya-text);border-color:var(--ya-edge);
+  --aa-muted:var(--ya-muted);
+  --aa-high:light-dark(#1D4ED8,#82B6F9);
+  --aa-mid:light-dark(#846008,#F3D78C);
+  --aa-low:light-dark(#A82C43,#F3A0AA);
+  --aa-neutral:var(--ya-muted);
 }
 [data-testid="stMain"] .aa-live .aa-head p,
 [data-testid="stMain"] .aa-live .aa-row small {color:var(--ya-muted);}

@@ -253,6 +253,9 @@ def refresh_latam_sources(panel, sources, previous_version=None):
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
     from ancestralidade import BRAZIL_NATIVE_JEWISH_CONTROLLED
     signature=lambda items:{s['label']:s for s in items}
+    # v1.32.0 → v1.33.0 changes only presentation and post-fit comparisons.
+    if previous_version == "1.32.0":
+        return deepcopy(sources)
     # The interface 2.1 recipes were unchanged from scientific v1.29.0.
     # Upgrade only exact former defaults; current-version custom configs
     # and deliberate custom reference choices remain available.
