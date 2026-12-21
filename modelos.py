@@ -14,6 +14,7 @@ def configure_population(panel, sources, population, action='replace', target=0)
             raise ValueError('Escolha uma fonte para substituir.')
         sources[target].update(label=info['label'],section=info['region'],populations=[population])
         sources[target].pop('optional_populations',None)
+        sources[target].pop('frequency_supplements',None)
         for i,s in enumerate(sources):
             if i!=target:
                 if population in s['populations']:
@@ -35,6 +36,10 @@ def configure_population(panel, sources, population, action='replace', target=0)
         sources.append(dict(label=label,section=info['region'],populations=[population]))
     else:
         raise ValueError('Ação inválida.')
+    from ancestralidade import NATIVE_AMERICAN_POPULATIONS
+    for s in sources:
+        if not set(s['populations'])<=set(NATIVE_AMERICAN_POPULATIONS):
+            s.pop('frequency_supplements',None)
     return [s for s in sources if s['populations']]
 
 
@@ -44,7 +49,8 @@ def validate_config(panel, payload):
     sources=deepcopy(payload['sources'])
     # Retain only supported fields; do not import arbitrary app state.
     clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations']),
-        **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {})) for s in sources]
+        **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {}),
+        **({'frequency_supplements':s['frequency_supplements']} if 'frequency_supplements' in s else {})) for s in sources]
     clean=refresh_latam_sources(panel,clean,previous_version=payload.get('version'))
     panel.validate_sources(clean)
     build=str(payload.get('build','37'))
@@ -234,6 +240,10 @@ def _brazil_reference_candidate(sources):
         rule=legacy.get(src['label'])
         if rule and set(src['populations']) in rule[0] and not src.get('optional_populations'):
             src['populations']=rule[1].copy()
+    from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES
+    for src in updated:
+        if src['label']=='Indígenas Americanos' and src['populations']==NATIVE_AMERICAN_POPULATIONS and 'frequency_supplements' not in src:
+            src['frequency_supplements']=DEFAULT_AMAZON_FREQUENCIES.copy()
     return updated
 
 
@@ -246,11 +256,12 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     # The interface 2.1 recipes were unchanged from scientific v1.29.0.
     # Upgrade only exact former defaults; current-version custom configs
     # and deliberate custom reference choices remain available.
-    prior=panel.folder/'modelo_v1301_historico.json'
-    if previous_version!=VERSION and prior.exists():
-        for name,recipe in json.loads(prior.read_text())['models'].items():
-            if signature(sources)==signature(recipe):
-                return deepcopy(panel.models[name])
+    for filename in ('modelo_v1310_historico.json','modelo_v1301_historico.json'):
+        prior=panel.folder/filename
+        if previous_version!=VERSION and prior.exists():
+            for name,recipe in json.loads(prior.read_text())['models'].items():
+                if signature(sources)==signature(recipe):
+                    return deepcopy(panel.models[name])
     old_sixth=panel.folder/'modelo_v1280_historico.json'
     if previous_version=='1.28.0' and old_sixth.exists():
         old=json.loads(old_sixth.read_text())['models'][BRAZIL_NATIVE_JEWISH_CONTROLLED]

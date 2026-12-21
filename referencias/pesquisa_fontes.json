@@ -73,5 +73,16 @@
       }
     ],
     "note": "Do not use ancient Brazilian genomes, admixed urban cohorts, duplicated participants or foreign Indigenous groups as substitutes. No new genotypes, synthetic counts or coordinates were imported."
+  },
+  "amazon2020_open_frequencies": {
+    "status": "integrated_as_supplemental_published_frequencies",
+    "doi": "10.3389/fgene.2020.548507",
+    "ena_accession": "PRJEB35045",
+    "license": "CC BY 4.0",
+    "n_published_participants": 58,
+    "n_default_participants": 35,
+    "matched_loci": 1093,
+    "manifest": "amazon2020_manifest.json",
+    "note": "Eight public aggregate frequency groups imported. Six default; two opt-in only because individual ancestry flags cannot be separated from aggregate frequencies. No raw genotypes or callable denominators fabricated."
   }
 }

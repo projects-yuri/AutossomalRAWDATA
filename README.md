@@ -12,7 +12,7 @@ O tema pode ser alternado no menu **⋮** (opções Light, Dark ou System). O mo
 
 A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, com fundo branco, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
 
-A interface 2.1 mantém o tema escuro e o formato dos downloads. A revisão científica 1.31.0 abaixo muda somente três fontes de referência nos seis modelos; a matriz de contagens original, os algoritmos e os limiares de Traço permanecem os mesmos.
+A interface 2.1 mantém o tema escuro e o formato dos downloads. A revisão 1.32.0 acrescenta frequências amazônicas complementares ao modelo indígena brasileiro dos seis presets; a matriz de contagens original, cobertura obrigatória, HMM e limiares de Traço permanecem preservados.
 
 ## Publicar no Streamlit Community Cloud
 
@@ -82,7 +82,7 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | Bantos Orientais | Somente BantuKenya, LWK e Luhya, **n=14** | Moçambique fora do modelo padrão desde a versão 1.5.3 |
 | Caçadores-coletores da África Central | Mbuti (10 indivíduos) | Uma população |
 | Caçadores-coletores da África Austral | Ju_hoan_North (5 indivíduos) | Uma população |
-| Indígenas Americanos | Somente Brasil: Suruí (8) + Karitiana (12), **20 indivíduos** em uma fonte única | Sem atribuição tribal individual |
+| Indígenas Americanos | Somente Brasil: Suruí (8) + Karitiana (12), **20 indivíduos**, mais seis coortes amazônicas complementares com frequências publicadas (35 participantes) | Sem atribuição tribal individual |
 | Senegâmbia & Mandingas | Mandenka_Controlled8.HO: **8** | Subamostra fixa de Mandenka.HO, sem Fulani ou teto de percentual; nunca combinar com a coorte original |
 | Norte da África | Somente Moroccan (10), nos três modelos | Mozabite permanece no catálogo e nas auditorias históricas |
 | Judeu Sefardita — MENA & Europa | Sem imigrantes: **n=20**; demais modelos: **n=14** | Aproximação heterogênea; não mede especificamente sefarditas ibéricos nem possui teto de percentual |
@@ -1113,3 +1113,45 @@ Os pesos podem mudar devido às referências, não há ajuste para forçar perce
 A receita anterior está em `referencias/modelo_v1301_historico.json`; as receitas
 padrão reconhecidas migram para a nova seleção e escolhas personalizadas são
 preservadas.
+
+### v1.32.0 — frequências amazônicas abertas
+
+[André M. Ribeiro-dos-Santos et al. (2020)](https://doi.org/10.3389/fgene.2020.548507),
+Supplementary Table 1 ([Figshare, CC BY 4.0](https://doi.org/10.3389/fgene.2020.548507.s012)),
+publicou frequências alélicas por população a partir de exomas de 58 pessoas.
+A tabela adaptada e orientada ao alelo A1 contém 1.093 SNPs que coincidem
+exatamente em rsID, cromossomo, posição GRCh37 e par de alelos.
+O arquivo `referencias/amazon2020_manifest.json` registra a licença, hashes,
+contagens e regras. Não há genótipos individuais nessa extensão. A fonte
+original de sequenciamento é ENA PRJEB35045.
+
+| População do estudo | Participantes | SNPs alinhados | Uso |
+|---|---:|---:|---|
+| Asurini do Koatinemo | 5 | 1093 | padrão |
+| Arara / Arara do Iriri | 6 | 826 | padrão |
+| Araweté | 6 | 1092 | padrão |
+| Kayapó / Xikrin | 8 | 1093 | padrão |
+| Wajãpi | 5 | 1052 | padrão |
+| Zo'é | 5 | 1052 | padrão |
+| Asurini do Trocará | 16 | 1093 | experimental, opcional |
+| Awá-Guajá | 7 | 1052 | experimental, opcional |
+
+Os dois últimos agregados contêm participantes sinalizados na
+[lista de controle dos autores](https://github.com/andremrsantos/paper-sa-population/blob/master/data/admixed.txt).
+Não é possível retirá-los de médias publicadas; por isso as duas coortes
+ficam fora dos padrões (podem ser selecionadas no editor). Isso não é um juízo
+sobre identidade indígena. Por padrão há 20 genótipos de referência e seis
+coortes complementares provenientes de 35 participantes; oito estão cadastradas.
+As frequências da tabela são arredondadas e não reportam os denominadores
+por SNP. A cobertura é determinada somente pelas contagens originais.
+Em um locus, cada frequência publicada e presente recebe peso conservador de
+duas unidades de alelo efetivo na combinação com as contagens observadas.
+A fórmula é (A1 + 0,5 + 2*soma(AF)) / (2*chamados + 1 + 2*m), onde m é o
+número de frequências complementares presentes. Peso efetivo não significa
+contagem real de alelos. Ausência de variante na tabela não vira frequência zero.
+A extensão é esparsa (exoma, 3,9% dos loci-base) e não equivale à importação
+de genomas completos; o impacto na estimativa varia com o RAW.
+Não se selecionaram referências em função de percentuais individuais desejados.
+O importador reproduz a tabela com `python scripts/import_amazon_frequency_supplement.py TABLE.xlsx`
+(requer openpyxl). A receita 1.31.0 está preservada em
+`referencias/modelo_v1310_historico.json`. Os dados derivados mantêm a licença CC BY 4.0.

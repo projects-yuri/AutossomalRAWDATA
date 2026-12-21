@@ -1,4 +1,4 @@
-"""yAdmixture 1.31.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.32.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -14,15 +14,18 @@ from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
+from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.31.0'
+VERSION = '1.32.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
-def source(label, pops, section, optional_populations=None):
+def source(label, pops, section, optional_populations=None, frequency_supplements=None):
     result = dict(label=label, populations=list(pops), section=section)
     if optional_populations:
         result['optional_populations'] = list(optional_populations)
+    if frequency_supplements:
+        result['frequency_supplements'] = list(frequency_supplements)
     return result
 
 def african_sources():
@@ -67,7 +70,7 @@ def ashkenazi_source():
 def demonstration_sources(catalog):
     return [european_sources(catalog)[0],
         source('Subsaariano',sum((s['populations'] for s in african_sources()),[]),'Subsaariano'),
-        source('Indígena americano',NATIVE_AMERICAN_POPULATIONS,'Indígena americano')]
+        source('Indígena americano',NATIVE_AMERICAN_POPULATIONS,'Indígena americano',frequency_supplements=DEFAULT_AMAZON_FREQUENCIES)]
 
 
 LATAM_IBERIAN_ADDITIONS = ['IberiaV66_Spanish','IberiaV66_Galicia',
@@ -160,7 +163,7 @@ DISPLAY_THRESHOLD = 0.01
 TRACE_THRESHOLD = 0.5
 DISPLAY_NOTE = 'Componentes de 0,01% até menos de 0,50% aparecem em Traço, ao final. Componentes abaixo de 0,01% não são listados. Traço é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'
 JEWISH_PROXY_NOTE = 'No modelo 1, Judeu Sefardita — MENA & Europa usa 20 referências. Os modelos 2–5 usam 14: Turquia (8) e Bulgária (6), com Bulgária como suplemento opcional. O modelo 6 usa somente o núcleo turco (8), sem suplemento búlgaro. Os recortes de 8, 14, 20 e 36 medem sensibilidade às referências, sem limites de percentual ou confirmação genealógica. Ashkenazi permanece separado; nos modelos 5 e 6 usa uma referência.'
-LATAM_REFERENCE_NOTE = 'Os seis modelos usam somente referências indígenas brasileiras (20), Mbuti (10) para caçadores-coletores da África Central e Ju hoan North (5) para a África Austral. França aparece somente no modelo 4. O modelo 5 usa Itália 4, Alemanha 4, poloneses 1 e Ashkenazi 1. O modelo 6 usa sefarditas da Turquia (8) e Ashkenazi (1), sem imigrantes recentes. O painel não representa toda a diversidade indígena brasileira; os recortes não garantem percentuais desejados nem maior exatidão.'
+LATAM_REFERENCE_NOTE = 'Os seis modelos usam 20 referências indígenas brasileiras por genótipos e frequências publicadas de seis populações amazônicas adicionais (35 participantes), complementares e não equivalentes a novos genótipos completos. Mbuti (10) e Ju hoan North (5) permanecem. Os recortes não garantem percentuais desejados nem maior exatidão.'
 
 
 
@@ -181,7 +184,7 @@ def presets(catalog):
         source('Bantos Orientais',LATAM_EASTERN_BANTU_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Central',CENTRAL_HUNTER_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Austral',SOUTHERN_HUNTER_POPULATIONS,'Subsaariano'),
-        source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano'),
+        source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano',frequency_supplements=DEFAULT_AMAZON_FREQUENCIES),
         source('Norte da África',['Moroccan.HO'],mena),
         jewish_source(recent=True)]
     from copy import deepcopy
@@ -237,12 +240,14 @@ class Panel:
             self.z = {k:z[k] for k in z.files}
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
+        self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
+        self.manifest['amazon2020_frequency_supplement']=meta
         self.models = presets(self.catalog)
 
     def validate_sources(self, sources):
         if not 2<=len(sources)<=16:
             raise ValueError('Escolha entre 2 e 16 fontes para comparar.')
-        seen,labels = set(),set()
+        seen,labels,seen_freq = set(),set(),set()
         for s in sources:
             label = str(s.get('label','')).strip()
             if not label or len(label)>100 or label in labels:
@@ -263,6 +268,15 @@ class Panel:
             if (not isinstance(optional,list) or any(not isinstance(x,str) for x in optional) or len(optional)!=len(set(optional))
                     or not set(optional)<=set(pops) or set(optional)==set(pops)):
                 raise ValueError('Referências opcionais precisam pertencer à fonte e deixar uma população obrigatória.')
+            supplements=s.get('frequency_supplements',[])
+            if (not isinstance(supplements,list) or any(not isinstance(x,str) for x in supplements)
+                    or len(supplements)!=len(set(supplements))
+                    or not set(supplements)<=set(getattr(self,'published_catalog',{}))
+                    or seen_freq.intersection(supplements)):
+                raise ValueError('Frequências complementares inválidas ou duplicadas.')
+            if supplements and (s['section']!='Indígena americano' or not set(pops)<=set(NATIVE_AMERICAN_POPULATIONS)):
+                raise ValueError('As frequências amazônicas exigem uma fonte indígena brasileira baseada em genótipos.')
+            seen_freq.update(supplements)
             seen.update(pops)
         # A sampled subset and its parent are alternative views of the same
         # participants, never independent cohorts, including across sources.
@@ -295,13 +309,20 @@ class Panel:
             a = np.where(use,counts,0).sum(axis=1)
             n = np.where(use,called,0).sum(axis=1)
             total = sum(self.catalog_by_id[x]['n'] for x in s['populations'])
-            p.append((a+0.5)/(2*n+1))
+            supplements=s.get('frequency_supplements',[])
+            p.append(mix_published_frequencies(a,n,getattr(self,'published_frequencies',{}),supplements))
             # Supplemental arrays cannot veto the markers measured by the
             # required populations. Their missing calls contribute no alleles.
             cov.append(called[:,~optional].sum(axis=1)/population_n[~optional].sum())
             manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']],
                 coverage_populations=[x for x in s['populations'] if x not in s.get('optional_populations',[])],
                 frequency_estimator='observed individual counts; (A1 + 0.5) / (2 * called + 1)'))
+            if supplements:
+                manifest[-1].update(
+                    published_frequency_details=[self.published_catalog[x] for x in supplements],
+                    published_frequency_participants=sum(self.published_catalog[x]['n'] for x in supplements),
+                    frequency_estimator='Observed counts plus optional published AF; 2 effective allele-weight units per measured cohort, not observed counts',
+                    effective_allele_weight_per_cohort=EFFECTIVE_ALLELE_WEIGHT)
         return np.stack(p,1),np.stack(cov,1),manifest
 
     def reference_metrics(self, sources, ids, coverage=.8):
@@ -321,6 +342,12 @@ class Panel:
                 populations=[dict(id=x,n=int(sizes[j]),required=not bool(optional[j]),
                     covered_snps=int((rate[:,j]>=coverage).sum()),
                     coverage_percent=float(100*(rate[:,j]>=coverage).mean())) for j,x in enumerate(s['populations'])]))
+            supplements=s.get('frequency_supplements',[])
+            if supplements:
+                result[-1]['published_frequency_participants']=sum(self.published_catalog[x]['n'] for x in supplements)
+                result[-1]['published_frequency_populations']=[dict(id=x,n=self.published_catalog[x]['n'],
+                    matched_fitted_snps=int(np.isfinite(self.published_frequencies[x][ids]).sum())) for x in supplements]
+                result[-1]['published_frequency_matched_fitted_snps']=int(np.any([np.isfinite(self.published_frequencies[x][ids]) for x in supplements],axis=0).sum())
         return result
 
 def unpack_raw(data: bytes, filename: str):
@@ -614,6 +641,8 @@ def reference_description(row, result,language='pt'):
     text=translate('Indígenas Brasileiros',language) if brazil_native else ', '.join(names[:4])
     if not brazil_native and len(names)>4:
         text+=f' e mais {len(names)-4} populações'
+    if detail.get('published_frequency_details'):
+        text+=' · '+translate('Frequências amazônicas complementares',language)
     if detail['label']==IBERIAN_CANARY_LABEL and all(p.startswith('Canary2018_') for p in detail['populations']):
         text=translate(IBERIAN_ATLANTIC_PARTIAL_NOTE,language)+' · '+text
     if detail['label']=='Península Itálica & Mediterrâneo':

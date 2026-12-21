@@ -1,0 +1,101 @@
+{
+  "source": "Ribeiro-dos-Santos et al. (2020), Exome Sequencing of Native Populations From the Amazon Reveals Patterns on the Peopling of South America",
+  "doi": "10.3389/fgene.2020.548507",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "source_url": "https://doi.org/10.3389/fgene.2020.548507.s012",
+  "source_file_url": "https://ndownloader.figshare.com/files/25313894",
+  "source_md5": "4b2e9e33c6b17dd9c9f82e1de3093cf5",
+  "source_sha256": "57d0686e23b9f1370cd60b486548e610ee4e34f66db48d40bf37e68eadf63d28",
+  "parent_panel_sha256": "0e59c061ee5c728b8c39a14b00165162f5e90c75c1f652a8643c8367f8df2536",
+  "table_sha256": "ffcd08ca9125fe62b329dd1713a27fe235c48bb420755ba01c10f0627eb09a90",
+  "build": "GRCh37",
+  "matched_loci": 1093,
+  "discarded_duplicate_loci": 0,
+  "analysis": "Published rounded per-cohort allele frequencies aligned by rsID, chromosome, position and exact allele pair; A1 orientation. Absent values are missing, not zero. No individual genotypes or allele-call denominators are available.",
+  "estimator": "Optional regularization: 2 effective allele-weight units per measured cohort at that locus. This is model weight, NOT a called allele count; mandatory count-based coverage unchanged.",
+  "cohorts": [
+    {
+      "id": "Amazon2020_AKW",
+      "label": "Asurini do Koatinemo",
+      "code": "AKW",
+      "region": "Indígena americano",
+      "n": 5,
+      "reference_type": "published_frequency",
+      "matched_loci": 1093,
+      "default_enabled": true
+    },
+    {
+      "id": "Amazon2020_ARA",
+      "label": "Arara / Arara do Iriri",
+      "code": "ARA",
+      "region": "Indígena americano",
+      "n": 6,
+      "reference_type": "published_frequency",
+      "matched_loci": 826,
+      "default_enabled": true
+    },
+    {
+      "id": "Amazon2020_ARW",
+      "label": "Araweté",
+      "code": "ARW",
+      "region": "Indígena americano",
+      "n": 6,
+      "reference_type": "published_frequency",
+      "matched_loci": 1092,
+      "default_enabled": true
+    },
+    {
+      "id": "Amazon2020_AST",
+      "label": "Asurini do Trocará",
+      "code": "AST",
+      "region": "Indígena americano",
+      "n": 16,
+      "reference_type": "published_frequency",
+      "matched_loci": 1093,
+      "default_enabled": false
+    },
+    {
+      "id": "Amazon2020_AWA",
+      "label": "Awá-Guajá",
+      "code": "AWA",
+      "region": "Indígena americano",
+      "n": 7,
+      "reference_type": "published_frequency",
+      "matched_loci": 1052,
+      "default_enabled": false
+    },
+    {
+      "id": "Amazon2020_KAY",
+      "label": "Kayapó / Xikrin",
+      "code": "KAY",
+      "region": "Indígena americano",
+      "n": 8,
+      "reference_type": "published_frequency",
+      "matched_loci": 1093,
+      "default_enabled": true
+    },
+    {
+      "id": "Amazon2020_WPI",
+      "label": "Wajãpi",
+      "code": "WPI",
+      "region": "Indígena americano",
+      "n": 5,
+      "reference_type": "published_frequency",
+      "matched_loci": 1052,
+      "default_enabled": true
+    },
+    {
+      "id": "Amazon2020_ZOE",
+      "label": "Zo’é",
+      "code": "ZOE",
+      "region": "Indígena americano",
+      "n": 5,
+      "reference_type": "published_frequency",
+      "matched_loci": 1052,
+      "default_enabled": true
+    }
+  ],
+  "screening_source": "https://github.com/andremrsantos/paper-sa-population/blob/master/data/admixed.txt",
+  "screening_note": "Study analysis list flags 2 individuals in AST and 2 in AWA. The public AF table is aggregated; these two cohorts are catalogued but not automatically selected."
+}

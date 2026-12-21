@@ -6,6 +6,7 @@ def expected_reference_revision(sources):
     for src in result:
         if src['label']=='Indígenas Americanos':
             src['populations']=['Surui.HO','Karitiana.HO']
+            src['frequency_supplements']=['Amazon2020_'+code for code in ('AKW','ARA','ARW','KAY','WPI','ZOE')]
         elif src['label']=='Caçadores-coletores da África Central':
             src['populations']=['Mbuti.HO']
         elif src['label']=='Caçadores-coletores da África Austral':

@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
+from ancestralidade import NATIVE_AMERICAN_POPULATIONS
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
@@ -199,6 +200,14 @@ def app():
                             if s['populations'] != previous_populations:
                                 s.pop('optional_populations',None)
                             st.caption(t('{v0} populações · {v1} referências', v0=f"{len(s['populations'])}", v1=f"{sum((panel.catalog_by_id[p]['n'] for p in s['populations']))}"))
+                            if s['section']=='Indígena americano' and s['populations'] and set(s['populations'])<=set(NATIVE_AMERICAN_POPULATIONS):
+                                choices=st.multiselect(t('Frequências publicadas (complementares)'), list(panel.published_catalog),
+                                    default=s.get('frequency_supplements',[]), key=f'e{epoch}_s{i}_amazon',
+                                    format_func=lambda p: panel.published_catalog[p]['label']+(' · '+t('Experimental') if not panel.published_catalog[p]['default_enabled'] else ''),
+                                    help=t('Somente para SNPs publicados; não são genótipos individuais.'))
+                                if choices:s['frequency_supplements']=choices
+                                else:s.pop('frequency_supplements',None)
+                            else:s.pop('frequency_supplements',None)
                             if st.button(t('Remover fonte'), key=f'e{epoch}_s{i}_remove'):
                                 replace_sources(sources[:i] + sources[i + 1:])
                                 st.rerun()
@@ -354,6 +363,10 @@ def app():
                             t('Indivíduos medidos por SNP (mediana)'):m['called_individuals_median'],
                             t('Indivíduos medidos por SNP (máximo)'):m['called_individuals_max']}
                             for m in result['qc'].get('reference_metrics',[])]),hide_index=True,width='stretch')
+                        for m in result['qc'].get('reference_metrics',[]):
+                            if m.get('published_frequency_populations'):
+                                st.caption(t('Frequências amazônicas complementares')+ f" · {m['published_frequency_matched_fitted_snps']} SNPs")
+
                         c1, c2 = st.columns(2)
                         c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')
                         c2.download_button(t('Baixar resultado JSON'), downloads['resultado.json'], 'resultado.json', 'application/json')
@@ -544,6 +557,13 @@ def app():
             if query:
                 frame = frame[frame.label.str.contains(query, case=False, regex=False) | frame.id.str.contains(query, case=False, regex=False)]
             st.dataframe(frame.assign(label=t(frame.label.map(t)), region=frame.region.map(t)).rename(columns={'label': t('População'), 'id': t('ID do painel'), 'region': t('Categoria'), 'n': t('Amostras')}), hide_index=True, width='stretch')
+            if region in ('Todas','Indígena americano'):
+                st.subheader(t('Frequências publicadas (complementares)'))
+                st.caption(t('Somente para SNPs publicados; não são genótipos individuais.'))
+                af=pd.DataFrame([{'População':c['label'],'Amostras':c['n'],'SNPs':c['matched_loci'],'Padrão':c['default_enabled']} for c in panel.published_catalog.values()])
+                if query:af=af[af['População'].str.contains(query,case=False,regex=False)]
+                st.dataframe(af.rename(columns={k:t(k) for k in af.columns}),hide_index=True,width='stretch')
+                st.markdown('[Ribeiro-dos-Santos et al. (2020)](https://doi.org/10.3389/fgene.2020.548507) · CC BY 4.0')
             st.caption(t('O catálogo agora inclui referências de Angola e Moçambique e 416 canários modernos. Açores e Ghana continuam ausentes; Kongo continua com um indivíduo. Os tamanhos amostrais e a cobertura de SNPs são mostrados nas fontes e nos resultados.'))
     with about_tab:
         with st.container(border=True, key='ya_method'):
