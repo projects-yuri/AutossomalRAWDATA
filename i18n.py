@@ -428,3 +428,26 @@ MESSAGES.update({'Trace': {'pt': 'Traço', 'en': 'Trace', 'es': 'Trace'}, 'Há s
 MESSAGES['Componentes de 0,01% até menos de 0,50% aparecem em Traço, ao final. Componentes abaixo de 0,01% não são listados. Traço é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.']=MESSAGES['Componentes de 0,01% até menos de 0,50% aparecem em Trace, ao final. Componentes abaixo de 0,01% não são listados. Trace é uma organização visual, não uma medida de confiança. Valores integrais e categorias de origem permanecem no JSON, sem renormalização.'].copy()
 
 MESSAGES['Subsaariano']['pt']='África Subsaariana'
+
+# Labels introduced by the presentation-only redesign.
+MESSAGES.update({
+ 'Análise de ancestralidade': {'en':'Ancestry analysis','es':'Análisis de ascendencia'},
+ 'Fontes do modelo': {'en':'Model sources','es':'Fuentes del modelo'},
+ 'Configuração avançada': {'en':'Advanced configuration','es':'Configuración avanzada'},
+ 'Detalhes e qualidade': {'en':'Details and quality','es':'Detalles y calidad'},
+ 'Comparações de referência': {'en':'Reference comparisons','es':'Comparaciones de referencia'},
+ 'Sobre o modelo selecionado': {'en':'About the selected model','es':'Sobre el modelo seleccionado'},
+})
+
+MESSAGES.update({
+ 'Modelos': {'en':'Models','es':'Modelos'},
+ 'Modelo de análise': {'en':'Analysis model','es':'Modelo de análisis'},
+ 'Personalizar modelo': {'en':'Customize model','es':'Personalizar modelo'},
+ 'Gere seu relatório': {'en':'Generate your report','es':'Genera tu informe'},
+ 'Para personalizar as fontes e parâmetros, abra a aba Modelos.': {'en':'To customize sources and parameters, open the Models tab.','es':'Para personalizar las fuentes y parámetros, abre la pestaña Modelos.'},
+})
+
+MESSAGES.update({
+ 'A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.': {'en':'Selection applies the model immediately. Edit sources in the Models tab; Load model restores the preset.','es':'La selección aplica el modelo inmediatamente. Edita las fuentes en la pestaña Modelos; Cargar modelo restaura el valor predeterminado.'},
+ 'Resultados exploratórios, não confirmação de origem familiar.': {'en':'Exploratory results, not confirmation of family origins.','es':'Resultados exploratorios, no confirmación del origen familiar.'},
+})

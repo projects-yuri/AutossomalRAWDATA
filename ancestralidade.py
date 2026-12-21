@@ -13,16 +13,11 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
+from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR
 
 VERSION = '1.30.1'
-BRAND_PURPLE = '#7C3AED'
 MAX_RAW_BYTES = 40_000_000
-SECTIONS = {
- 'Europeu':'#096d93', 'Subsaariano':'#a50f59',
- 'Indígena americano':'#bf4b19', 'Ásia Ocidental e Norte da África':'#8060ab',
- 'Ásia Oriental':'#278b7c', 'Ásia Central e Sul':'#b58a2c',
- 'Oceania':'#5f72b4', 'Outras referências':'#5b6776',
-}
+SECTIONS = REPORT_COLORS.copy()
 
 def source(label, pops, section, optional_populations=None):
     result = dict(label=label, populations=list(pops), section=section)
@@ -647,7 +642,7 @@ def report_sections(result):
     small=[r for r in result['rows'] if r['percent']<TRACE_THRESHOLD]
     visible=sorted((r for r in small if r['percent']>=DISPLAY_THRESHOLD),key=lambda r:-r['percent'])
     if visible:
-        sections.append(('Trace','#697386',visible,sum(r['percent'] for r in small)))
+        sections.append(('Trace',TRACE_COLOR,visible,sum(r['percent'] for r in small)))
     return sections
 
 

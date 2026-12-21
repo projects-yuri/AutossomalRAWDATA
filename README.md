@@ -4,6 +4,14 @@ Na versão 1.24.1, o resultado inclui abaixo do nome, **em negrito no aplicativo
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Interface 2.0 — atualização visual
+
+O aplicativo tem uma navegação reorganizada, identidade violeta, barra lateral em azul noturno e painéis claros. A aba **Analisar DNA** concentra o fluxo de análise; **Modelos** reúne o editor de fontes, a importação/exportação de modelos e os parâmetros avançados. O catálogo e a metodologia permanecem separados. Os detalhes de qualidade, haplogrupos e comparações continuam disponíveis depois do relatório.
+
+A interface e a paleta estão em `interface.py` e `.streamlit/config.toml`. O relatório HTML e PNG mantém a estrutura simples original, com fundo branco, faixas continentais, pontos coloridos, percentuais à direita e os haplogrupos abaixo do nome. Os downloads continuam sem as linhas de referências. A paleta assegura contraste mínimo de 4,5:1 nas faixas com texto branco.
+
+A revisão é exclusivamente visual: a versão do modelo científico continua 1.30.1; os seis modelos, a matriz de referências, os genótipos, os algoritmos, os limiares de Traço e as regras de cálculo permanecem os mesmos.
+
 ## Publicar no Streamlit Community Cloud
 
 Abra [Streamlit Community Cloud](https://share.streamlit.io/), crie um aplicativo e use:
@@ -21,8 +29,8 @@ As dependências estão em `requirements.txt`, o tema em `.streamlit/config.toml
 
 1. Envie seu RAW na barra lateral ou clique em **Carregar demonstração**.
 2. Confirme **GRCh37 / build 37** e escreva o nome do relatório.
-3. Escolha um modelo pronto; a seleção é aplicada imediatamente. **Carregar modelo** restaura o padrão selecionado. Expanda as fontes para editar suas populações.
-4. Opcionalmente, use **Escolher uma população conhecida** para substituir uma fonte ou adicionar outra.
+3. Escolha um modelo pronto; a seleção é aplicada imediatamente. **Carregar modelo** restaura o padrão selecionado. Na aba **Modelos**, expanda as fontes para editar suas populações.
+4. Opcionalmente, na aba **Modelos → Configuração avançada**, use **Escolher uma população conhecida** para substituir uma fonte ou adicionar outra.
 5. Clique em **Analisar DNA**. Baixe a imagem PNG, o relatório HTML ou o ZIP completo.
 
 O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmetros. Uma mesma população não pode ser usada em duas fontes. Adicionar/substituir uma população conhecida transfere essa referência entre as fontes, sem fixar percentuais. Fontes removidas redistribuem seus pesos entre as que permanecerem.
