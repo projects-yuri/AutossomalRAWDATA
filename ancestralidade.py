@@ -1,4 +1,4 @@
-"""yAdmixture 1.33.2: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.34.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -15,9 +15,10 @@ from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
+from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.33.2'
+VERSION = '1.34.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -186,7 +187,7 @@ def presets(catalog):
         source('Caçadores-coletores da África Central',CENTRAL_HUNTER_POPULATIONS,'Subsaariano'),
         source('Caçadores-coletores da África Austral',SOUTHERN_HUNTER_POPULATIONS,'Subsaariano'),
         source('Indígenas Americanos',NATIVE_AMERICAN_POPULATIONS,'Indígena americano',frequency_supplements=DEFAULT_AMAZON_FREQUENCIES),
-        source('Norte da África',['Moroccan.HO'],mena),
+        source('Norte da África',NORTH_AFRICAN_POPULATIONS,mena,optional_populations=CONTROLLED_NORTH_AFRICAN),
         jewish_source(recent=True)]
     from copy import deepcopy
     without=[deepcopy(src) for src in latin if src['label'] not in IMMIGRANT_SOURCE_LABELS]
@@ -239,6 +240,7 @@ class Panel:
             raise ValueError('O painel foi alterado ou está incompleto. Reextraia o pacote original.')
         with np.load(path,allow_pickle=False) as z:
             self.z = {k:z[k] for k in z.files}
+        load_north_africa(self.folder,self.z,self.catalog,self.manifest)
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])

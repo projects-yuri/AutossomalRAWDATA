@@ -78,7 +78,7 @@ class FranceReleaseTests(unittest.TestCase):
         self.assertEqual(p.catalog_by_id[ASH_OMISSION_POPULATION]['subset_of'],ASH_POPULATION)
         self.assertTrue(np.all(p.z['called'][:,j]<=p.z['called'][:,i]))
         self.assertTrue(np.all(p.z['ac'][:,j]<=p.z['ac'][:,i]))
-        data={k:v.copy() for k,v in p.z.items()}
+        data=dict(np.load(p.folder/'painel_contagens.npz',allow_pickle=False))
         for key in ['ac','called']:data[key]=np.ascontiguousarray(np.delete(data[key],[j]+[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']],axis=1))
         data['populations']=np.delete(data['populations'],[j]+[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']])
         content=io.BytesIO();np.savez_compressed(content,**data)

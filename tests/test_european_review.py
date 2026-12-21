@@ -69,7 +69,7 @@ class EuropeanReviewTests(unittest.TestCase):
             p.validate_sources(src)
 
     def test_historical_panel_is_reconstructed_byte_for_byte_without_new_subset(self):
-        p=self.panel;data={k:v.copy() for k,v in p.z.items()}
+        p=self.panel;data=dict(np.load(p.folder/'painel_contagens.npz',allow_pickle=False))
         child=p.index['Tuscany_Controlled8.DG']
         omission=p.index['Jew_Ashkenazi_Omit06.HO']
         extra=[p.index[c['id']] for c in p.manifest['restricted_subsets']['cohorts']]

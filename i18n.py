@@ -492,3 +492,9 @@ MESSAGES.update({
  'Marroquinos': {'en':'Moroccans','es':'Marroquíes'},
  'Bretanha francesa': {'en':'French Brittany','es':'Bretaña francesa'},
 })
+
+# Display labels only; preserve stable canonical model and audit keys.
+MESSAGES['Judeu Sefardita — MENA & Europa']={'pt':'Judeus Sefarditas','en':'Sephardic Jewish','es':'Judíos sefardíes'}
+MESSAGES['Europeu']={'pt':'Europa','en':'European','es':'Europeo'}
+MESSAGES['Mozabite']={'pt':'Mozabitas','en':'Mozabite','es':'Mozabitas'}
+MESSAGES['Algerian']={'pt':'Argelinos','en':'Algerian','es':'Argelinos'}

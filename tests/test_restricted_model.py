@@ -30,7 +30,7 @@ class RestrictedModelTests(unittest.TestCase):
    self.assertTrue(np.all(p.z['ac'][:,j]<=p.z['ac'][:,k]));self.assertTrue(np.all(p.z['called'][:,j]<=p.z['called'][:,k]))
    self.assertTrue(np.all(2*p.z['called'][:,j]-p.z['ac'][:,j]<=2*p.z['called'][:,k]-p.z['ac'][:,k]))
    self.assertTrue(np.all(p.z['called'][:,j]<=cohort['n']))
-  data={k:v.copy() for k,v in p.z.items()}
+  data=dict(np.load(p.folder/'painel_contagens.npz',allow_pickle=False))
   for key in ['ac','called']:data[key]=np.ascontiguousarray(np.delete(data[key],columns,axis=1))
   data['populations']=np.delete(data['populations'],columns)
   output=io.BytesIO();np.savez_compressed(output,**data)

@@ -247,14 +247,14 @@ def _brazil_reference_candidate(sources):
     return updated
 
 
-def refresh_latam_sources(panel, sources, previous_version=None):
+def _refresh_previous_sources(panel, sources, previous_version=None):
     """Upgrade recognized preset native pools; preserve custom population edits."""
     from ancestralidade import (NATIVE_AMERICAN_POPULATIONS, SENEGAMBIA_LABEL,
         SENEGAMBIA_POPULATIONS, IBERIAN_PENINSULAR_LABEL, source)
     from ancestralidade import BRAZIL_NATIVE_JEWISH_CONTROLLED
     signature=lambda items:{s['label']:s for s in items}
     # v1.32.0 onward: presentation and post-fit comparisons only.
-    if previous_version in ("1.32.0", "1.33.0", "1.33.1"):
+    if previous_version in ("1.32.0", "1.33.0", "1.33.1", "1.33.2"):
         return deepcopy(sources)
     # The interface 2.1 recipes were unchanged from scientific v1.29.0.
     # Upgrade only exact former defaults; current-version custom configs
@@ -283,6 +283,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     for src in updated:
         if src['label']=='Norte da África' and set(src['populations'])==set(NORTH_AFRICAN_EXPANDED_POPULATIONS):
             src['populations']=['Moroccan.HO']
+            src.pop('optional_populations',None)
         if src['label']==SENEGAMBIA_LABEL and src['populations']==['Mandenka.HO']:
             src['populations']=[MANDENKA_SUBSET]
     labels={s['label'] for s in updated}
@@ -321,6 +322,28 @@ def refresh_latam_sources(panel, sources, previous_version=None):
             if signature(candidate)==signature(recipe):
                 return deepcopy(recipe)
     return _upgrade_france_presets(panel,updated,previous_version)
+
+
+
+def refresh_latam_sources(panel, sources, previous_version=None):
+    """Migrate exact legacy presets to the controlled North African pool.
+    A deliberately customized earlier model remains a valid comparison.
+    """
+    from copy import copy
+    if previous_version==VERSION:
+        return _refresh_previous_sources(panel,sources,previous_version)
+    path=panel.folder/'modelo_v1332_historico.json'
+    if not path.exists():
+        return _refresh_previous_sources(panel,sources,previous_version)
+    prior=json.loads(path.read_text())['models']
+    legacy=copy(panel);legacy.models=prior
+    # Normalize using the old recipes before matching the new exact defaults.
+    normalized=_refresh_previous_sources(legacy,sources,previous_version)
+    signature=lambda items:{s['label']:s for s in items}
+    for name,recipe in prior.items():
+        if signature(normalized)==signature(recipe):
+            return deepcopy(panel.models[name])
+    return normalized
 
 
 def migrate_preset_sources(panel,sources,preset,previous_version):

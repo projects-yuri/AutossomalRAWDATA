@@ -11,4 +11,7 @@ def expected_reference_revision(sources):
             src['populations']=['Mbuti.HO']
         elif src['label']=='Caçadores-coletores da África Austral':
             src['populations']=['Ju_hoan_North.HO']
+        elif src['label']=='Norte da África':
+            src['populations']=['Moroccan.HO','Mozabite_Controlled3.HO','Algerian_Controlled3.HO']
+            src['optional_populations']=['Mozabite_Controlled3.HO','Algerian_Controlled3.HO']
     return result

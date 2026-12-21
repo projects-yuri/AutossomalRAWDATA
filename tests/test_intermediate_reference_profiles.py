@@ -16,9 +16,9 @@ class IntermediateReferenceProfileTests(unittest.TestCase):
    g={s['label']:s for s in sources};p.validate_sources(sources)
    jpops=['Turkish_Jew.HO'] if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else SEPHARDIC_INTERMEDIATE_POPULATIONS if name==BRAZIL_NO_RECENT else SEPHARDIC_RECENT_POPULATIONS
    self.assertEqual(g[SEPHARDIC_MENA_EUROPE_LABEL]['populations'],jpops)
-   self.assertEqual(g['Norte da África']['populations'],['Moroccan.HO'])
+   self.assertEqual(g['Norte da África']['populations'],['Moroccan.HO','Mozabite_Controlled3.HO','Algerian_Controlled3.HO'])
    previous=deepcopy(sources)
-   next(s for s in previous if s['label']=='Norte da África')['populations']=NORTH_AFRICAN_EXPANDED_POPULATIONS.copy()
+   north=next(s for s in previous if s['label']=='Norte da África');north['populations']=NORTH_AFRICAN_EXPANDED_POPULATIONS.copy();north.pop('optional_populations',None)
    self.assertEqual(validate_config(p,dict(sources=previous))['sources'],sources)
    self.assertEqual(g['Senegâmbia & Mandingas']['populations'],[MANDENKA_SUBSET])
    self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in jpops),8 if name=='Brasil - Sem Imigrantes & Indigena/Judeu Controlado' else 20 if name==BRAZIL_NO_RECENT else 14)
@@ -42,7 +42,7 @@ class IntermediateReferenceProfileTests(unittest.TestCase):
   for name,src in p.models.items():
    self.assertEqual(validate_config(p,dict(sources=src))['sources'],src)
    if name in old:self.assertEqual(validate_config(p,dict(sources=old[name]))['sources'],src)
-  custom=deepcopy(p.models[BRAZIL_NO_RECENT]);next(s for s in custom if s['label']=='Norte da África')['populations']=['Mozabite.HO']
+  custom=deepcopy(p.models[BRAZIL_NO_RECENT]);north=next(s for s in custom if s['label']=='Norte da África');north['populations']=['Mozabite.HO'];north.pop('optional_populations',None)
   self.assertEqual(validate_config(p,dict(sources=custom))['sources'],custom)
  def test_intermediate_diagnostics_include_compact_broad_and_original_cohort(self):
   p=self.panel;src=p.models[BRAZIL_NO_RECENT];saved=deepcopy(src)

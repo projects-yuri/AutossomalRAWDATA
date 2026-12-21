@@ -1208,3 +1208,25 @@ A legenda de cores e explicação do índice não aparecem mais no rodapé do
 relatório ao vivo, PNG ou HTML; a explicação metodológica fica documentada
 neste README e os dados de auditoria permanecem no resultado JSON.
 A hierarquia, cores, referências e percentuais continuam inalterados.
+
+### v1.34.0 — Norte da África controlado e nomes simplificados
+
+Todos os seis presets passam a usar Moroccan.HO (10), mais as subamostras
+Mozabite_Controlled3.HO (3 de 21) e Algerian_Controlled3.HO (3 de 7).
+A origem é o BED HO v66 anteriormente fornecido pelo usuário, com SHA-256
+validado antes da recontagem. A seleção fixa ordena hashes de identificadores
+normalizados com uma semente predeterminada, sem dados de pessoas analisadas.
+Mozabite não pode ser combinado com sua população original. Algerian é uma
+subamostra da população de sete; a população completa não foi adicionada.
+Nenhum genótipo individual ou identificador é exportado, apenas as contagens
+agregadas. O arquivo base permanece idêntico; a extensão de contagens traz
+seu próprio hash. Os dois complementos só entram em SNPs com cobertura
+suficiente; Moroccan continua determinando a cobertura obrigatória. Isso
+limita a influência nominal, mas não garante que a atribuição de ancestralidade
+ou sobreposição com outras referências seja menor. Não houve ajuste para
+percentuais-alvo.
+
+Rótulos visuais: Judeus Sefarditas / Sephardic Jewish / Judíos sefardíes;
+Europa em português. Os identificadores internos e JSON de auditoria
+permanecem estáveis para compatibilidade. Modelos anteriores exatamente iguais
+aos padrões migram; configurações customizadas permanecem disponíveis.
