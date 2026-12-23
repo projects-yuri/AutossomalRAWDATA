@@ -10,6 +10,7 @@ CONE_SUL_COLONIAL = 'Cone Sul — Modelo Colonial Padrão'
 CONE_SUL_NATIVE_LABEL = 'Indígenas do Cone Sul'
 CONE_SUL_IBERIAN_LABEL = 'Península Ibérica — Espanha'
 CONE_SUL_INSULAR_LABEL = 'Ibérico Insular'
+INSULAR_POPULATIONS = ('IBS_CanaryIslands.HO','Spanish_Baleares.HO','Spanish_Menorca.HO')
 CONE_SUL_NATIVE = ['ConeSul_Chile_Precolonial', 'ConeSul_Argentina_Precolonial', 'ConeSul_Uruguay_Precolonial']
 CONE_SUL_NOTE = ('Modelo colonial experimental: referências indígenas pré-coloniais do Chile, Argentina e Uruguai; '
     'o Uruguai tem apenas um indivíduo independente de baixa cobertura, usado quando medido e sem classificação de similaridade. '
@@ -26,7 +27,7 @@ def colonial_sources(source):
     afr='Subsaariano'
     return [
         source(CONE_SUL_IBERIAN_LABEL,['IberiaV66_Spanish','Spanish_Andalucia.HO','Spanish_Galicia.HO'],'Europeu'),
-        source(CONE_SUL_INSULAR_LABEL,['IBS_CanaryIslands.HO','Spanish_Baleares.HO','Spanish_Menorca.HO'],'Europeu'),
+        source(CONE_SUL_INSULAR_LABEL,INSULAR_POPULATIONS,'Europeu'),
         source('Golfo da Guiné',['ConeSul_Yoruba5','ConeSul_Esan3'],afr),
         source('Senegâmbia & Mandingas',['ConeSul_Mandenka3'],afr),
         source('Bantos Ocidentais',['Kongo.DG','Semo2019_Ganguela'],afr),

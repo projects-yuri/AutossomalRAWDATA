@@ -1,3 +1,4 @@
+from _reference_revision_expectations import expected_iberian_split
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -14,7 +15,7 @@ def test_upgrade_changes_modern_only_and_preserves_custom():
     old=json.loads((p.folder/'modelo_v1370_historico.json').read_text())['models']
     for name,previous in old.items():
         new=p.models[name]
-        if name!=CONE_SUL_MODERN:assert previous==new
+        if name!=CONE_SUL_MODERN:assert expected_iberian_split(previous)==new
         else:
             expected=deepcopy(previous)
             expected=[s for s in expected if s['label']!='França']

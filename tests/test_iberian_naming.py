@@ -21,7 +21,7 @@ class IberianNamingTests(unittest.TestCase):
         old_f,old_c,old_m=p.frequencies(old);new_f,new_c,new_m=p.frequencies(current)
         np.testing.assert_array_equal(old_f,new_f);np.testing.assert_array_equal(old_c,new_c)
         self.assertEqual([x['n'] for x in old_m],[x['n'] for x in new_m])
-        split=regional_iberian_sources(p.catalog)+deepcopy(current[1:])
+        split=regional_iberian_sources(p.catalog)+deepcopy(current[2:])
         before=deepcopy(split)
         self.assertEqual(refresh_latam_sources(p,split),current)
         self.assertEqual(split,before)
@@ -32,7 +32,7 @@ class IberianNamingTests(unittest.TestCase):
         self.assertEqual(src['label'],'Península Ibérica')
         self.assertEqual(IBERIAN_ATLANTIC_LABEL,'Ibéricos Atlânticos — Açores & Madeira')
         manifest=p.frequencies(p.models[BRAZIL_NO_RECENT])[2]
-        row=dict(source=src['label'],section='Europeu',percent=100,reference_n=220,populations=src['populations'])
+        row=dict(source=src['label'],section='Europeu',percent=100,reference_n=189,populations=src['populations'])
         r=dict(name='Example',rows=[row],warnings=[],qc=dict(n_snps=15000,n_chromosomes=22),reference_manifest=manifest,unavailable_references=[])
         for lang in ['pt','en','es']:
             page=html.unescape(render_html(r,lang))

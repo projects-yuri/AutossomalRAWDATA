@@ -1,3 +1,4 @@
+from _reference_revision_expectations import expected_iberian_split
 from copy import deepcopy
 from pathlib import Path
 import hashlib,json,unittest
@@ -24,7 +25,7 @@ class AmazonFrequencySupplementTests(unittest.TestCase):
    north=next(s for s in expected if s['label']=='Norte da África')
    north.update(populations=['Moroccan.HO','Mozabite_Controlled3.HO','Algerian_Controlled3.HO'],optional_populations=['Mozabite_Controlled3.HO','Algerian_Controlled3.HO'])
    next(s for s in expected if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-   self.assertEqual(expected,new)
+   self.assertEqual(expected_iberian_split(expected),new)
    self.assertEqual(validate_config(p,dict(version='1.31.0',sources=old))['sources'],new)
    self.assertEqual(validate_config(p,dict(version=VERSION,sources=old))['sources'],old)
    c=validate_config(p,dict(version=VERSION,sources=new))
@@ -32,7 +33,7 @@ class AmazonFrequencySupplementTests(unittest.TestCase):
    native_baseline=deepcopy(old)
    next(s for s in native_baseline if s['label']=='Norte da África').update(north)
    next(s for s in native_baseline if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-   oldP,oldcov,_=p.frequencies(native_baseline)
+   oldP,oldcov,_=p.frequencies(expected_iberian_split(native_baseline))
    newP,newcov,m=p.frequencies(new)
    np.testing.assert_array_equal(oldcov,newcov)
    j=next(i for i,x in enumerate(new) if x['label']=='Indígenas Americanos')

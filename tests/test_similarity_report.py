@@ -92,8 +92,10 @@ class SimilarityTests(unittest.TestCase):
         self.assertEqual(s,original);self.assertEqual(r['config']['sources'],original)
         self.assertAlmostEqual(sum(x['percent'] for x in r['rows']),100,places=7)
         groups=r['similarity']['sources']
-        self.assertEqual(groups['Península Ibérica']['status'],'pending_subregions')
-        self.assertEqual(groups['Península Ibérica']['candidates'],[dict(label='Península Ibérica',tier='neutral')])
+        self.assertEqual(groups['Península Ibérica']['status'],'ranked')
+        regions={c['label'] for c in groups['Península Ibérica']['candidates']}
+        self.assertTrue({'Andaluzia','Galícia','Aragão','País Basco'}<=regions)
+        self.assertEqual({c['label'] for c in groups['Insular Ibérico']['candidates']},{'Canárias','Baleares','Menorca'})
         italy=groups['Península Itálica & Mediterrâneo']['candidates']
         self.assertEqual({c['label'] for c in italy},{'Norte da Itália','Sicília','Calábria','Campânia'})
         guinea=groups['Golfo da Guiné']

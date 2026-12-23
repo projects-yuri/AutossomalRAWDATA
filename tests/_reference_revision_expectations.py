@@ -16,4 +16,15 @@ def expected_reference_revision(sources):
         elif src['label']=='Norte da África':
             src['populations']=['Moroccan.HO','Mozabite_Controlled3.HO','Algerian_Controlled3.HO']
             src['optional_populations']=['Mozabite_Controlled3.HO','Algerian_Controlled3.HO']
+    return expected_iberian_split(result)
+
+
+def expected_iberian_split(recipe):
+    result=deepcopy(recipe)
+    if result[0]['label']=='Península Ibérica':
+        islands={'Spanish_Baleares.HO','Spanish_Baleares.DG','Spanish_Mallorca.HO',
+                 'Spanish_Menorca.HO','Spanish_Eivissa.HO'}
+        result[0]['populations']=[k for k in result[0]['populations'] if k not in islands]
+        result.insert(1,dict(label='Insular Ibérico',section='Europeu',
+            populations=['IBS_CanaryIslands.HO','Spanish_Baleares.HO','Spanish_Menorca.HO']))
     return result

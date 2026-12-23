@@ -7,6 +7,9 @@ other source frequencies are fixed. Only the named source is substituted.
 import hashlib
 import numpy as np
 
+from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
+from cone_sul import CONE_SUL_IBERIAN_LABEL
+
 MIN_COMMON_SNPS = 200
 MIN_EFFECTIVE_SNPS = 50.0
 MIN_REFERENCE_N = 2
@@ -17,7 +20,6 @@ NOTE = 'Semelhança relativa às referências comparadas; não é percentual de 
 NO_SUPPORT = 'Dados insuficientes para comparar'
 IBERIAN = 'Península Ibérica'
 ITALIAN = 'Península Itálica & Mediterrâneo'
-from cone_sul import CONE_SUL_IBERIAN_LABEL
 # Diagnostic-only observed regional cohorts. Country-level Spanish remains
 # in the ancestry fit; it is never a region in the similarity ranking.
 SPAIN_REGIONS = [
@@ -74,24 +76,76 @@ LABELS = {
     'Jew_Ashkenazi.HO': 'Judeu Ashkenazi',
 }
 
+def iberian_display_name(entry):
+    # Preserve original cohort IDs in the audit trail and saved models.
+    key=entry['id']
+    if key=='IberiaV66_Spanish':
+        return 'Espanha — adicionais'
+    if key.startswith('Spanish_') or key=='Basque_Spanish.HO':
+        return LABELS.get(key,dict(SPAIN_REGIONS).get(key,entry['label'].removeprefix('Spanish ')))
+    return entry['label']
+
+
+AMAZON_GROUPS = (
+    ('Macro-Jê · Kayapó/Xikrin', ('KAY',)),
+    ('Tupi-Guarani', ('AKW','ARW','WPI','ZOE')),
+    ('Karib · Arara', ('ARA',)),
+)
+PIAPOCO = ['Piapoco.HO','Piapoco_Additional.DG']
+
+
+def brazil_native(source):
+    return (source['section']=='Indígena americano'
+            and set(source['populations'])=={'Surui.HO','Karitiana.HO'}
+            and source['label'] in ('Indígenas Americanos','Indígena americano'))
+
+
+def amazon_index(panel, ids, g, P, context, j):
+    """Compare only like-for-like published frequencies on jointly observed SNPs."""
+    records, frequencies = [], []
+    for label,codes in AMAZON_GROUPS:
+        pops=['Amazon2020_'+code for code in codes]
+        # Equal cohort weights, no inferred per-locus allele counts. A missing
+        # value in any cohort removes that SNP for all three candidates.
+        mean=np.mean([panel.published_frequencies[p][ids] for p in pops],axis=0)
+        frequencies.append((mean*EFFECTIVE_ALLELE_WEIGHT+.5)/(EFFECTIVE_ALLELE_WEIGHT+1))
+        records.append(dict(label=label,populations=pops,tier='neutral',
+            participants=sum(panel.published_catalog[p]['n'] for p in pops),
+            covered_snps=int(np.isfinite(mean).sum())))
+    mask=np.isfinite(frequencies).all(axis=0)
+    scores,keep,mass=score_candidates(P,g,context,j,frequencies,mask)
+    info=dict(status='insufficient_support',basis='amazon_published_frequencies',
+              common_snps=int(keep.sum()),effective_snps=mass,
+              common_loci_sha256=hashlib.sha256(ids[keep].astype('<i8').tobytes()).hexdigest(),
+              candidates=records)
+    if scores:
+        rank_candidates(info,records,scores)
+    return info
+
+
+def rank_candidates(info, eligible, scores):
+    for record,score,tier in zip(eligible,scores,relative_tiers(scores)):
+        record.update(log_likelihood_per_effective_snp=score,tier=tier)
+    info['status']='ranked' if any(r['tier']!='neutral' for r in eligible) else 'tied'
+    info['candidates'].sort(key=lambda r:-r.get('log_likelihood_per_effective_snp',-float('inf')))
+
+
 def candidate_groups(panel, sources, j):
     s = sources[j]
-    if s['label']==CONE_SUL_IBERIAN_LABEL:
-        def root(x):
-            while panel.catalog_by_id[x].get('subset_of'):
-                x=panel.catalog_by_id[x]['subset_of']
-            return x
-        occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
+    def root(x):
+        while panel.catalog_by_id[x].get('subset_of'):
+            x=panel.catalog_by_id[x]['subset_of']
+        return x
+    occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
+    if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL):
         return [(label,[p]) for p,label in SPAIN_REGIONS
                 if p in panel.index and root(p) not in occupied]
+    if brazil_native(s):
+        groups=[('Tupi · Suruí',['Surui.HO']),('Tupi · Karitiana',['Karitiana.HO'])]
+        if all(p in panel.index and root(p) not in occupied for p in PIAPOCO):
+            groups.append(('Piapoco · Colômbia',PIAPOCO.copy()))
+        return groups
     if s['label'] == ITALIAN and 'ConeSul_ItalianCampania3' not in s['populations']:
-        # Diagnostic-only reference candidates, not new admixture sources.
-        # Do not reuse an independently selected regional source/its subset.
-        def root(x):
-            while panel.catalog_by_id[x].get('subset_of'):
-                x=panel.catalog_by_id[x]['subset_of']
-            return x
-        occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
         regions=[(p,label) for p,label in ITALY_REGIONS if p in panel.index and root(p) not in occupied]
         if regions:
             return [(label,[p]) for p,label in regions]
@@ -149,10 +203,12 @@ def relative_tiers(scores):
 def compute_similarity(panel, sources, ids, g, P, context, coverage):
     result={}
     for j,s in enumerate(sources):
-        if s['label']==IBERIAN:
-            result[s['label']]=dict(status='pending_subregions',
-                candidates=[dict(label=IBERIAN,tier='neutral')])
-            continue
+        amazon=None
+        if brazil_native(s) and set(s.get('frequency_supplements',[]))==set(DEFAULT_AMAZON_FREQUENCIES):
+            amazon=amazon_index(panel,ids,g,P,context,j)
+            if amazon['status']!='insufficient_support':
+                result[s['label']]=amazon
+                continue
         groups=candidate_groups(panel,sources,j)
         records=[]; eligible=[]; af=[]; masks=[]
         for label,pops in groups:
@@ -179,12 +235,11 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
             info.update(common_snps=int(keep.sum()),effective_snps=mass,
                 common_loci_sha256=hashlib.sha256(ids[keep].astype('<i8').tobytes()).hexdigest())
             if scores:
-                for record,score,tier in zip(eligible,scores,relative_tiers(scores)):
-                    record.update(log_likelihood_per_effective_snp=score,tier=tier)
-                info['status']='ranked' if any(r['tier']!='neutral' for r in eligible) else 'tied'
-                info['candidates']=sorted(records,key=lambda r:-r.get('log_likelihood_per_effective_snp',-float('inf')))
-        # The published exome averages remain in the HMM pooled source; they
-        # are not ranked alongside full genotypes on incomparable SNP sets.
+                rank_candidates(info,eligible,scores)
+        if brazil_native(s):
+            info['basis']='genotypes'
+            if amazon is not None:
+                info['amazon_support']={k:amazon[k] for k in ('status','common_snps','effective_snps')}
         if s.get('frequency_supplements'):
             info['unranked_frequency_supplements']=list(s['frequency_supplements'])
         result[s['label']]=info

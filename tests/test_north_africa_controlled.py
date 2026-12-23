@@ -1,3 +1,4 @@
+from _reference_revision_expectations import expected_iberian_split
 from copy import deepcopy
 from pathlib import Path
 import json,unittest
@@ -19,11 +20,11 @@ class NorthAfricaTests(unittest.TestCase):
     np.testing.assert_array_equal(p.z[k][:,:old[k].shape[1]],old[k])
   for name,src in list(p.models.items())[:6]:
    previous=self.old[name];j=next(i for i,s in enumerate(src) if s['label']=='Norte da África')
-   expected=deepcopy(previous)
+   expected=expected_iberian_split(previous)
    expected[j].update(populations=NORTH_AFRICAN_POPULATIONS,optional_populations=CONTROLLED_NORTH_AFRICAN)
    next(s for s in expected if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
    self.assertEqual(src,expected)
-   baseline=deepcopy(previous)
+   baseline=expected_iberian_split(previous)
    next(s for s in baseline if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
    before,cov1,_=p.frequencies(baseline);after,cov2,_=p.frequencies(src)
    np.testing.assert_array_equal(cov1,cov2)

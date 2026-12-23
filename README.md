@@ -1,8 +1,82 @@
 # yAdmixture · Ancestralidade autossômica e haplogrupos
 
-Na versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
+
+## Brasil · v1.41.0
+
+Os seis modelos brasileiros estimam **Península Ibérica** e **Insular Ibérico**
+separadamente. Os dois modelos do Cone Sul mantêm suas seleções anteriores.
+O índice exibe até três nomes por componente. Os códigos originais das
+coortes permanecem no catálogo e no JSON para permitir auditoria.
+
+| Componente | Referências no ajuste | Comparação de semelhança |
+|---|---|---|
+| Península Ibérica | 189 nos modelos amplos e 20 no modelo com imigrantes recentes | 11 regiões, incluindo Galícia, Andaluzia, Aragão e País Basco |
+| Insular Ibérico | 9, das mesmas coortes do Cone Sul | Canárias (2), Baleares (4) e Menorca (3) |
+
+As 31 referências das Baleares foram retiradas do conjunto peninsular
+amplo. Somente os dois conjuntos baleares usados no Cone Sul entram na
+fonte insular, junto das duas referências das Canárias. Não há dupla
+contagem. As designações Baleares e Menorca identificam coortes distintas
+do painel, embora Menorca pertença ao arquipélago. Açores fica pendente.
+A cobertura regional peninsular está limitada às referências disponíveis
+na Espanha. Não há base moderna portuguesa compatível neste painel.
+Uma nova fonte pode alterar os percentuais e o conjunto de SNPs aproveitado.
+
+### Como o índice indígena escolhe as comparações
+
+A fonte do ajuste brasileiro mantém 20 referências por genótipos e seis
+coortes com frequências publicadas de 35 participantes. O índice é calculado
+depois do ajuste. Ele usa apenas uma das comparações a seguir em cada análise.
+
+1. Com os seis suplementos padrão, o índice compara as frequências de
+   [Ribeiro-dos-Santos et al. (2020)](https://doi.org/10.3389/fgene.2020.548507)
+   nos mesmos SNPs medidos nos seis conjuntos e no arquivo analisado. Cada
+   grupo recebe a média simples das suas coortes e a mesma suavização
+   `(2 × média + 0,5) / 3`. O peso 2 é uma regularização, pois a tabela não
+   informa o número de alelos por SNP. Ausências são excluídas da interseção.
+2. Sem suporte para essa comparação, ou com outra seleção de suplementos,
+   a fonte padrão Suruí/Karitiana usa um índice por genótipos. Ele compara
+   Suruí, Karitiana e, se disponíveis para comparação, Piapoco da Colômbia.
+   Nenhuma referência colombiana participa do cálculo dos percentuais
+   nos modelos brasileiros prontos. A comparação também exclui Piapoco
+   se o usuário já tiver selecionado uma das coortes em outra fonte.
+
+| Grupo linguístico no índice amazônico | Coortes | Participantes do estudo |
+|---|---|---:|
+| Macro-Jê | Kayapó/Xikrin | 8 |
+| Tupi-Guarani | Asurini do Koatinemo, Araweté, Wajãpi e Zo’é | 21 |
+| Karib | Arara do Iriri | 6 |
+
+Nas duas comparações, o índice exige pelo menos 200 SNPs comuns e massa
+efetiva equivalente a 50 SNPs segundo o contexto do HMM. Se faltar suporte,
+o relatório indica dados insuficientes. O JSON registra a base utilizada,
+o número de SNPs, os identificadores das coortes e as pontuações.
+Os nomes linguísticos contextualizam os povos amostrados. Tupi-Guarani
+não corresponde a uma amostra específica do povo Guarani. As afinidades
+são exploratórias e não determinam pertencimento étnico, língua ou genealogia.
+
+### Reprodução dos dados e migração
+
+O painel AADR v66 HO já contém quatro referências de `Piapoco.HO`.
+A extensão agrega duas referências de `Piapoco.DG` com identificadores
+individuais distintos. O importador verifica a versão dos arquivos, as
+contagens anteriores, os alelos, a origem, o controle de qualidade e a
+ausência de duplicatas por `AADR_Individual_ID`. Os dois genótipos estão
+disponíveis em 27.357 dos 28.228 SNPs. Apenas contagens agregadas acompanham
+a aplicação. Para reconstruir a extensão com os arquivos originais, execute
+
+```bash
+python scripts/import_piapoco.py /caminho/ho_merged_plink /caminho/AADR_v66_p1_HO.janno.txt
+```
+
+Os modelos prontos das versões 1.39 e 1.40 migram quando correspondem
+às receitas arquivadas. Edições manuais dessas versões são preservadas.
+O limite passou para 17 fontes para comportar o controle opcional Mende
+no modelo de outliers com 16 fontes. As seções de versões anteriores
+registram os critérios vigentes à época.
 
 ## Haplogrupos na versão 1.40.0
 

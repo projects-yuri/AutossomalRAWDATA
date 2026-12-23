@@ -28,7 +28,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_latam_regional_sources_use_actual_references(self):
   p=self.panel;sources=p.models['Brasil - Amostra com Imigrantes Recentes']
-  self.assertEqual(len(sources),14)
+  self.assertEqual(len(sources),15)
   groups={s['label']:s for s in sources}
   self.assertIn('Península Ibérica',groups)
   self.assertNotIn('Ibérico — Peninsular',groups)

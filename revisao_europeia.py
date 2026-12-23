@@ -91,7 +91,8 @@ def _compare(panel, raw, config, filename, variants, marker_ids, progress=None):
                          italian=values.get(ITALIAN_LABEL), slavic=values.get(SLAVIC_LABEL),
                          france=values.get('França'),
                          ashkenazi=values.get(ASHKENAZI_LABEL),
-                         iberian=values.get('Península Ibérica'), snps=result['qc']['n_snps']))
+                         iberian=values.get('Península Ibérica'),
+                         insular=values.get('Insular Ibérico'), snps=result['qc']['n_snps']))
         analyses.append(dict(variant=title, config=result['config'], rows=result['rows'],
                              qc=result['qc'], optimizer=result['optimizer']))
     if len({a['qc']['analyzed_loci_sha256'] for a in analyses}) != 1:

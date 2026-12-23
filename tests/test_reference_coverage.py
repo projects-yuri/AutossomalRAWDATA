@@ -57,11 +57,12 @@ class ReferenceCoverageTests(unittest.TestCase):
 
     def test_model_round_trip_migration_and_custom_edit_preserve_policy(self):
         panel=Panel(ROOT/'referencias');sources=panel.models['Brasil - Amostra com Imigrantes Recentes']
+        german=next(i for i,s in enumerate(sources) if s['label']=='Alemanha & Europa Central')
         self.assertEqual(validate_config(panel,dict(sources=sources))['sources'],sources)
-        previous=deepcopy(sources);previous[1].pop('optional_populations')
+        previous=deepcopy(sources);previous[german].pop('optional_populations')
         self.assertEqual(refresh_latam_sources(panel,previous),sources)
-        changed=configure_population(panel,sources,'Japanese.HO',target=1)
-        self.assertNotIn('optional_populations',changed[1])
+        changed=configure_population(panel,sources,'Japanese.HO',target=german)
+        self.assertNotIn('optional_populations',changed[german])
         changed=configure_population(panel,sources,'Czech.HO',action='add')
         panel.validate_sources(changed)
         self.assertFalse(any(s.get('optional_populations') for s in changed if s['label']=='Alemanha & Europa Central'))
@@ -69,14 +70,15 @@ class ReferenceCoverageTests(unittest.TestCase):
 
     def test_partial_german_coverage_keeps_czech_loci_and_other_sources_strict(self):
         panel=Panel(ROOT/'referencias');sources=panel.models['Brasil - Amostra com Imigrantes Recentes']
+        german=next(i for i,s in enumerate(sources) if s['label']=='Alemanha & Europa Central')
         p,c,_=panel.frequencies(sources)
-        old=deepcopy(sources);old[1].pop('optional_populations')
+        old=deepcopy(sources);old[german].pop('optional_populations')
         old_p,old_c,_=panel.frequencies(old)
         idx=panel.index['Czech.HO']
-        np.testing.assert_allclose(c[:,1],panel.z['called'][:,idx]/panel.catalog_by_id['Czech.HO']['n'])
-        self.assertGreater((c[:,1]>=.8).sum(),(old_c[:,1]>=.8).sum())
+        np.testing.assert_allclose(c[:,german],panel.z['called'][:,idx]/panel.catalog_by_id['Czech.HO']['n'])
+        self.assertGreater((c[:,german]>=.8).sum(),(old_c[:,german]>=.8).sum())
         for j in range(len(sources)):
-            if j!=1:
+            if j!=german:
                 np.testing.assert_array_equal(p[:,j],old_p[:,j])
                 np.testing.assert_array_equal(c[:,j],old_c[:,j])
 

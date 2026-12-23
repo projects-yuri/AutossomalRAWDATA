@@ -8,13 +8,14 @@ import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL, MODERN_IMMIGRANT_POOLS
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
-from ancestralidade import NATIVE_AMERICAN_POPULATIONS
+from ancestralidade import NATIVE_AMERICAN_POPULATIONS, MAX_SOURCES
 from servico import run_analysis, fingerprint, prepare_downloads
 from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
 from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
 from haplogrupos import estimate_haplogroups, haplogroup_line
-from i18n import LANGUAGES, translate, html_translation
+from i18n import (LANGUAGES, translate, html_translation, BRAZIL_IBERIAN_NOTE,
+                  AMAZON_INDEX_NOTE, NATIVE_INDEX_NOTE)
 from interface import APP_STYLE, brand_header, sidebar_brand, upload_note
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='yAdmixture · Ancestralidade', page_icon='🧬', layout='wide')
@@ -291,7 +292,7 @@ def app():
                             if st.button(t('Remover fonte'), key=f'e{epoch}_s{i}_remove'):
                                 replace_sources(sources[:i] + sources[i + 1:])
                                 st.rerun()
-                    if st.button(t('＋ Adicionar fonte'), disabled=len(sources) >= 16):
+                    if st.button(t('＋ Adicionar fonte'), disabled=len(sources) >= MAX_SOURCES):
                         replace_sources(sources + [dict(label=f'Nova fonte {len(sources) + 1}', section='Outras referências', populations=[])])
                         st.rerun()
                 with advanced_tab:
@@ -335,6 +336,7 @@ def app():
                 with st.expander(t('Sobre o modelo selecionado')):
                     if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,BRAZIL_NATIVE_JEWISH_CONTROLLED):
                         st.info(t(LATAM_REFERENCE_NOTE))
+                        st.caption(t(BRAZIL_IBERIAN_NOTE))
                     if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                             s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
                         st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
@@ -419,6 +421,10 @@ def app():
                             st.caption(t(CONE_SUL_NOTE))
                         else:
                             st.caption(t(JEWISH_PROXY_NOTE))
+                        native=result.get('similarity',{}).get('sources',{}).get('Indígenas Americanos',{})
+                        if native.get('basis'):
+                            st.caption(t('Índice indígena · {v0} SNPs em comum',v0=native.get('common_snps',0)))
+                            st.caption(t(AMAZON_INDEX_NOTE if native['basis']=='amazon_published_frequencies' else NATIVE_INDEX_NOTE))
                         for warning in result['warnings']:
                             st.warning(t(warning))
                         st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['report_section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
@@ -560,6 +566,7 @@ def app():
                                     st.caption(t(title))
                                 st.dataframe(pd.DataFrame([{t('Cenário'): t(r['variant']),
                                     t('Península Ibérica')+' (%)': round(r['iberian'], 2) if r['iberian'] is not None else '—',
+                                    t('Insular Ibérico')+' (%)': round(r['insular'], 2) if r.get('insular') is not None else '—',
                                     t('Alemanha & Europa Central')+' (%)': round(r['german'], 2),
                                     t('Península Itálica & Mediterrâneo')+' (%)': round(r['italian'], 2),
                                     t('Povos Eslavos & Polacos')+' (%)': round(r['slavic'], 2),

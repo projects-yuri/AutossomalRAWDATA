@@ -17,10 +17,11 @@ from leitura_linhagens import file_header, is_vcf, declared_builds
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
-from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
+from cone_sul import (INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.40.0'
+VERSION = '1.41.0'
+MAX_SOURCES = 17
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -125,6 +126,8 @@ SEPHARDIC_RECENT_POPULATIONS = ['Turkish_Jew.HO','Sephardic_Bulgaria_GSE21478']
 SEPHARDIC_INTERMEDIATE_POPULATIONS = SEPHARDIC_RECENT_POPULATIONS + ['Moroccan_Jew.HO','Jew_Moroccan.HO']
 NORTH_AFRICAN_EXPANDED_POPULATIONS = ['Moroccan.HO','Mozabite.HO']
 IBERIAN_PENINSULAR_LABEL = 'Península Ibérica'
+BRAZIL_INSULAR_LABEL = 'Insular Ibérico'
+BALEARIC_PREFIXES = ('Spanish_Baleares.', 'Spanish_Eivissa.', 'Spanish_Mallorca.', 'Spanish_Menorca.')
 IBERIAN_ATLANTIC_LABEL = 'Ibéricos Atlânticos — Açores & Madeira'
 IBERIAN_BASQUE_LABEL = 'Ibérico Penínsular — Basco'
 IBERIAN_GALICIA_LABEL = 'Ibérico Penínsular — Galícia'
@@ -220,6 +223,10 @@ def presets(catalog):
             src['populations']=['Turkish_Jew.HO']
             src.pop('optional_populations',None)
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted,BRAZIL_NATIVE_JEWISH_CONTROLLED:native_jewish}
+    for recipe in models.values():
+        mainland=recipe[0]
+        mainland['populations']=[p for p in mainland['populations'] if not p.startswith(BALEARIC_PREFIXES)]
+        recipe.insert(1,source(BRAZIL_INSULAR_LABEL,INSULAR_POPULATIONS,'Europeu'))
     models[CONE_SUL_COLONIAL]=colonial_sources(source)
     models[CONE_SUL_MODERN]=modern_sources(source)
     available={p['id'] for p in catalog}
@@ -228,7 +235,6 @@ def presets(catalog):
         for src in sources:
             if src['label']=='Golfo da Guiné':
                 src['populations'] += ['Igbo.DG','Mende.HO','Mende.DG']
-            if src['label']=='Península Ibérica':src['label']=IBERIAN_PENINSULAR_LABEL
             missing=set(src['populations'])-available
             if missing:raise ValueError(f'Referências ausentes: {missing}')
             used+=src['populations']
@@ -249,6 +255,10 @@ class Panel:
         load_north_africa(self.folder,self.z,self.catalog,self.manifest)
         load_cone_sul(self.folder,self.z,self.catalog,self.manifest)
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'gulf_guinea_counts.json','gulf_guinea',['Mende.DG'])
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'piapoco_counts.json','piapoco',['Piapoco_Additional.DG'])
+        from similaridade import iberian_display_name
+        for entry in self.catalog:
+            entry['label']=iberian_display_name(entry)
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
@@ -256,8 +266,8 @@ class Panel:
         self.models = presets(self.catalog)
 
     def validate_sources(self, sources):
-        if not 2<=len(sources)<=16:
-            raise ValueError('Escolha entre 2 e 16 fontes para comparar.')
+        if not 2<=len(sources)<=MAX_SOURCES:
+            raise ValueError('Escolha entre 2 e 17 fontes para comparar.')
         seen,labels,seen_freq = set(),set(),set()
         for s in sources:
             label = str(s.get('label','')).strip()

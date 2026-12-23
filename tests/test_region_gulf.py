@@ -1,3 +1,4 @@
+from _reference_revision_expectations import expected_iberian_split
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -21,7 +22,7 @@ def test_gulf_expansion_and_migration():
             germany=next(x for x in expected if x['label']=='Alemanha & Europa Central')
             germany['populations']=['German_Controlled4_GSE73996']
             germany.pop('optional_populations',None)
-        assert new==expected
+        assert new==expected_iberian_split(expected)
         assert validate_config(p,dict(version='1.36.0',sources=old))['sources']==new
         custom=deepcopy(old)
         next(s for s in custom if s['label']=='Golfo da Guiné')['populations'].append('Igbo.DG')

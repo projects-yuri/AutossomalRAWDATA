@@ -129,12 +129,12 @@ def ashkenazi_redistribution(with_ash, without_ash):
 
 def senegambia_variants(sources):
     """Reference omission and added Mende control; no regional weight caps."""
-    from ancestralidade import SENEGAMBIA_LABEL, MANDENKA_SUBSET
+    from ancestralidade import SENEGAMBIA_LABEL, MANDENKA_SUBSET, MAX_SOURCES
     selected=next((s for s in sources if s['label']==SENEGAMBIA_LABEL),None)
     if selected is None or selected['populations'] not in (['Mandenka.HO'],[MANDENKA_SUBSET]):
         raise ValueError('O diagnóstico requer a fonte Mandenka padrão.')
     mende_ids={'Mende.HO','Mende.DG'}
-    if len(sources)>=16 or any(mende_ids.intersection(s['populations']) for s in sources if s['label']!='Golfo da Guiné'):
+    if len(sources)>=MAX_SOURCES or any(mende_ids.intersection(s['populations']) for s in sources if s['label']!='Golfo da Guiné'):
         raise ValueError('O controle Mende requer espaço para uma fonte adicional e referências Mende apenas no Golfo da Guiné ou ausentes.')
     if any(set(s['populations'])<=mende_ids for s in sources if s['label']=='Golfo da Guiné'):
         raise ValueError('O Golfo da Guiné precisa de referências adicionais além de Mende.')

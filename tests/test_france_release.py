@@ -24,7 +24,7 @@ class FranceReleaseTests(unittest.TestCase):
         self.assertFalse(any(s['label']=='França' for s in p.models[BRAZIL_NO_RECENT]))
         for name in [BRAZIL_RECENT,BRAZIL_CONTROLLED]:
             groups={s['label']:s for s in p.models[name]}
-            self.assertEqual(len(groups),14)
+            self.assertEqual(len(groups),15)
             self.assertNotIn('França',groups)
             self.assertEqual(p.models[name],expected_reference_revision([s for s in previous[name] if s['label']!='França']))
             self.assertEqual(groups['Península Itálica & Mediterrâneo']['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])

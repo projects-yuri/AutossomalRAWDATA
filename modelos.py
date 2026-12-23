@@ -1,7 +1,7 @@
 """Model editing and validation shared by the Streamlit UI and its tests."""
 from copy import deepcopy
 import json
-from ancestralidade import SECTIONS, VERSION, european_sources
+from ancestralidade import SECTIONS, VERSION, MAX_SOURCES, european_sources
 
 
 def configure_population(panel, sources, population, action='replace', target=0):
@@ -26,8 +26,8 @@ def configure_population(panel, sources, population, action='replace', target=0)
                 s.pop('optional_populations',None)
             s['populations']=[p for p in s['populations'] if p!=population]
         sources=[s for s in sources if s['populations']]
-        if len(sources)>=16:
-            raise ValueError('Use no máximo 16 fontes. Remova uma antes de adicionar.')
+        if len(sources)>=MAX_SOURCES:
+            raise ValueError('Use no máximo 17 fontes. Remova uma antes de adicionar.')
         label=info['label']
         existing={s['label'] for s in sources}
         suffix=2
@@ -353,11 +353,46 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 
 def refresh_latam_sources(panel, sources, previous_version=None):
-    """Update exact prior defaults, never overwrite a personalized Gulf pool."""
+    """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
-    if previous_version=='1.39.0':
-        # Lineage-only release. Preserve user-defined autosomal sources too.
+    from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
+    if previous_version == VERSION:
         return deepcopy(sources)
+    previous=copy(panel)
+    previous.models=json.loads((panel.folder/'modelo_v1400_historico.json').read_text())['models']
+    def match(items, models):
+        sig={s['label']:s for s in items}
+        if len(sig)!=len(items):
+            return None
+        return next((name for name,recipe in models.items() if sig=={s['label']:s for s in recipe}),None)
+    if match(sources,panel.models):
+        return deepcopy(sources)
+    name=match(sources,previous.models)
+    if name:
+        return deepcopy(panel.models[name])
+    if previous_version in ('1.39.0','1.40.0'):
+        return deepcopy(sources)
+    # Unversioned imports can contain the new island source alongside a
+    # historical default. Only normalize it if the entire recipe matches.
+    insular=panel.models[BRAZIL_NO_RECENT][1]
+    split=any(s['label']==BRAZIL_INSULAR_LABEL for s in sources)
+    candidate=[s for s in sources if s!=insular] if split else sources
+    if split and len(candidate)!=len(sources)-1:
+        return deepcopy(sources)
+    if split:
+        current_mainland=panel.models[BRAZIL_NO_RECENT][0]
+        previous_mainland=previous.models[BRAZIL_NO_RECENT][0]
+        alias=dict(current_mainland,label='Ibéricos Peninsulares — Portugal & Espanha')
+        candidate=[previous_mainland if s in (current_mainland,alias) else s for s in candidate]
+    normalized=_refresh_pre141(previous,candidate,previous_version)
+    name=match(normalized,previous.models)
+    if name:
+        return deepcopy(panel.models[name])
+    return deepcopy(sources) if split else normalized
+
+
+def _refresh_pre141(panel,sources,previous_version):
+    from copy import copy
     if previous_version==VERSION:
         return _refresh_latam_sources_pre137(panel,sources,previous_version)
     prior=json.loads((panel.folder/'modelo_v1360_historico.json').read_text())['models']

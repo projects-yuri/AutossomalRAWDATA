@@ -14,22 +14,22 @@ class IberianRegionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):cls.panel=Panel(ROOT/'referencias')
 
-    def test_unified_cohorts_keep_all_previous_peninsular_references_without_island_substitution(self):
+    def test_mainland_excludes_islands_and_insular_uses_cone_sul_cohorts(self):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];g={s['label']:s for s in sources}
-        self.assertEqual(len(sources),11)
+        self.assertEqual(len(sources),12)
         mainland=g[IBERIAN_PENINSULAR_LABEL]['populations']
-        self.assertEqual(set(mainland),set(european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS))
+        self.assertEqual(set(mainland),{x for x in european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS if not x.startswith(('Spanish_Baleares','Spanish_Mallorca','Spanish_Eivissa','Spanish_Menorca'))})
         self.assertEqual(len(mainland),len(set(mainland)))
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in mainland),220)
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in mainland),189)
         self.assertNotIn(IBERIAN_ATLANTIC_LABEL,g)
-        self.assertFalse(any(x.startswith('Canary2018_') or x=='IBS_CanaryIslands.HO' for s in sources for x in s['populations']))
+        self.assertFalse(any(x.startswith('Canary2018_') for s in sources for x in s['populations']))
 
     def test_previous_full_and_regional_models_merge_but_custom_selections_remain(self):
         p=self.panel;current=p.models[BRAZIL_NO_RECENT]
         old=[dict(label='Península Ibérica',section='Europeu',populations=european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS)]
-        old += deepcopy(current[1:])
+        old += deepcopy(current[2:])
         self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
-        regional=regional_iberian_sources(p.catalog)+deepcopy(current[1:])
+        regional=regional_iberian_sources(p.catalog)+deepcopy(current[2:])
         self.assertEqual(validate_config(p,dict(sources=regional))['sources'],current)
         custom=deepcopy(current);custom[0]['populations']=['Spanish_Andalucia.HO']
         self.assertEqual(validate_config(p,dict(sources=custom))['sources'],custom)
