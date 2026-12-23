@@ -133,11 +133,23 @@ def senegambia_variants(sources):
     selected=next((s for s in sources if s['label']==SENEGAMBIA_LABEL),None)
     if selected is None or selected['populations'] not in (['Mandenka.HO'],[MANDENKA_SUBSET]):
         raise ValueError('O diagnóstico requer a fonte Mandenka padrão.')
-    if len(sources)>=16 or any('Mende.HO' in s['populations'] for s in sources):
-        raise ValueError('O controle Mende requer espaço para uma fonte adicional e ausência de Mende no modelo atual.')
+    mende_ids={'Mende.HO','Mende.DG'}
+    if len(sources)>=16 or any(mende_ids.intersection(s['populations']) for s in sources if s['label']!='Golfo da Guiné'):
+        raise ValueError('O controle Mende requer espaço para uma fonte adicional e referências Mende apenas no Golfo da Guiné ou ausentes.')
+    if any(set(s['populations'])<=mende_ids for s in sources if s['label']=='Golfo da Guiné'):
+        raise ValueError('O Golfo da Guiné precisa de referências adicionais além de Mende.')
     clean=deepcopy(sources)
     without=[deepcopy(s) for s in clean if s['label']!=SENEGAMBIA_LABEL]
-    with_mende=deepcopy(clean)+[dict(label='Mende — controle experimental',populations=['Mende.HO'],section='Subsaariano')]
+    with_mende=deepcopy(clean)
+    moved=[]
+    for src in with_mende:
+        if src['label']=='Golfo da Guiné':
+            moved=[p for p in src['populations'] if p in mende_ids]
+            src['populations']=[p for p in src['populations'] if p not in mende_ids]
+            if 'optional_populations' in src:
+                src['optional_populations']=[p for p in src['optional_populations'] if p not in mende_ids]
+                if not src['optional_populations']:src.pop('optional_populations')
+    with_mende.append(dict(label='Mende — controle experimental',populations=moved or ['Mende.HO'],section='Subsaariano'))
     complete=deepcopy(clean)
     next(s for s in complete if s['label']==SENEGAMBIA_LABEL)['populations']=['Mandenka.HO']
     return [('Referências atuais',clean),('Sem referência Mandenka',without),('Com controle Mende',with_mende),('Mandenka — coorte completa (17)',complete)]
@@ -166,6 +178,6 @@ def compare_senegambia(panel, raw, config, filename='raw.txt'):
         analyses.append(dict(variant=label,config=result['config'],rows=result['rows'],qc=result['qc'],optimizer=result['optimizer']))
     if len({r['qc']['analyzed_loci_sha256'] for r in analyses})!=1:
         raise RuntimeError('As comparações não usaram os mesmos SNPs.')
-    return dict(method='Same-locus reference sensitivity; Mende has one individual only, not a validated regional ancestry estimate. No coefficients are capped or transferred.',
+    return dict(method='Same-locus reference sensitivity; Mende is a small experimental cohort, not a validated regional ancestry estimate. No coefficients are capped or transferred.',
         raw_sha256=hashlib.sha256(raw).hexdigest(),panel_sha256=panel.manifest['panel_sha256'],rows=rows,analyses=analyses,
         reference_loci_sha256=hashlib.sha256(np.sort(common_ids).astype('<i8').tobytes()).hexdigest())

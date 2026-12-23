@@ -34,7 +34,7 @@ class RegionalCompetitionReviewTests(unittest.TestCase):
   self.assertEqual(src,original)
   self.assertEqual(variants[0][1],src)
   self.assertFalse(any(x.startswith('Mandenka') for s in variants[1][1] for x in s['populations']))
-  self.assertEqual(variants[2][1][-1]['populations'],['Mende.HO'])
+  self.assertEqual(variants[2][1][-1]['populations'],['Mende.HO','Mende.DG'])
  def test_real_comparisons_share_loci_and_preserve_main_config(self):
   p=self.panel;raw=b'\n'.join(simulated_raw(p).splitlines()[:3003])+b'\n'
   config=dict(sources=deepcopy(next(iter(p.models.values()))),build='37',spacing_cm=.02,generations=8,reference_min_coverage=.8)

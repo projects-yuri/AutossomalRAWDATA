@@ -97,9 +97,9 @@ class SimilarityTests(unittest.TestCase):
         italy=groups['Península Itálica & Mediterrâneo']['candidates']
         self.assertEqual({c['label'] for c in italy},{'Norte da Itália','Sicília','Calábria','Campânia'})
         guinea=groups['Golfo da Guiné']
-        self.assertEqual({c['label'] for c in guinea['candidates']},{'Yoruba','Esan'})
+        self.assertEqual({c['label'] for c in guinea['candidates']},{'Yoruba','Esan','Igbo','Mende'})
         self.assertEqual(guinea['status'],'ranked')
-        self.assertEqual({c['tier'] for c in guinea['candidates']},{'high','low'})
+        self.assertEqual({c['tier'] for c in guinea['candidates']},{'high','mid','low'})
         self.assertEqual(groups['Caçadores-coletores da África Central']['candidates'][0]['tier'],'neutral')
         self.assertEqual(len(groups['Indígenas Americanos']['unranked_frequency_supplements']),6)
         for lang,title in [('pt','Índice de semelhança'),('en','Similarity index'),('es','Índice de similitud')]:

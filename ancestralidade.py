@@ -16,10 +16,10 @@ from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
-from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, has_ancient_sources, transversion_mask)
+from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.36.0'
+VERSION = '1.37.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -225,6 +225,8 @@ def presets(catalog):
     for sources in models.values():
         used=[]
         for src in sources:
+            if src['label']=='Golfo da Guiné':
+                src['populations'] += ['Igbo.DG','Mende.HO','Mende.DG']
             if src['label']=='Península Ibérica':src['label']=IBERIAN_PENINSULAR_LABEL
             missing=set(src['populations'])-available
             if missing:raise ValueError(f'Referências ausentes: {missing}')
@@ -245,6 +247,7 @@ class Panel:
             self.z = {k:z[k] for k in z.files}
         load_north_africa(self.folder,self.z,self.catalog,self.manifest)
         load_cone_sul(self.folder,self.z,self.catalog,self.manifest)
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'gulf_guinea_counts.json','gulf_guinea',['Mende.DG'])
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])

@@ -21,8 +21,11 @@ class NorthAfricaTests(unittest.TestCase):
    previous=self.old[name];j=next(i for i,s in enumerate(src) if s['label']=='Norte da África')
    expected=deepcopy(previous)
    expected[j].update(populations=NORTH_AFRICAN_POPULATIONS,optional_populations=CONTROLLED_NORTH_AFRICAN)
+   next(s for s in expected if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
    self.assertEqual(src,expected)
-   before,cov1,_=p.frequencies(previous);after,cov2,_=p.frequencies(src)
+   baseline=deepcopy(previous)
+   next(s for s in baseline if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
+   before,cov1,_=p.frequencies(baseline);after,cov2,_=p.frequencies(src)
    np.testing.assert_array_equal(cov1,cov2)
    np.testing.assert_array_equal(np.delete(before,j,axis=1),np.delete(after,j,axis=1))
    self.assertTrue(np.any(before[:,j]!=after[:,j]))

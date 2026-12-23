@@ -78,7 +78,7 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 | França | Bretanha francesa (`French_Brittany.HO`); **n=9**, somente no modelo Outlier Brasileiros | Referência regional, não representante de toda a França; o modelo não detecta outliers automaticamente |
 | Península Itálica & Mediterrâneo | Lombardia (3) e Campânia (4); **n=7**, nos modelos 2 e 3 | Conjunto restrito; as alternativas ampliadas ficam nos diagnósticos, sem teto percentual |
 | Judeu Ashkenazi | `Jew_Ashkenazi.HO`; **n=8**, separado em Europeu | Não é uma estimativa de religião pessoal |
-| Golfo da Guiné | Yoruba + Esan (`ESN.HO`); **n=29** | Sem Igbo no padrão; Ghana, Togo e Benim ainda ausentes |
+| Golfo da Guiné | Yoruba, Esan, Igbo e Mende; **n=34** | Ghana, Togo e Benim ainda ausentes |
 | Bantos Ocidentais | `Kongo.DG` n=1 + Umbundu n=20 + Nyaneka n=13 + Ganguela n=6 (Semo 2019), **n=40** | Kongo ainda tem somente um indivíduo; coorte Kongo maior exige autorização |
 | Bantos Orientais | Somente BantuKenya, LWK e Luhya, **n=14** | Moçambique fora do modelo padrão desde a versão 1.5.3 |
 | Caçadores-coletores da África Central | Mbuti (10 indivíduos) | Uma população |
@@ -1324,3 +1324,25 @@ imigração modernas, não a idade de todas as referências. As estimativas
 continuam exploratórias e dependentes do conjunto de SNPs e das fontes.
 O índice de similaridade italiano usa apenas Lombardia e Campânia neste
 preset. O limite visual de três candidatas por componente permanece.
+
+### v1.37.0 — Regiões / Países e Golfo da Guiné
+
+O seletor Regiões / Países (Brasil, Cone Sul) aparece acima de Modelo pronto.
+Brasil reúne os seis modelos existentes; Cone Sul reúne os dois modelos
+colonial e moderno. O restante dos respectivos painéis não mudou. O limite
+de seis referências por grupo imigrante do moderno permanece, e os índices
+de semelhança exibem no máximo três populações por fonte.
+
+Golfo da Guiné passa de 29 para 34 indivíduos nos modelos Brasil (Yoruba 21,
+Esan 8, Igbo 2 e Mende 3) e de 8 para 13 no Cone Sul (Yoruba 5, Esan 3,
+Igbo 2 e Mende 3). Mende.HO (1) e Mende.DG (2) têm IDs distintos; as contagens
+de Mende.DG foram extraídas do BED AADR v66 original, com verificação do hash
+do painel, do BED e alinhamento dos marcadores. O índice reúne as duas
+coortes Mende em um único candidato. Acrescentar referências pode alterar
+as estimativas; a expansão não foi validada como aumento de precisão.
+
+Reprodução: `python scripts/import_gulf_guinea.py /caminho/ho_merged_plink`.
+Gana, Togo e Benim continuam pendentes de genótipos autossômicos compatíveis,
+com documentação, acesso autorizado e indivíduos distintos. O painel
+H3Africa e o estudo genômico do Benim (DOI 10.23708/KDRQMQ) são pistas de
+aquisição, não referências incorporadas neste pacote.

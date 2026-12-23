@@ -25,6 +25,9 @@ ITALY_REGIONS = [
 ]
 LABELS = {
     'ESN.HO': 'Esan',
+    'Mende.HO': 'Mende',
+    'Mende.DG': 'Mende',
+    'Igbo.DG': 'Igbo',
     'IberiaV66_Spanish': 'Espanha',
     'Spanish_Andalucia.HO': 'Andaluzia',
     'Spanish_Galicia.HO': 'Galícia',
@@ -77,7 +80,10 @@ def candidate_groups(panel, sources, j):
             label='Judeu Ashkenazi'
         # Labels are disambiguated; a population name is not inferred from
         # another country or substituted for an unavailable cohort.
-        groups.append((label,[p]))
+        if label=='Mende' and any(name=='Mende' for name,_ in groups):
+            next(pops for name,pops in groups if name=='Mende').append(p)
+        else:
+            groups.append((label,[p]))
     return groups
 
 def score_candidates(P, g, context, j, frequencies, mask):

@@ -325,7 +325,7 @@ def _refresh_previous_sources(panel, sources, previous_version=None):
 
 
 
-def refresh_latam_sources(panel, sources, previous_version=None):
+def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
     """Migrate exact legacy presets to the controlled North African pool.
     A deliberately customized earlier model remains a valid comparison.
     """
@@ -349,6 +349,39 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     for name,recipe in prior.items():
         if signature(normalized)==signature(recipe):
             return deepcopy(panel.models[name])
+    return normalized
+
+
+def refresh_latam_sources(panel, sources, previous_version=None):
+    """Update exact prior defaults, never overwrite a personalized Gulf pool."""
+    from copy import copy
+    if previous_version==VERSION:
+        return _refresh_latam_sources_pre137(panel,sources,previous_version)
+    prior=json.loads((panel.folder/'modelo_v1360_historico.json').read_text())['models']
+    signature=lambda items:{s['label']:s for s in items}
+    for name,recipe in prior.items():
+        if signature(sources)==signature(recipe):
+            return deepcopy(panel.models[name])
+    # Respect custom configurations saved in the immediately previous versions.
+    if previous_version in ('1.34.0','1.35.0','1.36.0'):
+        return deepcopy(sources)
+    legacy=copy(panel);legacy.models=prior
+    normalized=_refresh_latam_sources_pre137(legacy,sources,previous_version)
+    for name,recipe in prior.items():
+        if signature(normalized)==signature(recipe):
+            return deepcopy(panel.models[name])
+    # An older model can already have the exact expanded Gulf pool while
+    # retaining another legacy source. Compare the corresponding prior pool
+    # solely for recognizing defaults; never strip a custom pool on return.
+    candidate=deepcopy(sources)
+    for src in candidate:
+        if src['label'] in ('Golfo da Guiné','Costa da Mina') and src['populations']==['Yoruba.HO','ESN.HO','Igbo.DG','Mende.HO','Mende.DG']:
+            src['populations']=['Yoruba.HO','ESN.HO']
+            converted=_refresh_latam_sources_pre137(legacy,candidate,previous_version)
+            for name,recipe in prior.items():
+                if signature(converted)==signature(recipe):
+                    return deepcopy(panel.models[name])
+            break
     return normalized
 
 

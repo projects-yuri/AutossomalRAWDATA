@@ -37,6 +37,16 @@ def load_preset(panel):
     st.session_state.downloads = None
     st.session_state.result_fingerprint = None
 
+def preset_region(preset):
+    return 'Cone Sul' if preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN) else 'Brasil'
+
+def regional_models(panel,region):
+    return [name for name in panel.models if preset_region(name)==region]
+
+def select_region(panel):
+    st.session_state.preset=regional_models(panel,st.session_state.model_region)[0]
+    load_preset(panel)
+
 def initialize(panel):
     if 'sources' not in st.session_state:
         st.session_state.sources = deepcopy(next(iter(panel.models.values())))
@@ -51,6 +61,9 @@ def initialize(panel):
             replace_sources(panel.models[BRAZIL_NO_RECENT])
         elif retired in ('Norte da África','Oriente Médio — experimental'):
             replace_sources(panel.models[st.session_state.preset])
+    if 'preset' not in st.session_state:
+        st.session_state.preset=BRAZIL_NO_RECENT
+    st.session_state.model_region=preset_region(st.session_state.preset)
     if st.session_state.get('model_version') != VERSION:
         updated = migrate_preset_sources(panel, st.session_state.sources, st.session_state.get('preset',BRAZIL_NO_RECENT), st.session_state.get('model_version'))
         if updated != st.session_state.sources:
@@ -80,6 +93,7 @@ def load_demo(panel):
     st.session_state.input_mode = 'Demonstração'
     st.session_state.sample_name = 'Demonstração simulada'
     st.session_state.preset = BRAZIL_NO_RECENT
+    st.session_state.model_region = 'Brasil'
     replace_sources(panel.models[BRAZIL_NO_RECENT])
 
 def clear_session():
@@ -156,7 +170,9 @@ def app():
             with name_col:
                 st.text_input(t('Nome no relatório'), max_chars=100, key='sample_name')
             with col_model:
-                st.selectbox(t('Modelo pronto'), list(panel.models), key='preset', format_func=t,
+                st.selectbox(t('Regiões / Países'), ['Brasil','Cone Sul'], key='model_region', format_func=t,
+                    on_change=select_region,args=(panel,))
+                st.selectbox(t('Modelo pronto'), regional_models(panel,st.session_state.model_region), key='preset', format_func=t,
                     on_change=load_preset,args=(panel,))
             with col_load:
                 if st.button(t('Carregar modelo'), width='stretch'):
@@ -413,7 +429,7 @@ def app():
                             st.download_button(t('Baixar comparação JSON'), json.dumps(diagnostic, ensure_ascii=False, indent=2).encode(),
                                 'comparacao_bantu.json', 'application/json')
                     with st.expander(t('Comparar Senegâmbia')):
-                        st.caption(t('Compara as fontes atuais, a retirada de Mandenka, um controle Mende e a coorte completa de 17 Mandenka, nos mesmos SNPs. Mende tem apenas uma referência; os controles são experimentais e não alteram o relatório principal.'))
+                        st.caption(t('Compara as fontes atuais, a retirada de Mandenka, um controle Mende e a coorte completa de 17 Mandenka, nos mesmos SNPs. O controle Mende separa suas referências do Golfo da Guiné quando presentes; os controles são experimentais e não alteram o relatório principal.'))
                         try:
                             senegambia_variants(result['config']['sources'])
                             senegambia_eligible=True
@@ -579,6 +595,7 @@ def app():
                 if query:af=af[af['População'].str.contains(query,case=False,regex=False)]
                 st.dataframe(af.rename(columns={k:t(k) for k in af.columns}),hide_index=True,width='stretch')
                 st.markdown('[Ribeiro-dos-Santos et al. (2020)](https://doi.org/10.3389/fgene.2020.548507) · CC BY 4.0')
+            st.caption(t('Golfo da Guiné inclui Yoruba, Esan, Igbo e Mende. Gana, Togo e Benim aguardam referências genotípicas compatíveis.'))
             st.caption(t('O catálogo agora inclui referências de Angola e Moçambique e 416 canários modernos. Açores e Ghana continuam ausentes; Kongo continua com um indivíduo. Os tamanhos amostrais e a cobertura de SNPs são mostrados nas fontes e nos resultados.'))
     with about_tab:
         with st.container(border=True, key='ya_method'):

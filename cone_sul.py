@@ -67,27 +67,27 @@ def load_cone_sul(folder,z,catalog,manifest):
 def _load_counts(folder,z,catalog,manifest,filename,key,required):
     doc=json.loads((folder/filename).read_text())
     if doc['parent_panel_sha256']!=manifest['panel_sha256'] or doc['source_bed_sha256']!=manifest['bed_sha256'] or doc['marker_count']!=len(z['rsid']):
-        raise ValueError('Painel do Cone Sul incompatível.')
+        raise ValueError(f'Extensão do painel incompatível: {filename}.')
     raw=zlib.decompress(base64.b64decode(doc.pop('data'),validate=True))
     if hashlib.sha256(raw).hexdigest()!=doc['data_sha256']:
-        raise ValueError('Contagens do Cone Sul alteradas.')
+        raise ValueError(f'Contagens alteradas: {filename}.')
     entries=doc['cohorts']
     ids=[p['id'] for p in entries]
     if len(ids)!=len(set(ids)) or set(ids)&set(z['populations']) or not set(required)<=set(ids):
-        raise ValueError('Referências do Cone Sul inválidas.')
+        raise ValueError(f'Referências inválidas: {filename}.')
     data=np.frombuffer(raw,dtype=np.uint8).reshape(len(z['rsid']),2*len(entries)).astype(np.int64)
     ac,called=data[:,::2],data[:,1::2]
     index={p:i for i,p in enumerate(z['populations'])}
     for j,p in enumerate(entries):
         if (called[:,j]>p['n']).any() or (ac[:,j]>2*called[:,j]).any():
-            raise ValueError('Contagens do Cone Sul impossíveis.')
+            raise ValueError(f'Contagens impossíveis: {filename}.')
         if p.get('ploidy')==1 and (ac[:,j]%2).any():
             raise ValueError('Codificação pseudo-haploide inválida.')
         if p.get('subset_of'):
             i=index[p['subset_of']]
             a=z['ac'][:,i].astype(np.int64);c=z['called'][:,i].astype(np.int64)
             if (ac[:,j]>a).any() or (called[:,j]>c).any() or (2*called[:,j]-ac[:,j]>2*c-a).any():
-                raise ValueError('Subamostra do Cone Sul inconsistente.')
+                raise ValueError(f'Subamostra inconsistente: {filename}.')
     z['ac']=np.column_stack([z['ac'],ac.astype(z['ac'].dtype)])
     z['called']=np.column_stack([z['called'],called.astype(z['called'].dtype)])
     z['populations']=np.append(z['populations'],ids)

@@ -15,6 +15,8 @@ def test_recipe_counts_provenance_and_previous_models():
     p=Panel(ROOT/'referencias');s=p.models[CONE_SUL_COLONIAL]
     assert len(p.models)==8
     previous=json.loads((p.folder/'modelo_v1340_historico.json').read_text())['models']
+    for recipe in previous.values():
+        next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
     assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN)}==previous
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
@@ -63,7 +65,10 @@ def test_hmm_and_report_cap():
 def test_streamlit_model_selection():
     from streamlit.testing.v1 import AppTest
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
-    at.selectbox(key='preset').select(CONE_SUL_COLONIAL).run()
+    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul']
+    assert len(at.selectbox(key='preset').options)==6
+    at.selectbox(key='model_region').select('Cone Sul').run()
+    assert at.selectbox(key='preset').options==[CONE_SUL_COLONIAL,CONE_SUL_MODERN]
     assert not at.exception
     p=Panel(ROOT/'referencias')
     assert at.session_state.sources==p.models[CONE_SUL_COLONIAL]
@@ -71,6 +76,8 @@ def test_streamlit_model_selection():
 def test_modern_preserves_colonial_and_balances_immigrant_groups():
     p=Panel(ROOT/'referencias')
     old=json.loads((p.folder/'modelo_v1350_historico.json').read_text())['models']
+    for recipe in old.values():
+        next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
     assert {k:v for k,v in p.models.items() if k!=CONE_SUL_MODERN}==old
     s=p.models[CONE_SUL_MODERN]
     assert p.validate_sources(s)==s
@@ -102,6 +109,7 @@ def test_modern_analysis_and_interface():
     assert {c['label'] for c in out['similarity']['sources']['Península Itálica & Mediterrâneo']['candidates']}=={'Lombardia','Campânia'}
     assert all(len(similarity_items(out,row))<=3 for row in out['rows'])
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
+    at.selectbox(key='model_region').select('Cone Sul').run()
     at.selectbox(key='preset').select(CONE_SUL_MODERN).run()
     assert not at.exception and at.session_state.sources==s
     at.selectbox(key='preset').select(CONE_SUL_COLONIAL).run()
