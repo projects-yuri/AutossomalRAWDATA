@@ -4,24 +4,53 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Caríbe · Caribbean · v1.43.0
+## Caríbe · Caribbean · v1.44.0
 
 Em **Analisar DNA → Regiões / Países → Caríbe**, selecione a versão
 colonial ou moderna. O menu em inglês usa **Caribbean** e o espanhol usa
 **Caribe**. As configurações do Brasil, Cone Sul e Turquia e Cáucaso foram
 preservadas.
 
-| Configuração | Fontes | Pessoas no ajuste | Cobertura na simulação completa |
-|---|---:|---:|---:|
-| Colonial Padrão | 10 | 84 | 1.619 SNPs |
-| Moderno (Imigrantes Controlados) | 13 | 98 | 562 SNPs |
+| Configuração | Fontes | Pessoas no painel | SNPs na v1.43 | Conservador v1.44 | Ampliado v1.44 |
+|---|---:|---:|---:|---:|---:|
+| Colonial Padrão | 11 | 94 | 1.619 | 1.612 | 7.735 |
+| Moderno (Imigrantes Controlados) | 14 | 108 | 562 | 560 | 2.832 |
 
-Comece pelo colonial, que aproveita mais marcadores. As versões mantêm a
+A tabela usa um kit simulado com chamadas nos 28.228 marcadores do painel e
+os filtros padrão. O total real depende dos SNPs medidos pelo teste e da
+cobertura das referências. A ampliação aproveita mais posições já disponíveis.
+Nenhum genótipo ausente é imputado.
+
+O modelo colonial aproveita mais marcadores. Os dois modelos mantêm a
 separação peninsular e insular da Ibéria e as seis fontes subsaarianas do
-Cone Sul. O moderno acrescenta as mesmas referências italianas (4), alemãs
-(4) e eslavas (6). A menor interseção da referência alemã com os demais
-painéis reduz a cobertura. As contagens da simulação usam todos os loci do
-painel e os parâmetros padrão. O total aproveitado depende do RAW.
+Cone Sul. O moderno acrescenta as referências italianas (4), alemãs (4)
+e eslavas (6). A menor interseção da referência alemã com os demais
+painéis reduz a cobertura.
+
+### Norte da África
+
+A fonte reúne quatro referências marroquinas como base. As três mozabitas
+e as três argelinas entram conforme a cobertura de cada posição. O índice
+compara os grupos elegíveis em marcadores comuns com a mesma quantidade
+de alelos por posição. As referências sefarditas permanecem separadas.
+A importação dos dois modelos padrão da v1.43.0 acrescenta a nova fonte.
+Listas de fontes personalizadas são preservadas.
+
+### Marcadores do Caribe
+
+- **Ampliado · experimental** é o padrão. Mantém as transversões selecionadas
+  pelo modo conservador. Nos espaços disponíveis, admite transições A↔G e
+  C↔T observadas em pelo menos 21 das 23 referências indígenas. A cobertura
+  mínima é de 90% ou o limite configurado pelo usuário, se for maior.
+- **Conservador · só transversões** permite comparar a mesma composição
+  sem as transições, mais sensíveis a [danos no DNA antigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC4275898/).
+
+Ambos mantêm os filtros de cobertura das demais fontes e de distância
+genética entre marcadores. O modo ampliado exige o conjunto indígena
+completo das seis ilhas, sem outros grupos antigos. O arquivo `modelo.json`
+registra `snp_mode` como `expanded` ou `transversions`. O campo `qc` de
+`resultado.json` registra a contagem de cada tipo e a assinatura dos
+marcadores conservadores. Mais SNPs não garantem maior precisão.
 
 ### Índice indígena
 
@@ -62,8 +91,7 @@ pessoas, 200 SNPs compartilhados e suporte efetivo de 50 SNPs.
 Em ambas as versões, a única fonte judaica usa duas das quatro referências
 judaicas da Turquia do modelo colonial do Cone Sul, na mesma ordem de
 seleção determinística. É uma aproximação sefardita. Os modelos excluem
-Ashkenazi, o componente Norte da África e as referências judaicas
-norte-africanas. A ausência de uma fonte pode redistribuir afinidades
+referências asquenazes e referências judaicas norte-africanas. A ausência de uma fonte pode redistribuir afinidades
 entre as restantes. Reduzir a amostra não garante menor percentual.
 
 O controle repete o ajuste sem a fonte sefardita, preservando os SNPs,
@@ -79,12 +107,9 @@ aparece no relatório. Se o controle não convergir de forma consistente,
 ele é marcado como inconclusivo. O painel conserva todos os pesos originais.
 O JSON registra a comparação em `qc.sephardic_control`.
 
-Nos testes sintéticos sem contribuição sefardita, houve um exemplo com
-2,85% na versão colonial e 3,12% na moderna. O controle sinalizou ambos
-como incertos. Em uma simulação com 25% dessa fonte, o controle favoreceu
-sua inclusão no colonial e foi incerto no moderno. São verificações do
-funcionamento do código. A acurácia com pessoas reais ainda precisa
-de validação independente.
+Os testes sintéticos verificam a seleção de marcadores e o funcionamento
+do controle. A acurácia com pessoas reais ainda precisa de validação
+independente.
 
 ### Reprodutibilidade
 

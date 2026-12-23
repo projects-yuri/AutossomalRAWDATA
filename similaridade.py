@@ -210,6 +210,7 @@ def relative_tiers(scores):
 
 def compute_similarity(panel, sources, ids, g, P, context, coverage):
     result={}
+    caribbean=cb.is_caribbean(sources)
     for j,s in enumerate(sources):
         amazon=None
         if brazil_native(s) and set(s.get('frequency_supplements',[]))==set(DEFAULT_AMAZON_FREQUENCIES):
@@ -219,7 +220,9 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                 continue
         groups=candidate_groups(panel,sources,j)
         records=[]; eligible=[]; af=[]; masks=[]
-        match_depth=cb.is_native(s) or (s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
+        maghreb=caribbean and s['label']==cb.NORTH_AFRICA and set(s['populations'])=={
+            'ConeSul_Moroccan4','Mozabite_Controlled3.HO','Algerian_Controlled3.HO'}
+        match_depth=cb.is_native(s) or maghreb or (s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:
             cols=[panel.index[p] for p in pops]

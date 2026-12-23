@@ -15,7 +15,7 @@ def main():
     config=json.loads(args.modelo_json.read_text()) if args.modelo_json else {'sources':panel.models[args.modelo]}
     result=analyze(panel,args.raw.read_bytes(),config['sources'],args.nome,args.raw.name,
         build=str(config.get('build','37')),spacing_cm=config.get('spacing_cm',.02),
-        generations=config.get('generations',8),coverage=config.get('reference_min_coverage',.8),progress=print)
+        generations=config.get('generations',8),coverage=config.get('reference_min_coverage',.8),progress=print,snp_mode=config.get('snp_mode'))
     print(export_result(result,args.saida))
 
 if __name__=='__main__':main()

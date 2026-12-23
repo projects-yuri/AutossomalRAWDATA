@@ -650,8 +650,8 @@ MESSAGES.update({
     'Santa Lúcia': {'en':'Saint Lucia','es':'Santa Lucía'},
     'Curaçao': {'en':'Curaçao','es':'Curazao'},
     _cb.NOTE: {
-        'en':'The index compares six pre-colonial Indigenous groups. The Cuban sample is pre-ceramic. Sampling sites do not identify peoples or nationalities. Two Jewish references from Turkey serve as a Sephardic proxy. No Ashkenazi or North African source is included. These choices can redistribute affinities among sources and do not cap percentages.',
-        'es':'El índice compara seis grupos indígenas precoloniales. La muestra cubana es precerámica. Los lugares de muestreo no identifican pueblos ni nacionalidades. Dos referencias judías de Turquía sirven de aproximación sefardí. Sin fuentes asquenazíes ni norteafricanas. La selección puede redistribuir afinidades entre las fuentes y no limita los porcentajes.'},
+        'en':'The index compares six pre-colonial Indigenous groups. The Cuban sample is pre-ceramic. Sampling sites do not identify peoples or nationalities. Two Jewish references from Turkey serve as a Sephardic proxy. The separate North African source includes four Moroccan, three Mozabite and three Algerian references. Ashkenazi references are excluded. These choices can redistribute affinities among sources and do not cap percentages.',
+        'es':'El índice compara seis grupos indígenas precoloniales. La muestra cubana es precerámica. Los lugares de muestreo no identifican pueblos ni nacionalidades. Dos referencias judías de Turquía sirven de aproximación sefardí. El norte de África incluye cuatro referencias marroquíes, tres mozabitas y tres argelinas en una fuente separada. Sin referencias asquenazíes. La selección puede redistribuir afinidades entre las fuentes y no limita los porcentajes.'},
     _cb.MODERN_NOTE: {
         'en':'The modern model adds limited references from Italy, Germany and Slavic populations. German coverage reduces the number of available SNPs.',
         'es':'El modelo moderno añade referencias controladas de Italia, Alemania y pueblos eslavos. La cobertura alemana reduce el número de SNP disponibles.'},
@@ -674,4 +674,15 @@ MESSAGES.update({
         'es':'El control sefardí compara dos ajustes con los mismos SNP. Un ΔBIC positivo favorece conservar la fuente adicional. La comparación exploratoria no confirma el origen familiar.'},
     _cb.CONTROL_FAIL: {'en':'The Sephardic check was inconclusive. Interpret the percentage with caution.',
                        'es':'El control sefardí no fue concluyente. Interpreta el porcentaje con cautela.'},
+})
+
+MESSAGES.update({
+    _cb.MODE_LABEL: {'en':'Caribbean markers','es':'Marcadores del Caribe'},
+    _cb.MODES[_cb.EXPANDED]: {'en':'Expanded · experimental','es':'Ampliado · experimental'},
+    _cb.MODES[_cb.STRICT]: {'en':'Conservative · transversions only','es':'Conservador · solo transversiones'},
+    _cb.MODE_ERROR: {'en':'Marker selection is incompatible with this model.','es':'La selección de marcadores es incompatible con el modelo.'},
+    _cb.SNP_COUNTS: {'en':'{v0} transversions + {v1} transitions','es':'{v0} transversiones + {v1} transiciones'},
+    _cb.EXPANDED_NOTE: {
+        'en':'Expanded mode keeps transversions and adds transitions with at least 90% coverage in Indigenous Caribbean references. Transitions are more sensitive to ancient DNA damage. Check conservative mode before interpreting small differences.',
+        'es':'El modo ampliado conserva las transversiones y añade transiciones con una cobertura mínima del 90% en las referencias indígenas del Caribe. Las transiciones son más sensibles al daño del ADN antiguo. Compara con el modo conservador antes de interpretar diferencias pequeñas.'},
 })

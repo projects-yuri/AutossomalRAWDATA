@@ -14,13 +14,15 @@ ISLANDS = {
     'Caribe_SaintLucia': 'Santa Lúcia',
     'Caribe_Curacao': 'Curaçao',
 }
+NORTH_AFRICA = 'Norte da África'
 SEPHARDIC = 'Caribe_TurkishJew2'
 JEWISH_LABEL = 'Judeus Sefarditas'
 JEWISH_SECTION = 'Diáspora judaica'
 SEPHARDIC_PROXY = 'Judeus da Turquia · aproximação sefardita'
 NOTE = ('O índice compara seis grupos indígenas pré-coloniais. A amostra de Cuba é pré-cerâmica. '
         'Os locais de coleta não identificam povos ou nacionalidades. Duas referências judaicas da Turquia '
-        'representam uma aproximação sefardita. Sem Ashkenazi ou fonte do Norte da África. '
+        'representam uma aproximação sefardita. O Norte da África reúne quatro referências marroquinas, '
+        'três mozabitas e três argelinas em uma fonte separada. Sem Ashkenazi. '
         'Essa seleção pode redistribuir afinidades entre as fontes e não limita os percentuais.')
 MODERN_NOTE = ('O modelo moderno acrescenta referências controladas da Itália, da Alemanha e de povos eslavos. '
                'A cobertura alemã reduz a quantidade de SNPs disponíveis.')
@@ -33,10 +35,9 @@ STABILITY_NOTE = 'A coluna “Em primeiro” conta quantas vezes a referência l
 
 
 def sources(source, modern=False):
-    # Use an allowlist so future additions to the Southern Cone presets cannot
-    # silently introduce other Jewish references or a North African source.
+    # Preserve the independent, controlled Maghreb pool, never the Jewish pool.
     shared = [s for s in colonial_sources(source)
-              if s['section'] in ('Europeu', 'Subsaariano')]
+              if s['section'] in ('Europeu', 'Subsaariano') or s['label']==NORTH_AFRICA]
     if modern:
         immigrants = [source(label, MODERN_IMMIGRANT_POOLS[label], 'Europeu') for label in (
             'Península Itálica & Mediterrâneo', 'Alemanha & Europa Central', 'Povos Eslavos & Polacos')]
@@ -61,6 +62,77 @@ WEAK_NOTE = ('Nos mesmos SNPs, o critério BIC não favoreceu acrescentar a refe
 CONTROL_NOTE = ('O controle sefardita compara dois ajustes nos mesmos SNPs. Um ΔBIC positivo favorece manter '
                 'a fonte adicional. Essa comparação exploratória não confirma origem familiar.')
 CONTROL_FAIL = 'Não foi possível concluir o controle sefardita. Interprete o percentual com cautela.'
+
+
+EXPANDED = 'expanded'
+STRICT = 'transversions'
+MODES = {EXPANDED:'Ampliado · experimental', STRICT:'Conservador · só transversões'}
+MODE_LABEL = 'Marcadores do Caribe'
+MODE_ERROR = 'Seleção de marcadores incompatível com o modelo.'
+EXPANDED_NOTE = ('O modo ampliado mantém as transversões e admite transições com pelo menos 90% de cobertura '
+                 'nas referências indígenas do Caribe. Transições são mais sensíveis a danos no DNA antigo. '
+                 'Compare com o modo conservador antes de interpretar diferenças pequenas.')
+SNP_COUNTS = '{v0} transversões + {v1} transições'
+MIN_TRANSITION_COVERAGE = .90
+
+
+def can_expand(recipe):
+    # Never relax the filter for other ancient cohorts or edited island sets.
+    island_rows=[s for s in recipe if set(s['populations']).intersection(ISLANDS)]
+    return (len(island_rows)==1 and set(island_rows[0]['populations'])==ISLANDS.keys()
+            and not island_rows[0].get('optional_populations')
+            and not any(p.startswith('ConeSul_') and p.endswith('_Precolonial')
+                        for s in recipe for p in s['populations']))
+
+
+def resolve_mode(recipe, mode):
+    eligible=can_expand(recipe)
+    if mode is None:
+        return EXPANDED if eligible else STRICT
+    if mode not in (STRICT,EXPANDED) or (mode==EXPANDED and not eligible):
+        raise ValueError(MODE_ERROR)
+    return mode
+
+
+def transition_filter(panel, ids, recipe, coverage):
+    import numpy as np
+    j=next(i for i,s in enumerate(recipe) if is_native(s))
+    a,b=panel.z['a1'][ids],panel.z['a2'][ids]
+    is_transition=np.isin(np.char.add(a,b),('AG','GA','CT','TC'))
+    return is_transition & (coverage[ids,j]>=MIN_TRANSITION_COVERAGE)
+
+
+def thin_with_priority(chromosomes, cm, tv, spacing):
+    """Retain every spaced transversion, then fill gaps with transitions.
+
+    Inputs are in physical order. Both neighboring retained transversions
+    constrain any extra site, including at a chromosome boundary.
+    """
+    import numpy as np
+    anchors=np.zeros(len(tv),dtype=bool)
+    prev=None
+    for i in np.flatnonzero(tv):
+        if prev is None or chromosomes[i]!=chromosomes[prev] or cm[i]-cm[prev]>=spacing:
+            anchors[i]=True
+            prev=i
+    right=np.full(len(tv),np.inf)
+    limit=np.inf
+    for i in range(len(tv)-1,-1,-1):
+        if i+1==len(tv) or chromosomes[i]!=chromosomes[i+1]:
+            limit=np.inf
+        if anchors[i]:
+            limit=cm[i]
+        right[i]=limit
+    keep=anchors.copy()
+    left=-np.inf
+    for i in range(len(tv)):
+        if not i or chromosomes[i]!=chromosomes[i-1]:
+            left=-np.inf
+        if not tv[i] and cm[i]-left>=spacing and right[i]-cm[i]>=spacing:
+            keep[i]=True
+        if keep[i]:
+            left=cm[i]
+    return np.flatnonzero(keep)
 
 
 def compare_sephardic(sources, E, retention, weights, forward):

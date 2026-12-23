@@ -23,7 +23,7 @@ from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequenci
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.43.0'
+VERSION = '1.44.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -572,7 +572,7 @@ def emissions(P,g):
             np.where(g[:,None,None]==0,(1-a)*(1-b),a*(1-b)+(1-a)*b)),dtype=np.float64)
 
 def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', build='37',
-            spacing_cm=0.02, generations=8, coverage=0.8, progress=None, marker_ids=None):
+            spacing_cm=0.02, generations=8, coverage=0.8, progress=None, marker_ids=None, snp_mode=None):
     if not .005<=spacing_cm<=.2 or not 1<=generations<=30 or not .5<=coverage<=1:
         raise ValueError('Parâmetros avançados fora dos limites permitidos.')
     def say(s):
@@ -590,18 +590,31 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     qc['after_strict_reference_coverage']=int((strict & (panel.z['map_morgans'][ids]>0)).sum())
     ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
     uses_ancient=has_ancient_sources(panel.catalog_by_id,sources)
+    mode=cb.resolve_mode(sources,snp_mode)
+    extended=mode==cb.EXPANDED
     if uses_ancient:
-        ok &= transversion_mask(panel.z)[ids]
+        tv_mask=transversion_mask(panel.z)
+        if extended:
+            if any(panel.catalog_by_id[p].get('ploidy')==1 and p not in cb.ISLANDS
+                   for s in sources for p in s['populations']):
+                raise ValueError(cb.MODE_ERROR)
+            ok &= tv_mask[ids] | cb.transition_filter(panel,ids,sources,cov)
+        else:
+            ok &= tv_mask[ids]
     if marker_ids is not None:
         ok &= np.isin(ids,marker_ids)
     ids,g=ids[ok],g[ok]
     order=np.lexsort((panel.z['pos'][ids],panel.z['chr'][ids]))
     ids,g=ids[order],g[order]
-    chosen=[];last_ch=-1;last_cm=-1e9
-    for j,i in enumerate(ids):
-        ch=int(panel.z['chr'][i]); cm=100*panel.z['map_morgans'][i]
-        if ch!=last_ch or cm-last_cm>=spacing_cm:
-            chosen.append(j);last_ch=ch;last_cm=cm
+    if extended:
+        chosen=cb.thin_with_priority(panel.z['chr'][ids],100*panel.z['map_morgans'][ids],
+                                     tv_mask[ids],spacing_cm)
+    else:
+        chosen=[];last_ch=-1;last_cm=-1e9
+        for j,i in enumerate(ids):
+            ch=int(panel.z['chr'][i]); cm=100*panel.z['map_morgans'][i]
+            if ch!=last_ch or cm-last_cm>=spacing_cm:
+                chosen.append(j);last_ch=ch;last_cm=cm
     qc['after_reference_coverage']=len(ids)
     ids,g=ids[chosen],g[chosen]
     if len(ids)<200:
@@ -656,7 +669,12 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     if uses_ancient:
         ancient_ids={k for s in sources for k in s['populations'] if panel.catalog_by_id[k].get('ploidy')==1}
         if ancient_ids.intersection(cb.ISLANDS):
-            warnings.append(cb.WARNING)
+            warnings.append(cb.EXPANDED_NOTE if extended else cb.WARNING)
+            anchor_ids=ids[tv_mask[ids]]
+            qc.update(snp_mode=mode,transversions=len(anchor_ids),transitions=n-len(anchor_ids),
+                      transversion_loci_sha256=hashlib.sha256(anchor_ids.astype('<i8').tobytes()).hexdigest())
+            if extended:
+                qc['min_transition_native_coverage']=max(coverage,cb.MIN_TRANSITION_COVERAGE)
         if 'ConeSul_Uruguay_Precolonial' in ancient_ids:
             warnings.append(CONE_SUL_ANCIENT_WARNING)
         if not warnings:
@@ -692,7 +710,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     haplogroups = estimate_haplogroups(unpack_raw(raw, filename), build=build)
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,similarity=similarity,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
-                reference_min_coverage=coverage,build='37'),reference_manifest=manifest,
+                reference_min_coverage=coverage,build='37',
+                **({'snp_mode':mode} if cb.can_expand(sources) else {})),reference_manifest=manifest,
                 panel=panel.manifest,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
                 optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
                     mixture_parameters_percent=(100*w).tolist(),

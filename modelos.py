@@ -1,6 +1,7 @@
 """Model editing and validation shared by the Streamlit UI and its tests."""
 from copy import deepcopy
 import json
+import caribe as cb
 from ancestralidade import SECTIONS, VERSION, MAX_SOURCES, european_sources
 
 
@@ -61,8 +62,10 @@ def validate_config(panel, payload):
     coverage=float(payload.get('reference_min_coverage',.8))
     if not .005<=spacing<=.1 or not 1<=generations<=30 or not generations.is_integer() or not .5<=coverage<=1:
         raise ValueError('Os parâmetros do modelo estão fora dos limites permitidos.')
+    mode=cb.resolve_mode(clean,payload.get('snp_mode'))
     return dict(version=VERSION,sources=clean,build=build,spacing_cm=spacing,
-                generations=int(generations),reference_min_coverage=coverage)
+                generations=int(generations),reference_min_coverage=coverage,
+                **({'snp_mode':mode} if cb.can_expand(clean) else {}))
 
 
 def config_bytes(config):
@@ -356,6 +359,13 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
+    if previous_version=='1.43.0':
+        # Migrate only untouched 1.43 Caribbean recipes. Custom sources stay intact.
+        for name in cb.PRESETS:
+            updated=panel.models[name]
+            if sources==[s for s in updated if s['label']!=cb.NORTH_AFRICA]:
+                return deepcopy(updated)
+        return deepcopy(sources)
     if previous_version in (VERSION, '1.41.0', '1.42.0'):
         return deepcopy(sources)
     previous=copy(panel)

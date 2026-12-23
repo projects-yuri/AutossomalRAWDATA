@@ -18,18 +18,23 @@ ROOT=Path(__file__).resolve().parents[1]
 P=Panel(ROOT/'referencias')
 
 
-@pytest.mark.parametrize('name,base,n',[(cb.COLONIAL,CONE_SUL_COLONIAL,84),(cb.MODERN,CONE_SUL_MODERN,98)])
+@pytest.mark.parametrize('name,base,n',[(cb.COLONIAL,CONE_SUL_COLONIAL,94),(cb.MODERN,CONE_SUL_MODERN,108)])
 def test_exact_composition(name,base,n):
     recipe=P.models[name]
     assert validate_config(P,dict(version=VERSION,sources=recipe))['sources']==recipe
     expected=[s for s in P.models[base] if s['label'] not in
-              (CONE_SUL_NATIVE_LABEL,'Norte da África','Judeu Ashkenazi','Judeu Sefardita — MENA & Europa')]
+              (CONE_SUL_NATIVE_LABEL,'Judeu Ashkenazi','Judeu Sefardita — MENA & Europa')]
     assert recipe[:-2]==expected
     assert recipe[-2:]==[source(cb.NATIVE,list(cb.ISLANDS),'Indígena americano'),
                           source(cb.JEWISH_LABEL,[cb.SEPHARDIC],cb.JEWISH_SECTION)]
     ids=[i for s in recipe for i in s['populations']]
     assert sum(P.catalog_by_id[i]['n'] for i in ids)==n
-    assert not any(any(term in i for term in ['Ashkenazi','Moroccan','Mozabite','Algerian']) for i in ids)
+    assert not any('Ashkenazi' in i for i in ids)
+    assert [i for i in ids if 'Jew' in i or 'Sephardic' in i]==[cb.SEPHARDIC]
+    north=next(s for s in recipe if s['label']==cb.NORTH_AFRICA)
+    assert north['populations']==['ConeSul_Moroccan4','Mozabite_Controlled3.HO','Algerian_Controlled3.HO']
+    assert [P.catalog_by_id[i]['n'] for i in north['populations']]==[4,3,3]
+    assert north['optional_populations']==north['populations'][1:]
     assert P.catalog_by_id[cb.SEPHARDIC]['n']==2
     assert P.catalog_by_id[cb.SEPHARDIC]['subset_of']=='ConeSul_TurkishJew4'
     for parent in ('Turkish_Jew.HO','ConeSul_TurkishJew4'):
@@ -53,9 +58,11 @@ def test_ancient_cohorts_and_allele_counts():
     assert (transversion_mask(P.z)&(cov>=.8).all(1)).sum()>1000
 
 
-def synthetic(recipe,seed,native=.25):
+def synthetic(recipe,seed,native=.25,north=0.):
     probs,_,_=P.frequencies(recipe)
-    f=probs[:,0]*(.75-native)+probs[:,[s['label'] for s in recipe].index('Golfo da Guiné')]*.25+native*probs[:,-2]
+    labels=[s['label'] for s in recipe]
+    f=(probs[:,0]*(.75-native-north)+probs[:,labels.index('Golfo da Guiné')]*.25+
+       north*probs[:,labels.index(cb.NORTH_AFRICA)]+native*probs[:,-2])
     g=np.random.default_rng(seed).binomial(2,f)
     z=P.z
     return ('# build 37\n'+'\n'.join(f'{rs}\t{ch}\t{pos}\t'+str(a)*int(d)+str(b)*int(2-d)
@@ -70,7 +77,7 @@ def test_ranking_and_exports(name,tmp_path):
     assert recipe==before and out['optimizer']['converged']
     assert sum(r['percent'] for r in out['rows'])==pytest.approx(100)
     assert out['qc']['n_chromosomes']==22 and out['qc']['n_snps']>=500
-    assert cb.WARNING in out['warnings'] and not any('Uruguai' in w for w in out['warnings'])
+    assert cb.EXPANDED_NOTE in out['warnings'] and not any('Uruguai' in w for w in out['warnings'])
     info=out['similarity']['sources'][cb.NATIVE]
     assert info['status']=='ranked' and info['common_snps']>=200
     assert info['max_alleles_per_locus']==2
@@ -86,7 +93,7 @@ def test_ranking_and_exports(name,tmp_path):
     for lang in ('pt','en','es'):
         page=render_html(out,lang,show_references=False)
         assert translate(cb.NATIVE,lang) in page
-        assert not any(key in page for key in ('Uruguai','Uruguay','Ashkenazi','MENA','North Africa','Norte da África'))
+        assert not any(key in page for key in ('Uruguai','Uruguay','Ashkenazi','MENA'))
         with zipfile.ZipFile(export_result(out,tmp_path/lang,lang)) as z:
             assert not z.testzip()
             assert validate_config(P,json.loads(z.read('modelo.json')))['sources']==recipe
@@ -99,9 +106,9 @@ def test_weak_signal_keeps_estimate_and_adds_warning():
     from unittest.mock import patch
     recipe=P.models[cb.MODERN]
     raw=synthetic(recipe,56)
-    out=analyze(P,raw,recipe)
+    out=analyze(P,raw,recipe,snp_mode=cb.STRICT)
     with patch.object(cb,'compare_sephardic',return_value=None):
-        original=analyze(P,raw,recipe)
+        original=analyze(P,raw,recipe,snp_mode=cb.STRICT)
     assert original['rows']==out['rows']
     assert out['qc']['sephardic_control']['status']=='weak'
     assert cb.WEAK_NOTE in out['warnings']
@@ -123,6 +130,63 @@ def test_caribbean_selector():
     next(b for b in at.button if b.label=='Analisar DNA').click().run()
     assert not at.exception and not at.error
     assert 'similaridade.csv' in at.session_state.downloads
-    assert at.session_state.result['qc']['sephardic_control']['status']=='weak'
+    assert at.session_state.result['qc']['sephardic_control']['status'] in ('weak','favored')
+    assert at.session_state.result['qc']['transitions']>0
+    at.radio(key='caribe_snp_mode').set_value(cb.STRICT).run()
+    next(b for b in at.button if b.label=='Analisar DNA').click().run()
+    assert not at.exception and not at.error
+    assert at.session_state.result['qc']['transitions']==0
+    assert json.loads(at.session_state.downloads['modelo.json'])['snp_mode']==cb.STRICT
     at.selectbox(key='model_region').select('Cone Sul').run()
     assert at.session_state.result is None and at.session_state.sources==P.models[CONE_SUL_COLONIAL]
+
+
+@pytest.mark.parametrize('name,total,anchors',[(cb.COLONIAL,7735,1612),(cb.MODERN,2832,560)])
+def test_caribbean_expansion(name,total,anchors):
+    recipe=P.models[name]
+    raw=synthetic(recipe,56,north=.15)
+    strict=analyze(P,raw,recipe,snp_mode=cb.STRICT)
+    expanded=analyze(P,raw,recipe)
+    qc=expanded['qc']
+    assert qc['snp_mode']==cb.EXPANDED and qc['n_snps']==total
+    assert qc['transversions']==strict['qc']['n_snps']==anchors
+    assert qc['transitions']==total-anchors
+    assert qc['transversion_loci_sha256']==strict['qc']['analyzed_loci_sha256']
+    assert qc['min_transition_native_coverage']==.9
+    for result in (strict,expanded):
+        north=result['similarity']['sources'][cb.NORTH_AFRICA]
+        assert north['status']=='ranked' and len(north['candidates'])==3
+        assert north['max_alleles_per_locus']==6
+        assert result['qc']['n_chromosomes']==22
+
+
+def test_priority_and_coverage():
+    from types import SimpleNamespace
+    mock=SimpleNamespace(z=dict(a1=np.array(list('ACGTAA')),a2=np.array(list('GTACCG'))))
+    cov=np.array([[21/23],[.9],[20/23],[1.],[1.],[.89]])
+    recipe=[P.models[cb.COLONIAL][-2]]
+    assert cb.transition_filter(mock,np.arange(6),recipe,cov).tolist()==[True,True,False,True,False,False]
+    chosen=cb.thin_with_priority([1,1,1,1,1,1,2,2],[1,2,3,4,5,6,1,2],
+                                  np.array([0,1,0,0,0,1,0,0],dtype=bool),2)
+    assert chosen.tolist()==[1,3,5,6]
+
+
+@pytest.mark.parametrize('name',cb.PRESETS)
+def test_migration_and_scope(name):
+    recipe=deepcopy(P.models[name])
+    previous=[s for s in recipe if s['label']!=cb.NORTH_AFRICA]
+    config=dict(version='1.43.0',sources=previous)
+    assert validate_config(P,config)['sources']==recipe
+    previous[0]['label']='Personalizado'
+    assert validate_config(P,config)['sources']==previous
+    with pytest.raises(ValueError,match=cb.MODE_ERROR):
+        validate_config(P,dict(config,snp_mode='invalid'))
+    native=next(s for s in P.models[CONE_SUL_COLONIAL] if s['label']==CONE_SUL_NATIVE_LABEL)
+    assert not cb.can_expand(recipe+[native])
+    recipe[-2]['populations'].pop()
+    assert not cb.can_expand(recipe)
+    for other,sources in P.models.items():
+        if other not in cb.PRESETS:
+            assert not cb.can_expand(sources)
+            with pytest.raises(ValueError,match=cb.MODE_ERROR):
+                cb.resolve_mode(sources,cb.EXPANDED)

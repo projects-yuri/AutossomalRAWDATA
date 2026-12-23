@@ -18,7 +18,7 @@ def fingerprint(raw, config, name, simulation=False):
 def run_analysis(panel, raw, filename, name, config, simulation=False, progress=None, language='pt'):
     result=analyze(panel,raw,config['sources'],name=name,filename=filename,build=config['build'],
                    spacing_cm=config['spacing_cm'],generations=config['generations'],
-                   coverage=config['reference_min_coverage'],progress=progress)
+                   coverage=config['reference_min_coverage'],progress=progress,snp_mode=config.get('snp_mode'))
     if simulation:
         from haplogrupos import estimate_haplogroups
         result['haplogroups']=estimate_haplogroups('',simulation=True)
