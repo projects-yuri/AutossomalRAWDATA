@@ -6,7 +6,7 @@ from ancestralidade import Panel, VERSION, analyze, simulated_raw, render_html
 from cone_sul import (CONE_SUL_COLONIAL,CONE_SUL_MODERN,MODERN_IMMIGRANT_POOLS,CONE_SUL_NATIVE_LABEL,CONE_SUL_NATIVE,
     CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL,transversion_mask)
 from modelos import validate_config, config_bytes
-from similaridade import similarity_items
+from similaridade import similarity_items, SPAIN_REGIONS, candidate_groups
 from i18n import translate
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -54,7 +54,9 @@ def test_hmm_and_report_cap():
     assert abs(sum(r['percent'] for r in out['rows'])-100)<1e-6
     assert out['qc']['n_snps']>=200
     g=out['similarity']['sources']
-    assert {c['label'] for c in g[CONE_SUL_IBERIAN_LABEL]['candidates']}=={'Espanha','Andaluzia','Galícia'}
+    assert {c['label'] for c in g[CONE_SUL_IBERIAN_LABEL]['candidates']}=={label for _,label in SPAIN_REGIONS}
+    assert all(c['label']!='Espanha' for c in g[CONE_SUL_IBERIAN_LABEL]['candidates'])
+    assert len(similarity_items(out,{'source':CONE_SUL_IBERIAN_LABEL}))<=3
     uruguay=next(c for c in g[CONE_SUL_NATIVE_LABEL]['candidates'] if c['populations']==[CONE_SUL_NATIVE[-1]])
     assert uruguay['tier']=='neutral' and uruguay['reason']=='small_reference'
     assert all(len(similarity_items(out,row))<=3 for row in out['rows'])
@@ -84,14 +86,15 @@ def test_modern_preserves_colonial_and_balances_immigrant_groups():
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
     assert [x for x in s if x['label'] not in MODERN_IMMIGRANT_POOLS]==p.models[CONE_SUL_COLONIAL]
     immigrant=[x for x in s if x['label'] in MODERN_IMMIGRANT_POOLS]
-    assert len(immigrant)==5
+    assert len(immigrant)==4
+    assert all(x['label']!='França' for x in s)
     n=lambda src:sum(p.catalog_by_id[k]['n'] for k in src['populations'])
     iberic=sum(n(x) for x in s if x['label'] in (CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL))
     assert iberic==27
-    assert [n(x) for x in immigrant]==[6,6,4,6,4]
+    assert [n(x) for x in immigrant]==[6,5,4,4]
     assert all(n(x)<=iberic//4 for x in immigrant)
     for lang in ['en','es']: assert translate(CONE_SUL_MODERN,lang)!=CONE_SUL_MODERN
-    for child,parent in [('ConeSul_ItalianCampania3','Italian_Campania.HO'),('ConeSul_FrenchBrittany6','French_Brittany.HO')]:
+    for child,parent in [('ConeSul_ItalianCampania3','Italian_Campania.HO'),('ConeSul_Czech1','Czech_Restricted2.HO')]:
         assert p.catalog_by_id[child]['subset_of']==parent
         child_i,parent_i=p.index[child],p.index[parent]
         assert np.all(p.z['ac'][:,child_i]<=p.z['ac'][:,parent_i])
@@ -103,7 +106,7 @@ def test_modern_analysis_and_interface():
     s=p.models[CONE_SUL_MODERN]
     out=analyze(p,simulated_raw(p),s)
     assert abs(sum(r['percent'] for r in out['rows'])-100)<1e-6
-    assert len(out['rows'])==16
+    assert len(out['rows'])==15
     assert out['qc']['n_snps']>2000
     assert out['qc']['n_chromosomes']==22
     assert {c['label'] for c in out['similarity']['sources']['Península Itálica & Mediterrâneo']['candidates']}=={'Lombardia','Campânia'}

@@ -17,6 +17,22 @@ NOTE = 'Semelhança relativa às referências comparadas; não é percentual de 
 NO_SUPPORT = 'Dados insuficientes para comparar'
 IBERIAN = 'Península Ibérica'
 ITALIAN = 'Península Itálica & Mediterrâneo'
+from cone_sul import CONE_SUL_IBERIAN_LABEL
+# Diagnostic-only observed regional cohorts. Country-level Spanish remains
+# in the ancestry fit; it is never a region in the similarity ranking.
+SPAIN_REGIONS = [
+    ('Spanish_Andalucia.HO','Andaluzia'),
+    ('Spanish_Aragon.HO','Aragão'),
+    ('Basque_Spanish.HO','País Basco'),
+    ('Spanish_Galicia.HO','Galícia'),
+    ('Spanish_Extremadura.HO','Extremadura'),
+    ('Spanish_Castilla_y_Leon.HO','Castela e Leão'),
+    ('Spanish_Castilla_la_Mancha.HO','Castela-La Mancha'),
+    ('Spanish_Catalonia.HO','Catalunha'),
+    ('Spanish_Valencia.HO','Valência'),
+    ('Spanish_Murcia.HO','Múrcia'),
+    ('Spanish_Cantabria.HO','Cantábria'),
+]
 ITALY_REGIONS = [
     ('Italian_North.HO', 'Norte da Itália'),
     ('Italian_Campania.HO', 'Campânia'),
@@ -60,6 +76,14 @@ LABELS = {
 
 def candidate_groups(panel, sources, j):
     s = sources[j]
+    if s['label']==CONE_SUL_IBERIAN_LABEL:
+        def root(x):
+            while panel.catalog_by_id[x].get('subset_of'):
+                x=panel.catalog_by_id[x]['subset_of']
+            return x
+        occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
+        return [(label,[p]) for p,label in SPAIN_REGIONS
+                if p in panel.index and root(p) not in occupied]
     if s['label'] == ITALIAN and 'ConeSul_ItalianCampania3' not in s['populations']:
         # Diagnostic-only reference candidates, not new admixture sources.
         # Do not reuse an independently selected regional source/its subset.

@@ -1346,3 +1346,27 @@ Gana, Togo e Benim continuam pendentes de genótipos autossômicos compatíveis,
 com documentação, acesso autorizado e indivíduos distintos. O painel
 H3Africa e o estudo genômico do Benim (DOI 10.23708/KDRQMQ) são pistas de
 aquisição, não referências incorporadas neste pacote.
+
+### v1.38.0 — Cone Sul: imigração revisada e similaridade regional espanhola
+
+O Modelo Moderno não inclui mais França como fonte padrão. Alemanha & Europa
+Central passa de seis para cinco referências: quatro alemãs já existentes e
+uma tcheca extraída da subamostra fixa anterior de dois indivíduos, com os
+hashes, a cobertura e as contagens das duas populações de origem verificados.
+A referência tcheca mantém a cobertura obrigatória; as alemãs continuam
+complementares por causa da menor interseção de SNPs. Uma subamostra com uma
+pessoa não recebe classificação individual de similaridade. Reduzir n não
+impõe limites às proporções nem garante uma redução numérica no resultado.
+França continua no catálogo para modelos personalizados e no preset Outlier
+Brasileiros, que não sofreu alteração. Os demais presets e o painel base
+continuam intactos.
+
+O índice de semelhança peninsular dos dois modelos Cone Sul compara onze
+coortes regionais observadas em vez do rótulo genérico Espanha: Andaluzia,
+Aragão, País Basco, Galícia, Extremadura, Castela e Leão, Castela-La Mancha,
+Catalunha, Valência, Múrcia e Cantábria. No relatório aparecem no máximo as
+três primeiras referências classificadas, e o JSON de auditoria conserva
+todas. O ranking usa apenas os SNPs comuns com suporte suficiente, sem
+reajustar o HMM ou inserir as onze coortes no ajuste de ancestralidade.
+O ajuste peninsular permanece com 18 referências e o insular com nove.
+Reprodução da subamostra: `python scripts/import_cone_sul_czech.py /caminho/ho_merged_plink`.

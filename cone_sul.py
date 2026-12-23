@@ -16,6 +16,7 @@ CONE_SUL_NOTE = ('Modelo colonial experimental: referências indígenas pré-col
     'Canárias e Baleares representam o Ibérico Insular. As afinidades não determinam nacionalidade ou origem familiar.')
 CONE_SUL_MODERN_NOTE = ('Modelo moderno experimental: mantém o painel colonial do Cone Sul e acrescenta fontes de imigração '
     'controladas, com até seis referências por grupo, aproximadamente um quarto das 27 referências ibéricas. '
+    'Sem França; Alemanha e Europa Central têm cinco referências (quatro alemãs e uma tcheca). '
     'Esse limite é amostral e não limita os percentuais estimados.')
 CONE_SUL_ANCIENT_WARNING = ('Referências indígenas antigas e pseudo-haploides; somente transversões foram usadas. '
     'O Uruguai tem uma única referência independente de baixa cobertura. Resultados são exploratórios.')
@@ -40,9 +41,8 @@ def colonial_sources(source):
 
 MODERN_IMMIGRANT_POOLS = {
     'Península Itálica & Mediterrâneo': ['Italian_Lombardy.HO','ConeSul_ItalianCampania3'],
-    'Alemanha & Europa Central': ['German_Controlled4_GSE73996','Czech_Restricted2.HO'],
+    'Alemanha & Europa Central': ['German_Controlled4_GSE73996','ConeSul_Czech1'],
     'Povos Eslavos & Polacos': ['Polish.DG','Ukrainian_Lviv.HO'],
-    'França': ['ConeSul_FrenchBrittany6'],
     'Judeu Ashkenazi': ['Jew_Ashkenazi_Restricted4.HO'],
 }
 def modern_sources(source):
@@ -63,6 +63,7 @@ def transversion_mask(z):
 def load_cone_sul(folder,z,catalog,manifest):
     _load_counts(folder,z,catalog,manifest,'cone_sul_counts.json','cone_sul',CONE_SUL_NATIVE)
     _load_counts(folder,z,catalog,manifest,'cone_sul_immigrants.json','cone_sul_immigrants',['ConeSul_ItalianCampania3','ConeSul_FrenchBrittany6'])
+    _load_counts(folder,z,catalog,manifest,'cone_sul_czech.json','cone_sul_czech',['ConeSul_Czech1'])
 
 def _load_counts(folder,z,catalog,manifest,filename,key,required):
     doc=json.loads((folder/filename).read_text())
