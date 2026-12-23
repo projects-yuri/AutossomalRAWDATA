@@ -1,0 +1,98 @@
+"""Caribbean regional presets share the Iberian and African Southern Cone pools."""
+from cone_sul import colonial_sources, MODERN_IMMIGRANT_POOLS
+
+REGION = 'Caríbe'
+COLONIAL = REGION + ' — Modelo Colonial Padrão'
+MODERN = REGION + ' — Modelo Moderno (Imigrantes Controlados)'
+PRESETS = (COLONIAL, MODERN)
+NATIVE = 'Indígenas do Caribe'
+ISLANDS = {
+    'Caribe_Cuba': 'Cuba · pré-cerâmico',
+    'Caribe_Dominicana': 'República Dominicana',
+    'Caribe_PuertoRico': 'Porto Rico',
+    'Caribe_Bahamas': 'Bahamas',
+    'Caribe_SaintLucia': 'Santa Lúcia',
+    'Caribe_Curacao': 'Curaçao',
+}
+SEPHARDIC = 'Caribe_TurkishJew2'
+JEWISH_LABEL = 'Judeus Sefarditas'
+JEWISH_SECTION = 'Diáspora judaica'
+SEPHARDIC_PROXY = 'Judeus da Turquia · aproximação sefardita'
+NOTE = ('O índice compara seis grupos indígenas pré-coloniais. A amostra de Cuba é pré-cerâmica. '
+        'Os locais de coleta não identificam povos ou nacionalidades. Duas referências judaicas da Turquia '
+        'representam uma aproximação sefardita. Sem Ashkenazi ou fonte do Norte da África. '
+        'Essa seleção pode redistribuir afinidades entre as fontes e não limita os percentuais.')
+MODERN_NOTE = ('O modelo moderno acrescenta referências controladas da Itália, da Alemanha e de povos eslavos. '
+               'A cobertura alemã reduz a quantidade de SNPs disponíveis.')
+WARNING = ('Referências indígenas pré-coloniais do Caribe, com uma chamada por pessoa e marcador. '
+           'A análise usa apenas transversões. A cobertura e o número de referências variam entre as ilhas.')
+OTHER_ANCIENT = 'A análise com referências antigas usa apenas transversões.'
+INDEX_NOTE = ('A semelhança compara as referências de cada fonte nos mesmos SNPs. '
+              'O índice indígena iguala a quantidade de alelos por marcador. A ordem pode variar com a cobertura.')
+STABILITY_NOTE = 'A coluna “Em primeiro” conta quantas vezes a referência liderou ao retirar um cromossomo de cada vez, com os pesos do modelo fixos.'
+
+
+def sources(source, modern=False):
+    # Use an allowlist so future additions to the Southern Cone presets cannot
+    # silently introduce other Jewish references or a North African source.
+    shared = [s for s in colonial_sources(source)
+              if s['section'] in ('Europeu', 'Subsaariano')]
+    if modern:
+        immigrants = [source(label, MODERN_IMMIGRANT_POOLS[label], 'Europeu') for label in (
+            'Península Itálica & Mediterrâneo', 'Alemanha & Europa Central', 'Povos Eslavos & Polacos')]
+        shared[2:2] = immigrants
+    return shared + [
+        source(NATIVE, ISLANDS, 'Indígena americano'),
+        source(JEWISH_LABEL, [SEPHARDIC], JEWISH_SECTION),
+    ]
+
+
+def is_caribbean(recipe):
+    return any(p in ISLANDS or p == SEPHARDIC for s in recipe for p in s['populations'])
+
+
+def is_native(s):
+    return bool(s['populations']) and set(s['populations']) <= ISLANDS.keys()
+
+WEAK = 'Sinal sefardita incerto'
+INCONCLUSIVE = 'Comparação sefardita inconclusiva'
+WEAK_NOTE = ('Nos mesmos SNPs, o critério BIC não favoreceu acrescentar a referência sefardita. '
+             'O percentual foi mantido para auditoria e pode refletir sobreposição entre as referências.')
+CONTROL_NOTE = ('O controle sefardita compara dois ajustes nos mesmos SNPs. Um ΔBIC positivo favorece manter '
+                'a fonte adicional. Essa comparação exploratória não confirma origem familiar.')
+CONTROL_FAIL = 'Não foi possível concluir o controle sefardita. Interprete o percentual com cautela.'
+
+
+def compare_sephardic(sources, E, retention, weights, forward):
+    """Refit minus one mixture component, preserving emissions and loci.
+
+    BIC(reduced) - BIC(full) uses one extra free mixture weight and the
+    number of retained sites. Diagnostic only. Never edit the primary fit.
+    """
+    import numpy as np
+    from scipy.optimize import minimize
+    j = next((i for i,s in enumerate(sources) if s['populations']==[SEPHARDIC]), None)
+    if j is None or len(sources)<3:
+        return None
+    n=len(E)
+    reduced=np.ascontiguousarray(np.delete(np.delete(E,j,axis=1),j,axis=2))
+    w=np.delete(weights,j)
+    k=len(w)
+    obj=lambda v:-forward(reduced,retention,np.ascontiguousarray(v))/n
+    attempts=[]
+    for start in (w/w.sum(),np.ones(k)/k):
+        fit=minimize(obj,start,method='SLSQP',bounds=[(1e-8,1)]*k,
+                     constraints={'type':'eq','fun':lambda v:v.sum()-1,'jac':lambda v:np.ones(k)},
+                     options={'maxiter':200,'ftol':1e-10})
+        if fit.success and np.isfinite(fit.fun) and abs(fit.x.sum()-1)<1e-6 and (fit.x>=0).all():
+            attempts.append(float(-n*fit.fun))
+    full=float(forward(E,retention,weights))
+    report=dict(source=sources[j]['label'], n_snps=n, log_likelihood_full=full,
+                status='inconclusive', converged_starts=len(attempts))
+    if attempts:
+        null=max(attempts)
+        delta=float(2*(full-null)-np.log(n))
+        report.update(log_likelihood_reduced=null,delta_bic_reduced_minus_full=delta)
+        if len(attempts)==2 and full>=null-1e-3:
+            report['status']='favored' if delta>0 else 'weak'
+    return report

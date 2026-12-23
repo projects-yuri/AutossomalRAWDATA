@@ -21,8 +21,9 @@ from cone_sul import (INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, C
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
 import turquia_caucaso as tc
+import caribe as cb
 
-VERSION = '1.42.0'
+VERSION = '1.43.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -232,6 +233,8 @@ def presets(catalog):
     models[CONE_SUL_COLONIAL]=colonial_sources(source)
     models[CONE_SUL_MODERN]=modern_sources(source)
     models[tc.MODEL]=tc.regional_sources(source)
+    models[cb.COLONIAL]=cb.sources(source)
+    models[cb.MODERN]=cb.sources(source, modern=True)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -260,6 +263,7 @@ class Panel:
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'gulf_guinea_counts.json','gulf_guinea',['Mende.DG'])
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'piapoco_counts.json','piapoco',['Piapoco_Additional.DG'])
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'turquia_caucaso_counts.json','turquia_caucaso',tc.EXTENSION)
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'caribe_counts.json','caribe',list(cb.ISLANDS)+[cb.SEPHARDIC])
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
@@ -648,7 +652,15 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
     unavailable_references=unavailable_iberian_references(sources)
-    warnings=[CONE_SUL_ANCIENT_WARNING] if uses_ancient else []
+    warnings=[]
+    if uses_ancient:
+        ancient_ids={k for s in sources for k in s['populations'] if panel.catalog_by_id[k].get('ploidy')==1}
+        if ancient_ids.intersection(cb.ISLANDS):
+            warnings.append(cb.WARNING)
+        if 'ConeSul_Uruguay_Precolonial' in ancient_ids:
+            warnings.append(CONE_SUL_ANCIENT_WARNING)
+        if not warnings:
+            warnings.append(cb.OTHER_ANCIENT)
     if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
             s['label']=='Península Itálica & Mediterrâneo' for s in sources):
         warnings.append('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.')
@@ -668,6 +680,15 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
               analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest(),
               reference_metrics=panel.reference_metrics(sources,ids,coverage=coverage))
     similarity=compute_similarity(panel,sources,ids,g,P,context,coverage)
+    control=cb.compare_sephardic(sources,E,retention,w,hmm_forward)
+    if control is not None:
+        control['loci_sha256']=qc['analyzed_loci_sha256']
+        qc['sephardic_control']=control
+        if pct[next(i for i,s in enumerate(sources) if s['label']==control['source'])]>=DISPLAY_THRESHOLD:
+            if control['status']=='weak':
+                warnings.append(cb.WEAK_NOTE)
+            elif control['status']=='inconclusive':
+                warnings.append(cb.CONTROL_FAIL)
     haplogroups = estimate_haplogroups(unpack_raw(raw, filename), build=build)
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,similarity=similarity,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
@@ -798,10 +819,13 @@ def export_result(result, folder,language='pt'):
     (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD,trace_label=translate('Trace',language))),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(report_rows(result),columns=['source','section','report_section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
+    if cb.is_caribbean(result['config']['sources']):
+        frame['source']=frame['source'].map(lambda name:translate(name,language))
     frame['section']=frame['section'].map(lambda section:translate(section,language))
     frame['report_section']=frame['report_section'].map(lambda section:translate(section,language))
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
-    if tc.regional_model(result['config']['sources']) and 'similarity' in result:
+    recipe=result['config']['sources']
+    if (tc.regional_model(recipe) or cb.is_caribbean(recipe)) and 'similarity' in result:
         table=tc.similarity_table(result,lambda text:translate(text,language))
         pd.DataFrame(table).convert_dtypes().to_csv(folder/'similaridade.csv',index=False,encoding='utf-8-sig')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)

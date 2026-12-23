@@ -2,7 +2,97 @@
 
 Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
-Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
+Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
+
+## Caríbe · Caribbean · v1.43.0
+
+Em **Analisar DNA → Regiões / Países → Caríbe**, selecione a versão
+colonial ou moderna. O menu em inglês usa **Caribbean** e o espanhol usa
+**Caribe**. As configurações do Brasil, Cone Sul e Turquia e Cáucaso foram
+preservadas.
+
+| Configuração | Fontes | Pessoas no ajuste | Cobertura na simulação completa |
+|---|---:|---:|---:|
+| Colonial Padrão | 10 | 84 | 1.619 SNPs |
+| Moderno (Imigrantes Controlados) | 13 | 98 | 562 SNPs |
+
+Comece pelo colonial, que aproveita mais marcadores. As versões mantêm a
+separação peninsular e insular da Ibéria e as seis fontes subsaarianas do
+Cone Sul. O moderno acrescenta as mesmas referências italianas (4), alemãs
+(4) e eslavas (6). A menor interseção da referência alemã com os demais
+painéis reduz a cobertura. As contagens da simulação usam todos os loci do
+painel e os parâmetros padrão. O total aproveitado depende do RAW.
+
+### Índice indígena
+
+| Localização das referências | Pessoas | Recorte |
+|---|---:|---|
+| Cuba | 5 | Pré-cerâmico |
+| República Dominicana | 5 | Cerâmico |
+| Porto Rico | 5 | Cerâmico |
+| Bahamas | 4 | Cerâmico |
+| Santa Lúcia | 2 | Cerâmico |
+| Curaçao | 2 | Cerâmico |
+
+As 23 pessoas entram em uma única fonte **Indígenas do Caribe**. O índice
+compara localizações arqueológicas. Ele não identifica povos específicos
+nem distingue a nacionalidade dos antepassados. A amostragem de Cuba
+representa um período diferente das demais.
+
+As coortes vêm do conjunto PLINK existente e dos metadados AADR v66 HO.
+O recorte exige intervalo de datação terminado antes de 1492, avaliação
+Pass, ausência de alertas e de parentesco registrado, chamadas
+pseudo-haploides e cobertura mínima de 70% nas transversões. A seleção
+retém até cinco pessoas por localização em ordem decrescente de cobertura,
+com desempate por identificador. A análise conta um alelo por genótipo
+antigo observado. O arquivo de reconstrução verifica as entradas e exclui
+duplicações. O pacote contém somente contagens agregadas das novas coortes.
+
+O índice usa os mesmos SNPs em todos os grupos elegíveis e iguala o
+número de alelos comparados por marcador pelo procedimento descrito na
+seção Turquia e Cáucaso. O relatório exibe até três referências. A aba
+**Comparações de referência** e o arquivo **similaridade.csv** mostram
+as seis, com a contagem de primeiras posições ao retirar um cromossomo
+por vez. O índice pode ficar sem classificação por baixa cobertura ou
+suporte efetivo insuficiente. Os mínimos são dois grupos de duas ou mais
+pessoas, 200 SNPs compartilhados e suporte efetivo de 50 SNPs.
+
+### Controle sefardita
+
+Em ambas as versões, a única fonte judaica usa duas das quatro referências
+judaicas da Turquia do modelo colonial do Cone Sul, na mesma ordem de
+seleção determinística. É uma aproximação sefardita. Os modelos excluem
+Ashkenazi, o componente Norte da África e as referências judaicas
+norte-africanas. A ausência de uma fonte pode redistribuir afinidades
+entre as restantes. Reduzir a amostra não garante menor percentual.
+
+O controle repete o ajuste sem a fonte sefardita, preservando os SNPs,
+as distâncias genéticas e as demais frequências. A diferença de BIC
+(reduzido menos completo) é duas vezes o ganho de log-verossimilhança
+menos o logaritmo natural do número de SNPs. Há um peso livre adicional.
+O diagnóstico é exploratório, pois o número de SNPs não representa
+necessariamente o número de observações independentes e os pesos têm
+limites. Não se trata de probabilidade de origem ou teste de identidade.
+
+Um valor não positivo gera **Sinal sefardita incerto** quando o componente
+aparece no relatório. Se o controle não convergir de forma consistente,
+ele é marcado como inconclusivo. O painel conserva todos os pesos originais.
+O JSON registra a comparação em `qc.sephardic_control`.
+
+Nos testes sintéticos sem contribuição sefardita, houve um exemplo com
+2,85% na versão colonial e 3,12% na moderna. O controle sinalizou ambos
+como incertos. Em uma simulação com 25% dessa fonte, o controle favoreceu
+sua inclusão no colonial e foi incerto no moderno. São verificações do
+funcionamento do código. A acurácia com pessoas reais ainda precisa
+de validação independente.
+
+### Reprodutibilidade
+
+Os estudos de origem estão registrados nos metadados de cada coorte em
+`referencias/caribe_counts.json`. Para reconstruir o arquivo a partir de
+cópias autorizadas dos originais, use
+`python scripts/build_caribe.py CAMINHO/ho_merged_plink CAMINHO/metadados.janno.txt`.
+O aplicativo usa a extensão já incluída e dispensa os dados individuais.
 
 ## Turquia e Cáucaso · v1.42.0
 
@@ -1485,7 +1575,7 @@ preset. O limite visual de três candidatas por componente permanece.
 
 ### v1.37.0 — Regiões / Países e Golfo da Guiné
 
-O seletor Regiões / Países (Brasil, Cone Sul e Turquia e Cáucaso) aparece acima de Modelo pronto.
+O seletor Regiões / Países aparece acima de Modelo pronto.
 Brasil reúne os seis modelos existentes; Cone Sul reúne os dois modelos
 colonial e moderno. O restante dos respectivos painéis não mudou. O limite
 de seis referências por grupo imigrante do moderno permanece, e os índices

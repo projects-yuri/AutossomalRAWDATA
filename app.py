@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 import turquia_caucaso as tc
+import caribe as cb
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL, MODERN_IMMIGRANT_POOLS
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from ancestralidade import NATIVE_AMERICAN_POPULATIONS, MAX_SOURCES
@@ -40,6 +41,8 @@ def load_preset(panel):
     st.session_state.result_fingerprint = None
 
 def preset_region(preset):
+    if preset in cb.PRESETS:
+        return cb.REGION
     if preset == tc.MODEL:
         return tc.REGION
     return 'Cone Sul' if preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN) else 'Brasil'
@@ -182,7 +185,14 @@ def show_lineage_details(lineages,t):
 def show_regional_similarity(result, t):
     st.subheader(t('Índice de semelhança'))
     st.caption(t('A ordem vale dentro de cada fonte. Amostras pequenas podem mudar a classificação.'))
-    st.caption(t('A coluna “Em primeiro” conta quantas vezes a referência liderou ao retirar um cromossomo de cada vez, com os pesos do modelo fixos.'))
+    st.caption(t(cb.STABILITY_NOTE))
+    control=result['qc'].get('sephardic_control')
+    if control:
+        st.caption(t(cb.CONTROL_NOTE))
+        if control['status']=='inconclusive':
+            st.warning(t(cb.CONTROL_FAIL))
+        else:
+            st.write(f"ΔBIC = {control['delta_bic_reduced_minus_full']:+.2f} · {control['n_snps']} SNPs")
     st.dataframe(pd.DataFrame(tc.similarity_table(result,t)).convert_dtypes(), hide_index=True, width='stretch')
 
 
@@ -244,7 +254,7 @@ def app():
             with name_col:
                 st.text_input(t('Nome no relatório'), max_chars=100, key='sample_name')
             with col_model:
-                st.selectbox(t('Regiões / Países'), ['Brasil','Cone Sul',tc.REGION], key='model_region', format_func=t,
+                st.selectbox(t('Regiões / Países'), ['Brasil','Cone Sul',tc.REGION,cb.REGION], key='model_region', format_func=t,
                     on_change=select_region,args=(panel,))
                 st.selectbox(t('Modelo pronto'), regional_models(panel,st.session_state.model_region), key='preset', format_func=t,
                     on_change=load_preset,args=(panel,))
@@ -361,6 +371,10 @@ def app():
                         if st.session_state.preset==CONE_SUL_MODERN:
                             st.info(t(CONE_SUL_MODERN_NOTE))
                         st.info(t(CONE_SUL_NOTE))
+                    elif st.session_state.preset in cb.PRESETS:
+                        st.info(t(cb.NOTE))
+                        if st.session_state.preset==cb.MODERN:
+                            st.caption(t(cb.MODERN_NOTE))
                     elif st.session_state.preset==tc.MODEL:
                         st.info(t(tc.NOTE))
                     else:
@@ -426,7 +440,10 @@ def app():
             italian_active=any(set(s['populations']) & {'Tuscany_TSI.DG','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO','Italian_North_Additional.DG'}
                 for s in result['config']['sources'])
             is_tc = tc.regional_model(result['config']['sources'])
-            if is_tc:
+            is_caribe = cb.is_caribbean(result['config']['sources'])
+            if is_caribe:
+                st.caption(t(cb.INDEX_NOTE))
+            elif is_tc:
                 st.caption(t(tc.NOTE))
             else:
                 st.info(t('Este resultado inclui uma fonte italiana.' if italian_active else 'Este resultado não inclui uma fonte italiana.'))
@@ -442,6 +459,10 @@ def app():
                             if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
                                 st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
+                        elif is_caribe:
+                            st.caption(t(cb.NOTE))
+                            if any(s['label'] in MODERN_IMMIGRANT_POOLS for s in result['config']['sources']):
+                                st.caption(t(cb.MODERN_NOTE))
                         elif is_tc:
                             st.caption(t(tc.NOTE))
                         else:
@@ -467,7 +488,7 @@ def app():
                         c1, c2 = st.columns(2)
                         c1.download_button(t('Baixar percentuais CSV'), downloads['percentuais.csv'], 'percentuais.csv', 'text/csv')
                         c2.download_button(t('Baixar resultado JSON'), downloads['resultado.json'], 'resultado.json', 'application/json')
-                if is_tc:
+                if is_tc or is_caribe:
                     with comparisons_tab:
                         show_regional_similarity(result, t)
                 else:
@@ -678,7 +699,10 @@ def app():
             st.write(t('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.'))
             st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
             st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
-            st.write(t(tc.NOTE if st.session_state.preset==tc.MODEL else JEWISH_PROXY_NOTE))
+            if st.session_state.preset in cb.PRESETS:
+                st.write(t(cb.NOTE))
+            else:
+                st.write(t(tc.NOTE if st.session_state.preset==tc.MODEL else JEWISH_PROXY_NOTE))
             st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
             st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))
 if __name__ == '__main__':

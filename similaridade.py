@@ -10,6 +10,7 @@ import numpy as np
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
 from cone_sul import CONE_SUL_IBERIAN_LABEL
 import turquia_caucaso as tc
+import caribe as cb
 
 MIN_COMMON_SNPS = 200
 MIN_EFFECTIVE_SNPS = 50.0
@@ -218,7 +219,7 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                 continue
         groups=candidate_groups(panel,sources,j)
         records=[]; eligible=[]; af=[]; masks=[]
-        match_depth=(s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
+        match_depth=cb.is_native(s) or (s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:
             cols=[panel.index[p] for p in pops]
@@ -269,6 +270,9 @@ def similarity_items(result, row):
     info=result.get('similarity',{}).get('sources',{}).get(row['source'])
     if not info:
         return []
+    control=result.get('qc',{}).get('sephardic_control',{})
+    if control.get('source')==row['source'] and control.get('status')!='favored':
+        return [(cb.WEAK if control['status']=='weak' else cb.INCONCLUSIVE,'neutral')]
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
     return [(c['label'],c['tier']) for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]

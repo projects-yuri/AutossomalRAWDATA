@@ -633,3 +633,45 @@ MESSAGES['Em primeiro']={'en':'Ranked first','es':'En primer lugar'}
 MESSAGES['A coluna “Em primeiro” conta quantas vezes a referência liderou ao retirar um cromossomo de cada vez, com os pesos do modelo fixos.']={
     'en':'“Ranked first” counts how often a reference led when one chromosome at a time was excluded, with model weights held fixed.',
     'es':'“En primer lugar” cuenta cuántas veces lideró cada referencia al excluir un cromosoma por vez, manteniendo fijos los pesos del modelo.'}
+
+# Caribbean reference groups and methods (1.43).
+import caribe as _cb
+MESSAGES.update({
+    _cb.REGION: {'en':'Caribbean','es':'Caribe'},
+    _cb.COLONIAL: {'en':'Caribbean — Standard Colonial Model','es':'Caribe — Modelo colonial estándar'},
+    _cb.MODERN: {'en':'Caribbean — Modern Model (Controlled Immigrants)','es':'Caribe — Modelo moderno (inmigrantes controlados)'},
+    _cb.NATIVE: {'en':'Indigenous Caribbean','es':'Indígenas del Caribe'},
+    _cb.JEWISH_LABEL: {'en':'Sephardic Jewish','es':'Judíos sefardíes'},
+    _cb.JEWISH_SECTION: {'en':'Jewish diaspora','es':'Diáspora judía'},
+    _cb.SEPHARDIC_PROXY: {'en':'Jews of Turkey · Sephardic proxy','es':'Judíos de Turquía · aproximación sefardí'},
+    'Cuba · pré-cerâmico': {'en':'Cuba · pre-ceramic','es':'Cuba · precerámico'},
+    'Porto Rico': {'en':'Puerto Rico','es':'Puerto Rico'},
+    'República Dominicana': {'en':'Dominican Republic','es':'República Dominicana'},
+    'Santa Lúcia': {'en':'Saint Lucia','es':'Santa Lucía'},
+    'Curaçao': {'en':'Curaçao','es':'Curazao'},
+    _cb.NOTE: {
+        'en':'The index compares six pre-colonial Indigenous groups. The Cuban sample is pre-ceramic. Sampling sites do not identify peoples or nationalities. Two Jewish references from Turkey serve as a Sephardic proxy. No Ashkenazi or North African source is included. These choices can redistribute affinities among sources and do not cap percentages.',
+        'es':'El índice compara seis grupos indígenas precoloniales. La muestra cubana es precerámica. Los lugares de muestreo no identifican pueblos ni nacionalidades. Dos referencias judías de Turquía sirven de aproximación sefardí. Sin fuentes asquenazíes ni norteafricanas. La selección puede redistribuir afinidades entre las fuentes y no limita los porcentajes.'},
+    _cb.MODERN_NOTE: {
+        'en':'The modern model adds limited references from Italy, Germany and Slavic populations. German coverage reduces the number of available SNPs.',
+        'es':'El modelo moderno añade referencias controladas de Italia, Alemania y pueblos eslavos. La cobertura alemana reduce el número de SNP disponibles.'},
+    _cb.WARNING: {
+        'en':'Pre-colonial Indigenous Caribbean references with one call per person per marker. Only transversions are used. Coverage and sample sizes vary across islands.',
+        'es':'Referencias indígenas precoloniales del Caribe con una observación por persona y marcador. Solo se utilizan transversiones. La cobertura y el número de referencias varían entre islas.'},
+    _cb.OTHER_ANCIENT: {'en':'Only transversions are used for analyses with ancient references.','es':'Los análisis con referencias antiguas solo usan transversiones.'},
+    _cb.INDEX_NOTE: {
+        'en':'Similarity compares references within each source on the same SNPs. The Indigenous index matches allele counts per marker. Ranks may vary with coverage.',
+        'es':'La semejanza compara las referencias de cada fuente en los mismos SNP. El índice indígena iguala el número de alelos por marcador. El orden puede variar con la cobertura.'},
+})
+MESSAGES.update({
+    _cb.WEAK: {'en':'Uncertain Sephardic signal','es':'Señal sefardí incierta'},
+    _cb.INCONCLUSIVE: {'en':'Inconclusive Sephardic comparison','es':'Comparación sefardí no concluyente'},
+    _cb.WEAK_NOTE: {
+        'en':'On the same SNPs, BIC did not favor adding the Sephardic reference. The percentage is retained for review and may reflect overlapping references.',
+        'es':'Con los mismos SNP, el criterio BIC no favoreció añadir la referencia sefardí. Se conserva el porcentaje para su revisión. Puede reflejar solapamiento entre referencias.'},
+    _cb.CONTROL_NOTE: {
+        'en':'The Sephardic check compares two fits on the same SNPs. Positive ΔBIC favors retaining the extra source. This exploratory comparison does not establish family origins.',
+        'es':'El control sefardí compara dos ajustes con los mismos SNP. Un ΔBIC positivo favorece conservar la fuente adicional. La comparación exploratoria no confirma el origen familiar.'},
+    _cb.CONTROL_FAIL: {'en':'The Sephardic check was inconclusive. Interpret the percentage with caution.',
+                       'es':'El control sefardí no fue concluyente. Interpreta el porcentaje con cautela.'},
+})

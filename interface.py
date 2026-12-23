@@ -17,6 +17,7 @@ REPORT_COLORS = {
     'Oceania': '#4338CA',
     'Turquia e Cáucaso': '#6333B5',
     'Regiões vizinhas': '#0B7165',
+    'Diáspora judaica': '#8B366A',
     'Outras referências': '#475569',
 }
 TRACE_COLOR = '#64748B'
