@@ -498,3 +498,25 @@ MESSAGES['Judeu Sefardita — MENA & Europa']={'pt':'Judeus Sefarditas','en':'Se
 MESSAGES['Europeu']={'pt':'Europa','en':'European','es':'Europeo'}
 MESSAGES['Mozabite']={'pt':'Mozabitas','en':'Mozabite','es':'Mozabitas'}
 MESSAGES['Algerian']={'pt':'Argelinos','en':'Algerian','es':'Argelinos'}
+
+# Southern Cone colonial preset; country labels refer to archaeological
+# sampling geography, not modern nationality or genetically discrete groups.
+from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_NOTE, CONE_SUL_ANCIENT_WARNING, CONE_SUL_NATIVE_LABEL, CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL
+MESSAGES.update({
+ CONE_SUL_COLONIAL: {'en':'Southern Cone — Standard Colonial Model','es':'Cono Sur — Modelo Colonial Estándar'},
+ CONE_SUL_NATIVE_LABEL: {'en':'Indigenous Southern Cone','es':'Indígenas del Cono Sur'},
+ CONE_SUL_IBERIAN_LABEL: {'en':'Iberian Peninsula — Spain','es':'Península ibérica — España'},
+ CONE_SUL_INSULAR_LABEL: {'en':'Insular Iberian','es':'Ibérico insular'},
+ 'Chile — pré-colonial': {'en':'Chile — pre-colonial','es':'Chile — precolonial'},
+ 'Argentina — pré-colonial': {'en':'Argentina — pre-colonial','es':'Argentina — precolonial'},
+ 'Uruguai — pré-colonial': {'en':'Uruguay — pre-colonial','es':'Uruguay — precolonial'},
+ 'Espanha': {'en':'Spain','es':'España'},
+ 'Andaluzia': {'en':'Andalusia','es':'Andalucía'},
+ 'Galícia': {'en':'Galicia','es':'Galicia'},
+ 'Canárias': {'en':'Canary Islands','es':'Canarias'},
+ 'Baleares': {'en':'Balearic Islands','es':'Baleares'},
+ CONE_SUL_NOTE: {'en':'Experimental colonial model: pre-colonial Indigenous references from Chile, Argentina and Uruguay; Uruguay has only one independent low-coverage individual, used when measured and not ranked for similarity. Canary and Balearic Islands represent insular Iberia. Affinities do not determine nationality or family origin.',
+ 'es':'Modelo colonial experimental: referencias indígenas precoloniales de Chile, Argentina y Uruguay; Uruguay cuenta con un solo individuo independiente de baja cobertura, utilizado cuando se mide y sin clasificación de similitud. Canarias y Baleares representan Iberia insular. Las afinidades no determinan nacionalidad ni origen familiar.'},
+ CONE_SUL_ANCIENT_WARNING: {'en':'Ancient pseudo-haploid Indigenous references; only transversions were used. Uruguay has a single independent low-coverage reference. Results are exploratory.',
+ 'es':'Referencias indígenas antiguas pseudohaploides; se usaron solo transversiones. Uruguay tiene una sola referencia independiente de baja cobertura. Resultados exploratorios.'},
+})

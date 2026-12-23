@@ -1,4 +1,4 @@
-"""yAdmixture 1.34.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.35.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -16,9 +16,10 @@ from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
+from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_ANCIENT_WARNING, colonial_sources, load_cone_sul, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.34.0'
+VERSION = '1.35.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -218,6 +219,7 @@ def presets(catalog):
             src['populations']=['Turkish_Jew.HO']
             src.pop('optional_populations',None)
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted,BRAZIL_NATIVE_JEWISH_CONTROLLED:native_jewish}
+    models[CONE_SUL_COLONIAL]=colonial_sources(source)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -241,6 +243,7 @@ class Panel:
         with np.load(path,allow_pickle=False) as z:
             self.z = {k:z[k] for k in z.files}
         load_north_africa(self.folder,self.z,self.catalog,self.manifest)
+        load_cone_sul(self.folder,self.z,self.catalog,self.manifest)
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
@@ -309,8 +312,11 @@ class Panel:
             counts=self.z['ac'][:,cols].astype(np.float64)
             optional=np.array([x in s.get('optional_populations', []) for x in s['populations']])
             use=(~optional)[None,:] | (called/population_n>=coverage)
-            a = np.where(use,counts,0).sum(axis=1)
-            n = np.where(use,called,0).sum(axis=1)
+            # PLINK stores ancient pseudo-haploid calls as doubled homozygous
+            # dosages; count one observed allele per person, not two.
+            weight=np.array([self.catalog_by_id[x].get('ploidy',2)/2 for x in s['populations']])
+            a = np.where(use,counts,0).dot(weight)
+            n = np.where(use,called,0).dot(weight)
             total = sum(self.catalog_by_id[x]['n'] for x in s['populations'])
             supplements=s.get('frequency_supplements',[])
             p.append(mix_published_frequencies(a,n,getattr(self,'published_frequencies',{}),supplements))
@@ -320,6 +326,8 @@ class Panel:
             manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']],
                 coverage_populations=[x for x in s['populations'] if x not in s.get('optional_populations',[])],
                 frequency_estimator='observed individual counts; (A1 + 0.5) / (2 * called + 1)'))
+            if (weight!=1).any():
+                manifest[-1]['frequency_estimator']='Observed alleles; pseudo-haploid calls count once; (A1 + 0.5) / (alleles + 1)'
             if supplements:
                 manifest[-1].update(
                     published_frequency_details=[self.published_catalog[x] for x in supplements],
@@ -552,6 +560,9 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
         strict &= panel.z['called'][np.ix_(ids,cols)].sum(1,dtype=float)/total>=coverage
     qc['after_strict_reference_coverage']=int((strict & (panel.z['map_morgans'][ids]>0)).sum())
     ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
+    uses_ancient=has_ancient_sources(panel.catalog_by_id,sources)
+    if uses_ancient:
+        ok &= transversion_mask(panel.z)[ids]
     if marker_ids is not None:
         ok &= np.isin(ids,marker_ids)
     ids,g=ids[ok],g[ok]
@@ -612,7 +623,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             chromosomes.append(dict(chromosome=int(c),covered_bp=covered,
                 **{s['label']:float(v) for s,v in zip(sources,100*pairs[mask].sum(0)/covered)}))
     unavailable_references=unavailable_iberian_references(sources)
-    warnings=[]
+    warnings=[CONE_SUL_ANCIENT_WARNING] if uses_ancient else []
     if any(s['label']=='Alemanha & Europa Central' for s in sources) and not any(
             s['label']=='Península Itálica & Mediterrâneo' for s in sources):
         warnings.append('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.')

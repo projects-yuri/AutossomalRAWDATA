@@ -10,6 +10,7 @@ import numpy as np
 MIN_COMMON_SNPS = 200
 MIN_EFFECTIVE_SNPS = 50.0
 MIN_REFERENCE_N = 2
+MAX_DISPLAY_POPULATIONS = 3
 TITLE = 'Índice de semelhança'
 LEGEND = 'Azul: maior · Amarelo: intermediária · Vermelho: menor · Cinza: sem classificação'
 NOTE = 'Semelhança relativa às referências comparadas; não é percentual de ancestralidade.'
@@ -24,6 +25,12 @@ ITALY_REGIONS = [
 ]
 LABELS = {
     'ESN.HO': 'Esan',
+    'IberiaV66_Spanish': 'Espanha',
+    'Spanish_Andalucia.HO': 'Andaluzia',
+    'Spanish_Galicia.HO': 'Galícia',
+    'IBS_CanaryIslands.HO': 'Canárias',
+    'Spanish_Baleares.HO': 'Baleares',
+    'Spanish_Menorca.HO': 'Menorca',
     'LWK.HO': 'Luhya (LWK)',
     'Ju_hoan_North.HO': "Juǀ’hoan North",
     'Mandenka_Controlled8.HO': 'Mandenka',
@@ -118,7 +125,9 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
             cols=[panel.index[p] for p in pops]
             n=sum(panel.catalog_by_id[p]['n'] for p in pops)
             called=panel.z['called'][np.ix_(ids,cols)].sum(axis=1,dtype=float)
-            count=panel.z['ac'][np.ix_(ids,cols)].sum(axis=1,dtype=float)
+            weight=np.array([panel.catalog_by_id[p].get('ploidy',2)/2 for p in pops])
+            count=panel.z['ac'][np.ix_(ids,cols)].astype(float).dot(weight)
+            effective_called=panel.z['called'][np.ix_(ids,cols)].astype(float).dot(weight)
             covered=called/n>=coverage
             record=dict(label=label,populations=pops,n=n,tier='neutral',
                 covered_snps=int(covered.sum()))
@@ -128,7 +137,7 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
             elif covered.sum()<MIN_COMMON_SNPS:
                 record['reason']='insufficient_coverage'
             else:
-                eligible.append(record);masks.append(covered);af.append((count+.5)/(2*called+1))
+                eligible.append(record);masks.append(covered);af.append((count+.5)/(2*effective_called+1))
         info=dict(status='single_reference' if len(records)==1 else 'insufficient_support',
                   candidates=records)
         if len(records)>1 and len(eligible)>1:
@@ -155,4 +164,4 @@ def similarity_items(result, row):
         return []
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
-    return [(c['label'],c['tier']) for c in info['candidates']]
+    return [(c['label'],c['tier']) for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]

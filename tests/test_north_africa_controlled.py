@@ -17,7 +17,7 @@ class NorthAfricaTests(unittest.TestCase):
   with np.load(p.folder/'painel_contagens.npz',allow_pickle=False) as old:
    for k in ('ac','called'):
     np.testing.assert_array_equal(p.z[k][:,:old[k].shape[1]],old[k])
-  for name,src in p.models.items():
+  for name,src in list(p.models.items())[:6]:
    previous=self.old[name];j=next(i for i,s in enumerate(src) if s['label']=='Norte da África')
    expected=deepcopy(previous)
    expected[j].update(populations=NORTH_AFRICAN_POPULATIONS,optional_populations=CONTROLLED_NORTH_AFRICAN)

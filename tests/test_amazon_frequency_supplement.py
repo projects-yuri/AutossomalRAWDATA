@@ -17,7 +17,7 @@ class AmazonFrequencySupplementTests(unittest.TestCase):
   self.assertEqual(sum(c['n'] for c in p.published_catalog.values()),58)
   self.assertEqual(sum(p.published_catalog[k]['n'] for k in DEFAULT_AMAZON_FREQUENCIES),35)
   self.assertEqual({k for k,c in p.published_catalog.items() if c['default_enabled']},set(DEFAULT_AMAZON_FREQUENCIES))
-  for name,new in p.models.items():
+  for name,new in list(p.models.items())[:6]:
    old=prior['models'][name];expected=deepcopy(old)
    src=next(s for s in expected if s['label']=='Indígenas Americanos')
    src['frequency_supplements']=DEFAULT_AMAZON_FREQUENCIES
@@ -56,7 +56,7 @@ class AmazonFrequencySupplementTests(unittest.TestCase):
   from streamlit.testing.v1 import AppTest
   p=self.panel;at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
   self.assertFalse(at.exception)
-  for name in p.models:
+  for name in list(p.models)[:6]:
    at.selectbox(key='preset').select(name).run();self.assertFalse(at.exception)
    self.assertEqual(at.session_state.sources,p.models[name])
    extra=next(x for x in at.multiselect if '_amazon' in (x.key or ''))

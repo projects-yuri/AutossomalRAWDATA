@@ -6,6 +6,7 @@ import hashlib
 import pandas as pd
 import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
+from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from ancestralidade import NATIVE_AMERICAN_POPULATIONS
 from servico import run_analysis, fingerprint, prepare_downloads
@@ -258,7 +259,10 @@ def app():
                     if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                             s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
                         st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
-                    st.caption(t(JEWISH_PROXY_NOTE))
+                    if st.session_state.preset==CONE_SUL_COLONIAL:
+                        st.info(t(CONE_SUL_NOTE))
+                    else:
+                        st.caption(t(JEWISH_PROXY_NOTE))
         config = dict(version=VERSION, sources=deepcopy(sources), build=st.session_state.build, spacing_cm=st.session_state.spacing_cm, generations=st.session_state.generations, reference_min_coverage=st.session_state.coverage)
         config_error = None
         try:
@@ -352,7 +356,10 @@ def app():
                             st.caption(t('Posições maternas não medidas que distinguem candidatos: {v0}',v0=', '.join(str(p) for p in missing[:20])+(' …' if len(missing)>20 else '')))
                     with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                         st.caption(t(DISPLAY_NOTE))
-                        st.caption(t(JEWISH_PROXY_NOTE))
+                        if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
+                            st.caption(t(CONE_SUL_NOTE))
+                        else:
+                            st.caption(t(JEWISH_PROXY_NOTE))
                         for warning in result['warnings']:
                             st.warning(t(warning))
                         st.dataframe(pd.DataFrame([{t('Fonte'): t(r['source']), t('Categoria'): t(r['report_section']), t('Percentual'): round(r['percent'], 4), t('Referências'): r['reference_n']} for r in report_rows(result)]), hide_index=True, width='stretch')
@@ -511,7 +518,9 @@ def app():
                             st.download_button(t('Baixar modelo de revisão europeia'), config_bytes(validate_config(panel, alternative)),
                                 'modelo_revisao_europeia.json', 'application/json')
                     with st.expander(t('Comparar referências judaicas')):
-                        if any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
+                        if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
+                            st.caption(t(CONE_SUL_NOTE))
+                        elif any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
                             st.caption(t(JEWISH_PROXY_NOTE))
                         else:
                             st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))

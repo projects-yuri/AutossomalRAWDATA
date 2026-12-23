@@ -52,9 +52,9 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Amostras imigrantes controladas (Outlier Brasileiros) | As mesmas 220 referências do modelo 3 | Modelo 3 + França 9 (Bretanha francesa) |
 | Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha 4, Itália 4, Eslavos/Polacos 1; Ashkenazi 1; sem França |
 | Brasil - Sem Imigrantes & Indigena/Judeu Controlado | As mesmas 220 referências do modelo 1 | Excluídas; Suruí/Karitiana 20, sefardita Turquia 8 e Ashkenazi 1 |
+| Cone Sul — Modelo Colonial Padrão | Espanha 18, Ibérico Insular 9 | Excluídas; indígenas pré-coloniais 11, sefardita 4; fontes africanas reduzidas |
 
-São seis opções prontas. As fontes africanas, indígenas, Ashkenazi,
-Norte da África e o grupo sefardita combinado permanecem nas seis. Os nomes
+São sete opções prontas: as seis brasileiras acima e o modelo colonial do Cone Sul abaixo. As fontes africanas, indígenas, Ashkenazi, Norte da África e o grupo sefardita combinado permanecem nos seis modelos brasileiros. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
 **Judeu Sefardita — MENA & Europa:** o modelo 1 sem imigrantes usa um grupo
@@ -1230,3 +1230,62 @@ Rótulos visuais: Judeus Sefarditas / Sephardic Jewish / Judíos sefardíes;
 Europa em português. Os identificadores internos e JSON de auditoria
 permanecem estáveis para compatibilidade. Modelos anteriores exatamente iguais
 aos padrões migram; configurações customizadas permanecem disponíveis.
+
+### v1.35.0 — Cone Sul — Modelo Colonial Padrão
+
+Sétimo preset, disponível em português, inglês e espanhol. Preserva integralmente
+os seis presets brasileiros, o NPZ base, o HMM e a apresentação escura.
+
+| Fonte | Referências |
+|---|---:|
+| Península Ibérica — Espanha (Spanish, Andaluzia, Galícia) | 18 |
+| Ibérico Insular (Canárias, Baleares, Menorca) | 9 |
+| Golfo da Guiné (Yoruba 5, Esan 3) | 8 |
+| Senegâmbia & Mandingas (Mandenka) | 3 |
+| Bantos Ocidentais (Kongo 1, Ganguela 6) | 7 |
+| Bantos Orientais (Quênia 3, Luhya 1) | 4 |
+| Caçadores-coletores da África Central (Mbuti) | 3 |
+| Caçadores-coletores da África Austral (Juǀ’hoan North) | 2 |
+| Indígenas do Cone Sul (Chile 5, Argentina 5, Uruguai 1) | 11 |
+| Norte da África (Marrocos 4, Mozabitas 3, Argélia 3) | 10 |
+| Judeus Sefarditas (Turquia) | 4 |
+
+As referências indígenas são **arqueológicas pré-coloniais**, não populações
+modernas nem uma medida de “pureza”. Os rótulos de países indicam a localização
+geográfica das amostras. Chile e Argentina usam cinco grupos documentados
+cada, com um indivíduo por grupo selecionado por cobertura e hash fixo de ID;
+Uruguai usa o único indivíduo independente de Rocha disponível no painel
+(a outra amostra está marcada como parente). A amostra uruguaia tem baixa
+cobertura, é opcional por SNP e permanece neutra no índice de semelhança.
+Fontes: [Chile central](https://doi.org/10.1016/j.cell.2018.10.027),
+[Patagônia chilena](https://doi.org/10.1073/pnas.1715688115),
+[Argentina](https://doi.org/10.1038/s41586-025-09731-3) e
+[Uruguai](https://doi.org/10.1093/pnasnexus/pgac047).
+Os dados efetivamente usados vêm do BED HO v66 fornecido anteriormente,
+validado pelo hash original. O importador reconta alelos sem usar um RAW-alvo
+nem ajustar percentuais. Apenas contagens de referências são incorporadas;
+nenhum RAW de usuário é publicado.
+
+Os genótipos antigos estão codificados como pseudo-haploides no BED integrado;
+cada chamada contribui uma observação alélica, não duas. Modelos contendo
+esses dados usam exclusivamente transversões para reduzir possíveis efeitos
+de dano antigo. O número de loci é menor que nos modelos brasileiros (2.526
+loci candidatos com cobertura mínima de 80% no painel antes da filtragem
+do RAW e do espaçamento); portanto o modelo é experimental, não validado
+para genomas modernos do Cone Sul, e pode gerar resultados instáveis.
+Não há referência moderna de Açores ou Madeira: Ibérico Insular usa apenas
+ilhas espanholas. A ausência de fontes de imigrantes recentes não demonstra
+que um usuário não tenha essas origens.
+
+Todos os relatórios (tela, PNG, HTML) exibem no máximo três populações
+por índice de semelhança, em ordem de afinidade quando há suporte.
+O JSON preserva todos os candidatos e as métricas para auditoria.
+O índice da Espanha usa as referências Spanish, Andaluzia e Galícia;
+mede verossimilhança preditiva condicional, não porcentagem nem coeficiente
+de correlação de Pearson.
+
+Reprodução das extensões de contagens: execute
+`python scripts/import_cone_sul.py /caminho/ho_merged_plink` usando o BED,
+BIM e FAM originais. A extensão `referencias/cone_sul_counts.json` é
+verificada pelo próprio hash e pelo hash do painel; os arquivos base e
+as extensões anteriores não foram alterados.

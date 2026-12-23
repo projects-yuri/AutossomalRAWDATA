@@ -43,7 +43,7 @@ class NativeJewishModelTests(unittest.TestCase):
  def test_ui_sixth_selection_language_switch_and_return_to_first(self):
   from streamlit.testing.v1 import AppTest
   p=self.panel;at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=30).run()
-  self.assertEqual(len(at.selectbox(key='preset').options),6)
+  self.assertEqual(len(at.selectbox(key='preset').options),7)
   at.selectbox(key='preset').select(BRAZIL_NATIVE_JEWISH_CONTROLLED).run()
   for lang in ['en','es','pt']:
    at.selectbox(key='language').select(lang).run();self.assertFalse(at.exception)
