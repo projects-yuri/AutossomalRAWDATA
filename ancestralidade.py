@@ -1,4 +1,4 @@
-"""yAdmixture 1.35.0: independent exploratory unphased diploid HMM.
+"""yAdmixture 1.36.0: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -16,10 +16,10 @@ from haplogrupos import estimate_haplogroups, haplogroup_line
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
-from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_ANCIENT_WARNING, colonial_sources, load_cone_sul, has_ancient_sources, transversion_mask)
+from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.35.0'
+VERSION = '1.36.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -220,6 +220,7 @@ def presets(catalog):
             src.pop('optional_populations',None)
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted,BRAZIL_NATIVE_JEWISH_CONTROLLED:native_jewish}
     models[CONE_SUL_COLONIAL]=colonial_sources(source)
+    models[CONE_SUL_MODERN]=modern_sources(source)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]

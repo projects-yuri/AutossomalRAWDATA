@@ -334,7 +334,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     if any(s['label'] in (CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL,CONE_SUL_NATIVE_LABEL)
            or any(p.startswith('ConeSul_') for p in s['populations']) for s in sources):
         return deepcopy(sources)
-    if previous_version=='1.34.0':
+    if previous_version in ('1.34.0','1.35.0'):
         return deepcopy(sources)
     if previous_version==VERSION:
         return _refresh_previous_sources(panel,sources,previous_version)

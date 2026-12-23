@@ -501,8 +501,11 @@ MESSAGES['Algerian']={'pt':'Argelinos','en':'Algerian','es':'Argelinos'}
 
 # Southern Cone colonial preset; country labels refer to archaeological
 # sampling geography, not modern nationality or genetically discrete groups.
-from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_NOTE, CONE_SUL_ANCIENT_WARNING, CONE_SUL_NATIVE_LABEL, CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL
+from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_ANCIENT_WARNING, CONE_SUL_NATIVE_LABEL, CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL
 MESSAGES.update({
+ CONE_SUL_MODERN: {'en':'Southern Cone — Modern Model (Controlled Immigrants)','es':'Cono Sur — Modelo Moderno (Inmigrantes Controlados)'},
+ CONE_SUL_MODERN_NOTE: {'en':'Experimental modern model: retains the Southern Cone colonial panel and adds controlled immigrant sources, with at most six references per group, about one quarter of the 27 Iberian references. This is a reference sample limit, not a cap on estimated percentages.',
+ 'es':'Modelo moderno experimental: conserva el panel colonial del Cono Sur y añade fuentes de inmigración controladas, con hasta seis referencias por grupo, aproximadamente un cuarto de las 27 referencias ibéricas. Es un límite de muestras, no de porcentajes estimados.'},
  CONE_SUL_COLONIAL: {'en':'Southern Cone — Standard Colonial Model','es':'Cono Sur — Modelo Colonial Estándar'},
  CONE_SUL_NATIVE_LABEL: {'en':'Indigenous Southern Cone','es':'Indígenas del Cono Sur'},
  CONE_SUL_IBERIAN_LABEL: {'en':'Iberian Peninsula — Spain','es':'Península ibérica — España'},

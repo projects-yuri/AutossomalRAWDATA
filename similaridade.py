@@ -31,6 +31,10 @@ LABELS = {
     'IBS_CanaryIslands.HO': 'Canárias',
     'Spanish_Baleares.HO': 'Baleares',
     'Spanish_Menorca.HO': 'Menorca',
+    'ConeSul_ItalianCampania3': 'Campânia',
+    'Italian_Lombardy.HO': 'Lombardia',
+    'Czech_Restricted2.HO': 'Tchecos',
+    'ConeSul_FrenchBrittany6': 'Bretanha francesa',
     'LWK.HO': 'Luhya (LWK)',
     'Ju_hoan_North.HO': "Juǀ’hoan North",
     'Mandenka_Controlled8.HO': 'Mandenka',
@@ -53,7 +57,7 @@ LABELS = {
 
 def candidate_groups(panel, sources, j):
     s = sources[j]
-    if s['label'] == ITALIAN:
+    if s['label'] == ITALIAN and 'ConeSul_ItalianCampania3' not in s['populations']:
         # Diagnostic-only reference candidates, not new admixture sources.
         # Do not reuse an independently selected regional source/its subset.
         def root(x):

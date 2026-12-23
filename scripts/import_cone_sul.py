@@ -20,6 +20,10 @@ MODERN=[
  ('ConeSul_Moroccan4','Moroccan.HO',4,'Marroquinos'),
  ('ConeSul_TurkishJew4','Turkish_Jew.HO',4,'Judeus da Turquia'),
 ]
+IMMIGRANTS=[
+ ('ConeSul_ItalianCampania3','Italian_Campania.HO',3,'Campânia'),
+ ('ConeSul_FrenchBrittany6','French_Brittany.HO',6,'Bretanha francesa'),
+]
 ANCIENT=[
  ('ConeSul_Chile_Precolonial','Chile — pré-colonial', ['Chile_Conchali_700BP.AG','Chile_Patagonia_1200BP.SG','Chile_HosteIsland_800BP.SG','Chile_WesternArchipelago_Kaweskar_800BP.SG','Chile_Yamana_BeagleChannel_800BP.SG'],
   'Posth et al. 2018, doi:10.1016/j.cell.2018.10.027; de la Fuente et al. 2018, doi:10.1073/pnas.1715688115; AADR v66'),
@@ -28,7 +32,7 @@ ANCIENT=[
  ('ConeSul_Uruguay_Precolonial','Uruguai — pré-colonial', ['Uruguay_Rocha_PreColonial.SG'],
   'Lindo et al. 2022, doi:10.1093/pnasnexus/pgac047; AADR v66'),
 ]
-def extend(prefix):
+def extend(prefix,immigrants=False):
     prefix=Path(prefix);folder=ROOT/'referencias'
     manifest=json.loads((folder/'manifesto.json').read_text());path=folder/'painel_contagens.npz'
     assert hashlib.sha256(path.read_bytes()).hexdigest()==manifest['panel_sha256']
@@ -48,16 +52,17 @@ def extend(prefix):
     def counts(b):return np.array([2,0,1,0],dtype=np.uint16)[b].sum(1),(b!=1).sum(1)
     def digest(idx):return hashlib.sha256('\n'.join(sorted(fam.loc[idx,1])).encode()).hexdigest()
     cohorts=[];arrays=[]
-    for name,parent,n,label in MODERN:
+    seed='cone-sul-modern-v1' if immigrants else SEED
+    for name,parent,n,label in (IMMIGRANTS if immigrants else MODERN):
         idx=fam.index[fam[0]==parent].to_numpy();j=list(z['populations']).index(parent)
         ac,called=counts(bits(idx))
         assert np.array_equal(ac,z['ac'][:,j]) and np.array_equal(called,z['called'][:,j]),parent
-        picked=np.array(sorted(idx,key=lambda i:hashlib.sha256((SEED+':'+parent+':'+fam.loc[i,1]).encode()).hexdigest())[:n])
+        picked=np.array(sorted(idx,key=lambda i:hashlib.sha256((seed+':'+parent+':'+fam.loc[i,1]).encode()).hexdigest())[:n])
         ac,called=counts(bits(picked))
         arrays.extend([ac,called])
         cohorts.append(dict(id=name,label=label,region=catalog[parent]['region'],n=n,subset_of=parent,source='AADR v66 — original HO BED',
-                            selection_seed=SEED,selection_method='fixed hash of public ID; no genotype or fit selection',selected_ids_sha256=digest(picked)))
-    for name,label,groups,source in ANCIENT:
+                            selection_seed=seed,selection_method='fixed hash of public ID; no genotype or fit selection',selected_ids_sha256=digest(picked)))
+    for name,label,groups,source in ([] if immigrants else ANCIENT):
         idx=fam.index[fam[0].isin(groups)].to_numpy()
         b=bits(idx);assert not (b==2).any(),'Expected pseudohaploid calls'
         # One high-coverage independent individual per documented group;
@@ -77,7 +82,7 @@ def extend(prefix):
     doc=dict(parent_panel_sha256=manifest['panel_sha256'],source_bed_sha256=manifest['bed_sha256'],marker_count=len(rows),cohorts=cohorts,
       data_sha256=hashlib.sha256(packed).hexdigest(),data_encoding='base64(zlib(uint8 row-major doubled A1 dosage, called persons per cohort))',
       data=base64.b64encode(zlib.compress(packed,9)).decode('ascii'))
-    (folder/'cone_sul_counts.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
+    (folder/('cone_sul_immigrants.json' if immigrants else 'cone_sul_counts.json')).write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
     for p,c in zip(cohorts,arrays[1::2]):print(p['id'],p['n'], 'complete loci:',int((c==p['n']).sum()))
 
-if __name__=='__main__':extend(sys.argv[1])
+if __name__=='__main__':extend(sys.argv[1],immigrants='--immigrants' in sys.argv[2:])

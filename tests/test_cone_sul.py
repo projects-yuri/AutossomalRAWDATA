@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import numpy as np
 from ancestralidade import Panel, VERSION, analyze, simulated_raw, render_html
-from cone_sul import (CONE_SUL_COLONIAL,CONE_SUL_NATIVE_LABEL,CONE_SUL_NATIVE,
+from cone_sul import (CONE_SUL_COLONIAL,CONE_SUL_MODERN,MODERN_IMMIGRANT_POOLS,CONE_SUL_NATIVE_LABEL,CONE_SUL_NATIVE,
     CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL,transversion_mask)
 from modelos import validate_config, config_bytes
 from similaridade import similarity_items
@@ -13,9 +13,9 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def test_recipe_counts_provenance_and_previous_models():
     p=Panel(ROOT/'referencias');s=p.models[CONE_SUL_COLONIAL]
-    assert len(p.models)==7
+    assert len(p.models)==8
     previous=json.loads((p.folder/'modelo_v1340_historico.json').read_text())['models']
-    assert {k:v for k,v in p.models.items() if k!=CONE_SUL_COLONIAL}==previous
+    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN)}==previous
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
     g={x['label']:x for x in s}
@@ -67,3 +67,42 @@ def test_streamlit_model_selection():
     assert not at.exception
     p=Panel(ROOT/'referencias')
     assert at.session_state.sources==p.models[CONE_SUL_COLONIAL]
+
+def test_modern_preserves_colonial_and_balances_immigrant_groups():
+    p=Panel(ROOT/'referencias')
+    old=json.loads((p.folder/'modelo_v1350_historico.json').read_text())['models']
+    assert {k:v for k,v in p.models.items() if k!=CONE_SUL_MODERN}==old
+    s=p.models[CONE_SUL_MODERN]
+    assert p.validate_sources(s)==s
+    assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
+    assert [x for x in s if x['label'] not in MODERN_IMMIGRANT_POOLS]==p.models[CONE_SUL_COLONIAL]
+    immigrant=[x for x in s if x['label'] in MODERN_IMMIGRANT_POOLS]
+    assert len(immigrant)==5
+    n=lambda src:sum(p.catalog_by_id[k]['n'] for k in src['populations'])
+    iberic=sum(n(x) for x in s if x['label'] in (CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL))
+    assert iberic==27
+    assert [n(x) for x in immigrant]==[6,6,4,6,4]
+    assert all(n(x)<=iberic//4 for x in immigrant)
+    for lang in ['en','es']: assert translate(CONE_SUL_MODERN,lang)!=CONE_SUL_MODERN
+    for child,parent in [('ConeSul_ItalianCampania3','Italian_Campania.HO'),('ConeSul_FrenchBrittany6','French_Brittany.HO')]:
+        assert p.catalog_by_id[child]['subset_of']==parent
+        child_i,parent_i=p.index[child],p.index[parent]
+        assert np.all(p.z['ac'][:,child_i]<=p.z['ac'][:,parent_i])
+        assert np.all(p.z['called'][:,child_i]<=p.z['called'][:,parent_i])
+
+def test_modern_analysis_and_interface():
+    from streamlit.testing.v1 import AppTest
+    p=Panel(ROOT/'referencias')
+    s=p.models[CONE_SUL_MODERN]
+    out=analyze(p,simulated_raw(p),s)
+    assert abs(sum(r['percent'] for r in out['rows'])-100)<1e-6
+    assert len(out['rows'])==16
+    assert out['qc']['n_snps']>2000
+    assert out['qc']['n_chromosomes']==22
+    assert {c['label'] for c in out['similarity']['sources']['Península Itálica & Mediterrâneo']['candidates']}=={'Lombardia','Campânia'}
+    assert all(len(similarity_items(out,row))<=3 for row in out['rows'])
+    at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
+    at.selectbox(key='preset').select(CONE_SUL_MODERN).run()
+    assert not at.exception and at.session_state.sources==s
+    at.selectbox(key='preset').select(CONE_SUL_COLONIAL).run()
+    assert not at.exception and at.session_state.sources==p.models[CONE_SUL_COLONIAL]

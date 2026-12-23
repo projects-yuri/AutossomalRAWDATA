@@ -6,7 +6,7 @@ import hashlib
 import pandas as pd
 import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
-from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL
+from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL, MODERN_IMMIGRANT_POOLS
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from ancestralidade import NATIVE_AMERICAN_POPULATIONS
 from servico import run_analysis, fingerprint, prepare_downloads
@@ -259,7 +259,9 @@ def app():
                     if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                             s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
                         st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
-                    if st.session_state.preset==CONE_SUL_COLONIAL:
+                    if st.session_state.preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN):
+                        if st.session_state.preset==CONE_SUL_MODERN:
+                            st.info(t(CONE_SUL_MODERN_NOTE))
                         st.info(t(CONE_SUL_NOTE))
                     else:
                         st.caption(t(JEWISH_PROXY_NOTE))
@@ -357,6 +359,8 @@ def app():
                     with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                         st.caption(t(DISPLAY_NOTE))
                         if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
+                            if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
+                                st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
                         else:
                             st.caption(t(JEWISH_PROXY_NOTE))
@@ -519,6 +523,8 @@ def app():
                                 'modelo_revisao_europeia.json', 'application/json')
                     with st.expander(t('Comparar referências judaicas')):
                         if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
+                            if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
+                                st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
                         elif any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
                             st.caption(t(JEWISH_PROXY_NOTE))

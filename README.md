@@ -53,8 +53,9 @@ O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmet
 | Brasil - Imigrantes Supercontrolados (experimental) | As mesmas 220 referências do modelo 3 | Alemanha 4, Itália 4, Eslavos/Polacos 1; Ashkenazi 1; sem França |
 | Brasil - Sem Imigrantes & Indigena/Judeu Controlado | As mesmas 220 referências do modelo 1 | Excluídas; Suruí/Karitiana 20, sefardita Turquia 8 e Ashkenazi 1 |
 | Cone Sul — Modelo Colonial Padrão | Espanha 18, Ibérico Insular 9 | Excluídas; indígenas pré-coloniais 11, sefardita 4; fontes africanas reduzidas |
+| Cone Sul — Modelo Moderno (Imigrantes Controlados) | Espanha 18, Ibérico Insular 9 | Itália 6, Alemanha/Central 6, Eslavos/Polacos 4, França 6, Ashkenazi 4 |
 
-São sete opções prontas: as seis brasileiras acima e o modelo colonial do Cone Sul abaixo. As fontes africanas, indígenas, Ashkenazi, Norte da África e o grupo sefardita combinado permanecem nos seis modelos brasileiros. Os nomes
+São oito opções prontas: as seis brasileiras e os modelos colonial e moderno do Cone Sul. As fontes africanas, indígenas, Ashkenazi, Norte da África e o grupo sefardita combinado permanecem nos seis modelos brasileiros. Os nomes
 indicam a seleção de fontes e não provam a data de chegada de ancestrais.
 
 **Judeu Sefardita — MENA & Europa:** o modelo 1 sem imigrantes usa um grupo
@@ -1289,3 +1290,37 @@ Reprodução das extensões de contagens: execute
 BIM e FAM originais. A extensão `referencias/cone_sul_counts.json` é
 verificada pelo próprio hash e pelo hash do painel; os arquivos base e
 as extensões anteriores não foram alterados.
+
+### v1.36.0 — Cone Sul — Modelo Moderno (Imigrantes Controlados)
+
+Oitavo preset. Todas as onze fontes do modelo colonial permanecem intactas.
+As cinco fontes de imigração acrescentadas reutilizam as populações-base
+dos modelos brasileiros, com um teto amostral de floor(27/4) = 6 por **grupo**
+(não para o conjunto de imigrantes nem para os percentuais estimados).
+
+| Grupo | Referências | n |
+|---|---|---:|
+| Península Itálica & Mediterrâneo | Lombardia 3, Campânia 3 | 6 |
+| Alemanha & Europa Central | Alemães 4, Tchecos 2 | 6 |
+| Povos Eslavos & Polacos | Poloneses 1, Ucranianos de Lviv 3 | 4 |
+| França | Bretanha francesa | 6 |
+| Judeu Ashkenazi | Subamostra controlada | 4 |
+
+Os cinco grupos somam 26 referências; o cálculo não força uma proporção
+de ancestralidade. O balanceamento de n é um recorte de sensibilidade,
+não evidência de maior acurácia. A França reutiliza a população francesa
+do preset brasileiro Outlier. Alemanha conserva o complemento opcional
+da referência externa, para não restringir a cobertura obrigatória.
+
+Campânia e Bretanha recebem subamostras por hash fixo, verificadas contra
+o BED e as contagens parentais. Reproduzir com
+`python scripts/import_cone_sul.py /caminho/ho_merged_plink --immigrants`.
+A extensão separada `referencias/cone_sul_immigrants.json` preserva
+o hash da extensão colonial. Os demais recortes já existiam no catálogo.
+
+O modelo mantém as referências indígenas antigas e o filtro de transversões
+da versão colonial; portanto “moderno” descreve a inclusão de fontes de
+imigração modernas, não a idade de todas as referências. As estimativas
+continuam exploratórias e dependentes do conjunto de SNPs e das fontes.
+O índice de similaridade italiano usa apenas Lombardia e Campânia neste
+preset. O limite visual de três candidatas por componente permanece.
