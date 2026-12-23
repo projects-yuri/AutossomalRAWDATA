@@ -23,7 +23,7 @@ from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequenci
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.45.1'
+VERSION = '1.46.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -236,6 +236,7 @@ def presets(catalog):
     models[cb.COLONIAL]=cb.sources(source)
     models[cb.MODERN]=cb.sources(source, modern=True)
     models[cb.DOMINICAN]=cb.dominican_sources(source)
+    models[cb.CRIOLLO]=cb.criollo_sources(source)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -270,9 +271,12 @@ class Panel:
         entries=self.manifest['dominicano_insular']['cohorts']
         if {e['id']:(e['subset_of'],e['n']) for e in entries}!=cb.INSULAR_SUBSETS:
             raise ValueError('Composição insular dominicana incompatível.')
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'criollo_counts.json','criollo',cb.CRI_REFS)
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
+            if entry['id'] in (cb.DOM_JEWISH,cb.SEPHARDIC):
+                entry['region']=cb.JEWISH_SECTION
         self.index = {p:i for i,p in enumerate(self.z['populations'])}
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
@@ -706,7 +710,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     if cb.is_dominican(sources):
         canary_support=np.zeros(n,dtype=bool)
         for s in sources:
-            for pop in set(s['populations']).intersection((*cb.DOM_CANARIES,*cb.CANARIES)):
+            for pop in set(s['populations']).intersection((*cb.DOM_CANARIES,*cb.CANARIES,*cb.CRI_CANARIES)):
                 called=panel.z['called'][ids,panel.index[pop]]
                 cutoff=coverage*panel.catalog_by_id[pop]['n'] if pop in s.get('optional_populations',[]) else 1
                 canary_support |= called>=cutoff
@@ -787,8 +791,7 @@ def report_sections(result):
         if rows:
             title=section
             if cb.is_dominican(result.get('config',{}).get('sources',[])):
-                title={'Indígena americano':'Indígenas Americanos',
-                       'Ásia Ocidental e Norte da África':cb.NORTH_AFRICA}.get(section,section)
+                title={'Indígena americano':'Indígenas Americanos'}.get(section,section)
             sections.append((title,color,rows,sum(r['percent'] for r in all_rows)))
     sections=sorted(sections,key=lambda item:-item[3])
     small=[r for r in result['rows'] if r['percent']<TRACE_THRESHOLD]
@@ -817,7 +820,7 @@ def _render_html_pt(result,language='pt',show_references=True):
     cards=[]
     for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(translate(section,language))}</span><b>{esc(percent(total,language))}</b></div>'
-        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(cb.display_source(r),language))}</strong>'+
+        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'+
                      _similarity_markup(r,result,language)+
                      (f'<small>{esc(reference_description(r,result,language=language))}</small>' if show_references else '')+f'</div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)

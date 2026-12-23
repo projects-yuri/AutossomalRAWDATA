@@ -96,7 +96,7 @@ def build(prefix, janno):
     pool=next(c for c in old['cohorts'] if c['id']=='ConeSul_TurkishJew4')
     if id_digest(order[:4])!=pool['selected_ids_sha256']:
         raise ValueError('Southern Cone pool mismatch')
-    add(order[:2],dict(id=cb.SEPHARDIC,label=cb.SEPHARDIC_PROXY,region=cb.JEWISH_SECTION,ploidy=2,
+    add(order[:2],dict(id=cb.SEPHARDIC,label=cb.SEPHARDIC_PROXY,region=cb.LEGACY_JEWISH_SECTION,ploidy=2,
         subset_of=pool['id'],source='AADR v66 HO',selection_seed=SEED,
         selection_method='First two in the original four-person Southern Cone hash order'))
     # Freeze the original Caribbean cohorts before building the singleton extension.
@@ -111,7 +111,7 @@ def build(prefix, janno):
             raise ValueError('Ineligible modern reference')
         add([i],dict(id=key, label=label,region=region,ploidy=2,subset_of=parent_id,
                      source='AADR v66 HO',selection_method='First person in the fixed parent selection order'))
-    single(cb.DOM_JEWISH,'Referência judaica',order,cb.SEPHARDIC,cb.JEWISH_SECTION)
+    single(cb.DOM_JEWISH,'Referência judaica',order,cb.SEPHARDIC,cb.LEGACY_JEWISH_SECTION)
     parent='Moroccan.HO'
     morocco=sorted(x.index[x[0]==parent],key=lambda i:hashlib.sha256(
         (SEED+':'+parent+':'+fam.loc[i,1]).encode()).hexdigest())

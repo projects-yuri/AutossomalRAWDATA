@@ -254,7 +254,7 @@ def test_dominican_export_and_model_selector(tmp_path):
     for lang in ('en','es','pt'):
         at.selectbox(key='language').select(lang).run()
         assert not at.exception and not at.error and at.session_state.sources==recipe
-        assert at.selectbox(key='preset').options[-1]==translate(cb.DOMINICAN,lang)
+        assert at.selectbox(key='preset').options[-2:]==[translate(n,lang) for n in (cb.DOMINICAN,cb.CRIOLLO)]
         assert any(translate(cb.DOM_NOTE,lang)==v.value for v in at.info)
         assert any(translate('Ibérico Insular',lang)+' · 15 ' in v.label for v in at.expander)
     raw=synthetic(recipe,56,native=.15,north=.08)
@@ -272,14 +272,16 @@ def test_dominican_export_and_model_selector(tmp_path):
     assert result['qc']['reference_metrics'][1]['populations'][2]['covered_snps']==1873
     sim=result['similarity']['sources']
     assert sim[cb.DOM_NATIVE]['status']==sim[cb.JEWISH_LABEL]['status']=='single_reference'
-    assert sim[cb.NORTH_AFRICA]['status']=='insufficient_support'
-    assert [c['n'] for c in sim[cb.NORTH_AFRICA]['candidates']]==[1,1]
+    assert sim[cb.NORTH_AFRICA]['status']=='ranked'
+    assert {c['label']:c['n'] for c in sim[cb.NORTH_AFRICA]['candidates']}=={'Marrocos':3,'Argélia':2}
+    assert sim[cb.NORTH_AFRICA]['max_alleles_per_locus']==4
     assert len(sim[cb.DOM_MAINLAND]['candidates'])==11
     assert len(sim['Ibérico Insular']['candidates'])==9
     for lang in ('pt','en','es'):
         page=render_html(result,lang)
         assert translate(cb.DOM_NATIVE,lang) in page
-        assert translate(cb.DOM_NORTH_LABEL,lang) in page
+        assert translate('Ásia Ocidental e Norte da África',lang) in page
+        assert all(translate(k,lang) in page for k in ('Marrocos','Argélia'))
         with zipfile.ZipFile(export_result(result,tmp_path/lang,lang)) as z:
             assert validate_config(P,json.loads(z.read('modelo.json')))['sources']==recipe
             assert z.read('ancestralidade.png').startswith(b'\x89PNG')
@@ -288,3 +290,56 @@ def test_dominican_export_and_model_selector(tmp_path):
             assert not any(v in docs for v in ('Turquia','Turkey','Turquía','Turkish','Ashkenazi','Mbuti','Juhoan','Mozabite','Caribe_Cuba'))
     at.selectbox(key='preset').select(cb.COLONIAL).run()
     assert at.session_state.result is None and at.session_state.sources==P.models[cb.COLONIAL]
+
+
+def test_criollo_sources_and_merged_sections():
+    s=P.models[cb.CRIOLLO]
+    dom=P.models[cb.DOMINICAN]
+    assert s[-3:]==dom[-3:]
+    assert s[0]['populations']==dom[0]['populations']+['Spanish_Cantabria.HO','Spanish_Castilla_y_Leon.HO']
+    def size(row):
+        return sum(P.catalog_by_id[k]['n'] for k in row['populations'])
+    assert [size(row) for row in s]==[27,11,9,2,7,3,2,5,1]
+    assert s[1]['populations']==[*cb.DOM_BALEARIC,*cb.CRI_CANARIES]
+    assert s[1]['optional_populations']==list(cb.CRI_CANARIES)
+    assert len(cb.CRI_CANARIES)==7 and all(P.catalog_by_id[k]['n']==1 for k in cb.CRI_CANARIES)
+    for k,old in zip(cb.CRI_CANARIES,cb.DOM_CANARIES):
+        assert k==old or P.catalog_by_id[k]['subset_of']==old
+    for parent,k in cb.CRI_AFRICA.items():
+        assert P.catalog_by_id[k]['subset_of']==parent
+        with pytest.raises(ValueError,match='subamostra'):
+            P.validate_sources(s+[source('Extra',[parent],'Subsaariano')])
+    for name in cb.PRESETS:
+        recipe=P.models[name]
+        labels=[row['label'] for row in recipe if row['section']=='Ásia Ocidental e Norte da África']
+        assert labels==[cb.NORTH_AFRICA,cb.JEWISH_LABEL]
+        if name!=cb.CRIOLLO:
+            old=deepcopy(recipe)
+            old[-1]['section']='Diáspora judaica'
+            assert validate_config(P,dict(version='1.45.1',sources=old))['sources']==recipe
+
+
+def test_criollo_ui_and_similarity():
+    at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=100).run()
+    at.selectbox(key='model_region').select(cb.REGION).run()
+    at.selectbox(key='preset').select(cb.CRIOLLO).run()
+    recipe=P.models[cb.CRIOLLO]
+    for lang in ('en','es','pt'):
+        at.selectbox(key='language').select(lang).run()
+        assert not at.exception and at.session_state.sources==recipe
+        assert any(translate('Ibérico Insular',lang)+' · 11 ' in v.label for v in at.expander)
+        assert any(translate(cb.CRI_NOTE,lang)==v.value for v in at.info)
+    raw=synthetic(recipe,56,native=.15,north=.12)
+    at.file_uploader(key='raw_upload_0').set_value(('demo.txt',raw,'text/plain')).run()
+    next(b for b in at.button if b.label=='Analisar DNA').click().run()
+    assert not at.exception and not at.error
+    r=at.session_state.result
+    assert r['qc']['snp_mode']==cb.EXPANDED and r['qc']['canary_snps']>0
+    assert r['qc']['reference_metrics'][-3]['selected_individuals']==2
+    idx=r['similarity']['sources']
+    assert {c['label']:c['n'] for c in idx['Ibérico Insular']['candidates']}=={'Canárias':7,'Baleares':2,'Menorca':2}
+    assert idx[cb.NORTH_AFRICA]['status']=='ranked'
+    assert {c['excluded_from_comparison'][0] for c in idx[cb.NORTH_AFRICA]['candidates']}=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}
+    assert 'Diáspora judaica' not in render_html(r)
+    assert json.loads(at.session_state.downloads['modelo.json'])['sources']==recipe
+    assert sum(row['percent'] for row in r['rows'])==pytest.approx(100)

@@ -16,7 +16,7 @@ class LocaleModelTests(unittest.TestCase):
 
  def test_requested_model_compositions(self):
   p=self.panel
-  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)','Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado','Cone Sul — Modelo Colonial Padrão','Cone Sul — Modelo Moderno (Imigrantes Controlados)','Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)','Dominicano'})
+  self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)','Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado','Cone Sul — Modelo Colonial Padrão','Cone Sul — Modelo Moderno (Imigrantes Controlados)','Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)','Dominicano','Dominicano - Descendente de Ibéricos Recentes (Criollo)'})
   for sources in p.models.values():p.validate_sources(sources)
   latin=p.models['Brasil - Amostra com Imigrantes Recentes']
   self.assertEqual(next(s for s in latin if s['section']=='Indígena americano')['populations'],['Surui.HO','Karitiana.HO'])

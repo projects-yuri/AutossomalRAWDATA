@@ -6,11 +6,11 @@ COLONIAL = REGION + ' — Modelo Colonial Padrão'
 MODERN = REGION + ' — Modelo Moderno (Imigrantes Controlados)'
 DOMINICAN = 'Dominicano'
 GENERAL_PRESETS = (COLONIAL, MODERN)
-PRESETS = (*GENERAL_PRESETS, DOMINICAN)
+CRIOLLO = 'Dominicano - Descendente de Ibéricos Recentes (Criollo)'
+PRESETS = (*GENERAL_PRESETS, DOMINICAN, CRIOLLO)
 DOM_NATIVE = 'Indígenas dominicanos pré-colombianos'
 DOM_ISLAND = 'Caribe_Dominicana'
 DOM_MAINLAND = 'Ibérico Peninsular'
-DOM_NORTH_LABEL = 'Marrocos e Argélia'
 CANARY_COVERAGE = 'As referências das Canárias contribuíram em {v0} dos {v1} SNPs usados.'
 DOM_MOROCCO = 'Dominicano_Marrocos1'
 DOM_ALGERIA = 'Dominicano_Argelia1'
@@ -25,12 +25,19 @@ INSULAR_SUBSETS = {
     DOM_BALEARIC[1]: ('Spanish_Menorca.HO',2),
     **{child:(parent,n) for child,parent,n in zip(DOM_CANARIES,CANARIES,(1,1,2,2,1,2,2))},
 }
+CRI_CANARIES = tuple(k if INSULAR_SUBSETS[k][1]==1 else k.replace('Dom_', 'Cri_') for k in DOM_CANARIES)
+CRI_AFRICA = {'ConeSul_Yoruba5':'Cri_Yoruba2', 'ConeSul_Esan3':'Cri_Esan2',
+              'ConeSul_Mandenka3':'Cri_Mandenka2', 'ConeSul_BantuKenya3':'Cri_Kenya2'}
+CRI_REFS = [*CRI_AFRICA.values(),*(k for k in CRI_CANARIES if k not in DOM_CANARIES)]
+CRI_NOTE = ('O Criollo amplia a referência peninsular com Cantábria e Castela e Leão. Usa sete referências '
+            'canárias, uma por ilha, e quatro de Baleares e Menorca. Mantém cinco referências indígenas '
+            'dominicanas, uma sefardita e 21 subsaarianas. O modelo não determina a geração dos antepassados.')
 DOM_NOTE = ('A fonte indígena reúne cinco pessoas da atual República Dominicana, anteriores a 1492. '
             'O grupo insular tem 15 referências, com duas de Baleares, duas de Menorca e 11 das sete ilhas canárias '
             'nos SNPs com cobertura suficiente. O Norte da África reúne uma referência marroquina '
             'e uma argelina. A diáspora judaica usa uma referência. Esses grupos pequenos têm maior incerteza.')
-DOM_INDEX = ('Uma única referência por país impede a classificação entre Marrocos e Argélia. '
-             'O grupo indígena dominicano e a referência judaica não têm subdivisões para comparar.')
+DOM_INDEX = ('O índice de Marrocos e Argélia usa amostras adicionais apenas para a comparação. '
+             'O cálculo dos percentuais mantém uma pessoa de cada país. A classificação exige suporte suficiente.')
 DOM_STRICT = 'O modo conservador usa apenas transversões nas cinco referências indígenas dominicanas.'
 DOM_EXPANDED = ('O modo ampliado mantém as transversões e só admite transições medidas nas cinco '
                 'referências indígenas dominicanas. Compare com o modo conservador para avaliar a estabilidade.')
@@ -46,7 +53,8 @@ ISLANDS = {
 NORTH_AFRICA = 'Norte da África'
 SEPHARDIC = 'Caribe_TurkishJew2'
 JEWISH_LABEL = 'Judeus Sefarditas'
-JEWISH_SECTION = 'Diáspora judaica'
+LEGACY_JEWISH_SECTION = 'Diáspora judaica'
+JEWISH_SECTION = 'Ásia Ocidental e Norte da África'
 SEPHARDIC_PROXY = 'Judeus da Turquia · aproximação sefardita'
 NOTE = ('O índice compara seis grupos indígenas pré-coloniais. A amostra de Cuba é pré-cerâmica. '
         'Os locais de coleta não identificam povos ou nacionalidades. Duas referências judaicas da Turquia '
@@ -90,10 +98,19 @@ def dominican_sources(source):
             source(JEWISH_LABEL, [DOM_JEWISH], JEWISH_SECTION)]
 
 
-def display_source(row):
-    if row['source']==NORTH_AFRICA and row.get('populations')==[DOM_MOROCCO,DOM_ALGERIA]:
-        return DOM_NORTH_LABEL
-    return row['source']
+def criollo_sources(source):
+    recipe=dominican_sources(source)
+    recipe[0]['populations'].extend(['Spanish_Cantabria.HO','Spanish_Castilla_y_Leon.HO'])
+    recipe[1]=source(recipe[1]['label'],[*DOM_BALEARIC,*CRI_CANARIES],'Europeu',optional_populations=CRI_CANARIES)
+    for group in recipe:
+        group['populations']=[CRI_AFRICA.get(p,p) for p in group['populations']]
+    return recipe
+
+
+def model_note(recipe):
+    if any(k in CRI_REFS for s in recipe for k in s['populations']):
+        return CRI_NOTE
+    return DOM_NOTE if is_dominican(recipe) else NOTE
 
 
 def is_dominican(recipe):

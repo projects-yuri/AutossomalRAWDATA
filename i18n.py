@@ -642,7 +642,7 @@ MESSAGES.update({
     _cb.MODERN: {'en':'Caribbean — Modern Model (Controlled Immigrants)','es':'Caribe — Modelo moderno (inmigrantes controlados)'},
     _cb.NATIVE: {'en':'Indigenous Caribbean','es':'Indígenas del Caribe'},
     _cb.JEWISH_LABEL: {'en':'Sephardic Jewish','es':'Judíos sefardíes'},
-    _cb.JEWISH_SECTION: {'en':'Jewish diaspora','es':'Diáspora judía'},
+    _cb.LEGACY_JEWISH_SECTION: {'en':'Jewish diaspora','es':'Diáspora judía'},
     _cb.SEPHARDIC_PROXY: {'en':'Jews of Turkey · Sephardic proxy','es':'Judíos de Turquía · aproximación sefardí'},
     'Cuba · pré-cerâmico': {'en':'Cuba · pre-ceramic','es':'Cuba · precerámico'},
     'Porto Rico': {'en':'Puerto Rico','es':'Puerto Rico'},
@@ -692,7 +692,10 @@ MESSAGES.update({
     _cb.CANARY_COVERAGE: {
         'en':'Canary Islands references contributed to {v0} of the {v1} SNPs used.',
         'es':'Las referencias de Canarias contribuyeron en {v0} de los {v1} SNP utilizados.'},
-    _cb.DOM_NORTH_LABEL: {'en':'Morocco and Algeria','es':'Marruecos y Argelia'},
+    _cb.CRIOLLO:{'en':'Dominican - Recent Iberian Ancestry (Criollo)','es':'Dominicano - Descendiente de ibéricos recientes (Criollo)'},
+    _cb.CRI_NOTE:{
+        'en':'Criollo expands the mainland panel with Cantabria and Castile and León. It uses seven Canary Islanders, one per island, and four references from the Balearics and Menorca. It retains five Indigenous Dominican references, one Sephardic and 21 sub-Saharan references. This model cannot date ancestry.',
+        'es':'Criollo amplía el panel peninsular con Cantabria y Castilla y León. Usa siete referencias canarias, una por isla, y cuatro de Baleares y Menorca. Conserva cinco referencias indígenas dominicanas, una sefardí y 21 subsaharianas. El modelo no determina la generación de los antepasados.'},
     _cb.DOMINICAN: {'en':'Dominican','es':'Dominicano'},
     _cb.DOM_MAINLAND: {'en':'Peninsular Iberian','es':'Ibérico peninsular'},
     _cb.DOM_NATIVE: {'en':'Pre-Columbian Indigenous Dominicans','es':'Indígenas dominicanos precolombinos'},
@@ -703,8 +706,8 @@ MESSAGES.update({
         'en':'The Indigenous source includes five people from present-day Dominican Republic who lived before 1492. The island group has 15 references, with two from the Balearics, two from Menorca and 11 from seven Canary Islands where coverage allows. North Africa includes one Moroccan and one Algerian reference. The Jewish diaspora has one reference. Small groups carry greater uncertainty.',
         'es':'La fuente indígena reúne a cinco personas de la actual República Dominicana anteriores a 1492. El grupo insular tiene 15 referencias, con dos de Baleares, dos de Menorca y 11 de las siete islas canarias en los SNP con cobertura suficiente. El norte de África incluye una referencia marroquí y una argelina. La diáspora judía usa una referencia. Los grupos pequeños tienen mayor incertidumbre.'},
     _cb.DOM_INDEX: {
-        'en':'One reference per country is insufficient to rank Morocco and Algeria. The Dominican Indigenous and Jewish sources have no subgroups to compare.',
-        'es':'Una sola referencia por país impide clasificar a Marruecos y Argelia. El grupo indígena dominicano y la referencia judía no tienen subdivisiones para comparar.'},
+        'en':'The Morocco and Algeria index uses separate references for comparison only. Each country contributes one person to the percentage estimate. Ranking requires sufficient support.',
+        'es':'El índice de Marruecos y Argelia utiliza referencias adicionales solo para comparar. El cálculo de porcentajes mantiene una persona por país. La clasificación requiere soporte suficiente.'},
     _cb.DOM_STRICT: {
         'en':'Conservative mode uses transversions only for the five Indigenous Dominican references.',
         'es':'El modo conservador usa solo transversiones en las cinco referencias indígenas dominicanas.'},
@@ -716,3 +719,6 @@ for _id in _cb.CANARIES:
     _name=_id.removeprefix('Canary2018_').replace('_',' ')
     MESSAGES['Canárias — '+_name]={'en':'Canary Islands — '+_name,'es':'Canarias — '+_name}
     MESSAGES['Canárias 2018 — '+_name]={'en':'Canary Islands 2018 — '+_name,'es':'Canarias 2018 — '+_name}
+
+MESSAGES['Ásia Ocidental e Norte da África']={
+    'pt':'Norte da África e Ásia Ocidental','en':'North Africa and West Asia','es':'Norte de África y Asia Occidental'}

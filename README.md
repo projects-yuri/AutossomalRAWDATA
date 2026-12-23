@@ -4,6 +4,54 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Caríbe · Dominicano - Descendente de Ibéricos Recentes (Criollo) · v1.46.0
+
+Em **Analisar DNA → Regiões / Países → Caríbe**, escolha o modelo **Criollo**.
+O Dominicano anterior continua disponível. A expressão “ibéricos recentes”
+descreve o cenário de comparação. O modelo não identifica a geração de um
+antepassado nem usa resultados comerciais como percentuais de destino.
+
+| Fonte | Dominicano | Criollo |
+|---|---:|---:|
+| Ibérico Peninsular | 18 | 27 |
+| Canárias | 11 | 7 |
+| Baleares e Menorca | 4 | 4 |
+| Golfo da Guiné | 13 | 9 |
+| Senegâmbia e Mandingas | 3 | 2 |
+| Bantos Ocidentais | 7 | 7 |
+| Bantos Orientais | 4 | 3 |
+| Indígenas dominicanos pré-colombianos | 5 | 5 |
+| Norte da África | 2 | 2 |
+| Judeus Sefarditas | 1 | 1 |
+
+A fonte peninsular ganha quatro referências da Cantábria e cinco de Castela
+e Leão. A insular mantém uma pessoa por ilha canária e duas de cada grupo
+balear. O índice compara as sete pessoas das Canárias em conjunto com
+Baleares e Menorca. O percentual insular reúne os três grupos.
+As referências subsaarianas passam de 27 para 21 com duas pessoas por
+grupo entre iorubás, esan, mandingas e bantos do Quênia. As demais
+populações permanecem. O tamanho da amostra não fixa o percentual estimado.
+
+### Norte da África e Ásia Ocidental
+
+Os quatro modelos caribenhos exibem **Norte da África** e **Judeus Sefarditas**
+na mesma seção, cada um com seu percentual, respeitando a regra de traços.
+A mudança de título não acrescenta uma população ao cálculo.
+Nos dois modelos dominicanos, o ajuste mantém uma pessoa de Marrocos e
+uma da Argélia. O índice de semelhança exclui essas duas pessoas dos
+grupos de comparação. Sobram três referências marroquinas e duas argelinas.
+O índice compara posições comuns com a mesma quantidade de alelos e exige
+suporte suficiente. A ordem pode mudar com a cobertura e com o modo de SNPs.
+Nos demais modelos com Norte da África, o índice preserva as populações
+existentes e compara os grupos elegíveis com a mesma quantidade de alelos.
+
+### Reconstrução das referências
+
+Execute `python scripts/build_criollo.py CAMINHO/ho_merged_plink CAMINHO/canarias2018.zip`
+com os mesmos arquivos do Dominicano. A rotina confere os arquivos e a
+seleção de cada população original antes de gravar `referencias/criollo_counts.json`.
+A ordem de seleção vem das coortes anteriores e independe do kit analisado.
+
 ## Caríbe · Dominicano · v1.45.1
 
 Em **Analisar DNA → Regiões / Países → Caríbe → Modelo pronto**, escolha
@@ -20,7 +68,7 @@ Os onze modelos anteriores mantêm suas referências.
 | Bantos Orientais | 4 |
 | Indígenas dominicanos pré-colombianos | 5 da atual República Dominicana, anteriores a 1492 |
 | Norte da África | Marrocos (1) e Argélia (1) |
-| Diáspora judaica | 1 referência sefardita, sem indicação geográfica no relatório |
+| Judeus Sefarditas | 1 referência sefardita, sem indicação geográfica no relatório |
 
 O modelo deriva do Colonial. Foram removidas as duas fontes de caçadores-coletores
 africanos. O componente indígena só usa as cinco referências dominicanas
@@ -70,7 +118,7 @@ reconstrói também `referencias/dominicano_counts.json` a partir dos arquivos
 de referência indicados abaixo. Cada coluna com uma pessoa representa suas
 contagens de alelos. Nenhum kit de usuário entra na seleção. O controle
 sefardita por BIC continua ativo. Os grupos pequenos geram maior incerteza.
-O índice não classifica Marrocos contra Argélia com uma única pessoa por país.
+A partir da v1.46, o índice usa os grupos adicionais descritos acima.
 
 ## Caríbe · Colonial e Moderno · v1.44.0
 

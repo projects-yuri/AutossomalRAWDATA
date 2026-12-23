@@ -359,6 +359,13 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
+    if previous_version in ('1.43.0','1.44.0','1.45.0','1.45.1'):
+        # Move only the former default section for the two Caribbean Jewish references.
+        sources=deepcopy(sources)
+        for group in sources:
+            if (group['section']==cb.LEGACY_JEWISH_SECTION and group['label']==cb.JEWISH_LABEL
+                    and group['populations'] in ([cb.DOM_JEWISH],[cb.SEPHARDIC])):
+                group['section']=cb.JEWISH_SECTION
     if previous_version=='1.45.0':
         updated=panel.models[cb.DOMINICAN]
         old=deepcopy(updated)
@@ -372,7 +379,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
             if sources==[s for s in updated if s['label']!=cb.NORTH_AFRICA]:
                 return deepcopy(updated)
         return deepcopy(sources)
-    if previous_version in (VERSION, '1.41.0', '1.42.0', '1.44.0'):
+    if previous_version in (VERSION, '1.41.0', '1.42.0', '1.44.0', '1.45.1'):
         return deepcopy(sources)
     previous=copy(panel)
     previous.models=json.loads((panel.folder/'modelo_v1400_historico.json').read_text())['models']

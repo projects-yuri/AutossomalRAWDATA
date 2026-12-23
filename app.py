@@ -380,7 +380,7 @@ def app():
                             st.info(t(CONE_SUL_MODERN_NOTE))
                         st.info(t(CONE_SUL_NOTE))
                     elif st.session_state.preset in cb.PRESETS:
-                        st.info(t(cb.DOM_NOTE if st.session_state.preset==cb.DOMINICAN else cb.NOTE))
+                        st.info(t(cb.model_note(st.session_state.sources)))
                         if st.session_state.preset==cb.MODERN:
                             st.caption(t(cb.MODERN_NOTE))
                     elif st.session_state.preset==tc.MODEL:
@@ -477,7 +477,7 @@ def app():
                                 st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
                         elif is_caribe:
-                            st.caption(t(cb.DOM_NOTE if is_dom else cb.NOTE))
+                            st.caption(t(cb.model_note(result['config']['sources'])))
                             if any(s['label'] in MODERN_IMMIGRANT_POOLS for s in result['config']['sources']):
                                 st.caption(t(cb.MODERN_NOTE))
                         elif is_tc:
@@ -717,7 +717,7 @@ def app():
             st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
             st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
             if st.session_state.preset in cb.PRESETS:
-                st.write(t(cb.DOM_NOTE if st.session_state.preset==cb.DOMINICAN else cb.NOTE))
+                st.write(t(cb.model_note(st.session_state.sources)))
             else:
                 st.write(t(tc.NOTE if st.session_state.preset==tc.MODEL else JEWISH_PROXY_NOTE))
             st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
