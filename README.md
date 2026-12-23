@@ -4,7 +4,61 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Caríbe · Caribbean · v1.44.0
+## Caríbe · Dominicano · v1.45.0
+
+Em **Analisar DNA → Regiões / Países → Caríbe → Modelo pronto**, escolha
+**Dominicano**. Em inglês, o caminho é **Caribbean → Dominican**.
+Os onze modelos anteriores mantêm suas referências.
+
+| Fonte | Referências selecionadas |
+|---|---|
+| Ibérico Peninsular | As mesmas 18 do Colonial |
+| Ibérico Insular | Canárias (416), Baleares (4) e Menorca (3) |
+| Golfo da Guiné | 13 |
+| Senegâmbia e Mandingas | 3 |
+| Bantos Ocidentais | 7 |
+| Bantos Orientais | 4 |
+| Indígenas dominicanos pré-colombianos | 5 da atual República Dominicana, anteriores a 1492 |
+| Norte da África | Marrocos (1) e Argélia (1) |
+| Diáspora judaica | 1 referência sefardita, sem indicação geográfica no relatório |
+
+O modelo deriva do Colonial. Foram removidas as duas fontes de caçadores-coletores
+africanos. O componente indígena só usa as cinco referências dominicanas
+já selecionadas no Caribe. O ajuste considera um alelo por pessoa e posição
+nesse grupo. O modo ampliado aceita transições somente se as cinco pessoas
+tiverem chamada. O modo conservador mantém apenas transversões.
+
+### Cobertura insular
+
+As sete coortes canárias de 2018 substituem as duas referências canárias HO
+para evitar possível sobreposição. Os 416 participantes têm dados em até
+4.291 posições compatíveis do painel. Baleares e Menorca sustentam a cobertura
+insular. Cada coorte canária contribui com os alelos observados nos marcadores
+em que atende ao limite de cobertura. Nos demais, o ajuste continua com
+as referências disponíveis. A contribuição de cada ilha depende da quantidade
+de pessoas medidas. O índice de semelhança insular compara as nove coortes
+em posições comuns com a mesma quantidade de alelos por posição.
+
+| Simulação com todas as posições do painel | SNPs aproveitados | Com contribuição canária |
+|---|---:|---:|
+| Ampliado | 9.818 | 1.878 |
+| Conservador | 2.042 | 434 |
+
+A interface e o campo `qc.canary_snps` do JSON mostram quantos marcadores
+receberam contribuição de pelo menos uma coorte canária. A contagem depende
+do RAW. A simulação verifica o processamento e não mede a precisão das estimativas.
+
+### Referências de uma pessoa
+
+A seleção usa a primeira referência da ordem determinística de cada grupo
+original, sem consultar o RAW ou o resultado. O arquivo `scripts/build_caribe.py`
+reconstrói também `referencias/dominicano_counts.json` a partir dos arquivos
+de referência indicados abaixo. Cada coluna com uma pessoa representa suas
+contagens de alelos. Nenhum kit de usuário entra na seleção. O controle
+sefardita por BIC continua ativo. Os grupos pequenos geram maior incerteza.
+O índice não classifica Marrocos contra Argélia com uma única pessoa por país.
+
+## Caríbe · Colonial e Moderno · v1.44.0
 
 Em **Analisar DNA → Regiões / Países → Caríbe**, selecione a versão
 colonial ou moderna. O menu em inglês usa **Caribbean** e o espanhol usa
@@ -46,7 +100,7 @@ Listas de fontes personalizadas são preservadas.
   sem as transições, mais sensíveis a [danos no DNA antigo](https://pmc.ncbi.nlm.nih.gov/articles/PMC4275898/).
 
 Ambos mantêm os filtros de cobertura das demais fontes e de distância
-genética entre marcadores. O modo ampliado exige o conjunto indígena
+genética entre marcadores. Nos modelos Colonial e Moderno, o modo ampliado exige o conjunto indígena
 completo das seis ilhas, sem outros grupos antigos. O arquivo `modelo.json`
 registra `snp_mode` como `expanded` ou `transversions`. O campo `qc` de
 `resultado.json` registra a contagem de cada tipo e a assinatura dos

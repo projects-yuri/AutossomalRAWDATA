@@ -267,7 +267,7 @@ def app():
             if cb.can_expand(st.session_state.sources):
                 mode = st.radio(t(cb.MODE_LABEL), list(cb.MODES), key='caribe_snp_mode',
                                 format_func=lambda x:t(cb.MODES[x]), horizontal=True)
-                st.caption(t(cb.EXPANDED_NOTE if mode==cb.EXPANDED else cb.WARNING))
+                st.caption(t(cb.marker_note(st.session_state.sources,mode)))
             st.caption(t('A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.'))
         with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38'), expanded=lineage_only or st.session_state.build=='38'):
             st.caption(t('Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.'))
@@ -380,7 +380,7 @@ def app():
                             st.info(t(CONE_SUL_MODERN_NOTE))
                         st.info(t(CONE_SUL_NOTE))
                     elif st.session_state.preset in cb.PRESETS:
-                        st.info(t(cb.NOTE))
+                        st.info(t(cb.DOM_NOTE if st.session_state.preset==cb.DOMINICAN else cb.NOTE))
                         if st.session_state.preset==cb.MODERN:
                             st.caption(t(cb.MODERN_NOTE))
                     elif st.session_state.preset==tc.MODEL:
@@ -456,7 +456,10 @@ def app():
                 if 'snp_mode' in quality:
                     st.write(t(cb.MODES[quality['snp_mode']])+' · '+t(cb.SNP_COUNTS,
                              v0=quality['transversions'],v1=quality['transitions']))
-                st.caption(t(cb.INDEX_NOTE))
+                is_dom=cb.is_dominican(result['config']['sources'])
+                if is_dom and 'canary_snps' in quality:
+                    st.write(t(cb.CANARY_COVERAGE,v0=quality['canary_snps'],v1=quality['n_snps']))
+                st.caption(t(cb.DOM_INDEX if is_dom else cb.INDEX_NOTE))
             elif is_tc:
                 st.caption(t(tc.NOTE))
             else:
@@ -474,7 +477,7 @@ def app():
                                 st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
                         elif is_caribe:
-                            st.caption(t(cb.NOTE))
+                            st.caption(t(cb.DOM_NOTE if is_dom else cb.NOTE))
                             if any(s['label'] in MODERN_IMMIGRANT_POOLS for s in result['config']['sources']):
                                 st.caption(t(cb.MODERN_NOTE))
                         elif is_tc:
@@ -714,7 +717,7 @@ def app():
             st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
             st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
             if st.session_state.preset in cb.PRESETS:
-                st.write(t(cb.NOTE))
+                st.write(t(cb.DOM_NOTE if st.session_state.preset==cb.DOMINICAN else cb.NOTE))
             else:
                 st.write(t(tc.NOTE if st.session_state.preset==tc.MODEL else JEWISH_PROXY_NOTE))
             st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))

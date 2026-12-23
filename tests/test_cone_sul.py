@@ -14,11 +14,11 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def test_recipe_counts_provenance_and_previous_models():
     p=Panel(ROOT/'referencias');s=p.models[CONE_SUL_COLONIAL]
-    assert len(p.models)==11
+    assert len(p.models)==12
     previous=json.loads((p.folder/'modelo_v1340_historico.json').read_text())['models']
     for recipe in previous.values():
         next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)')}=={k:expected_iberian_split(v) for k,v in previous.items()}
+    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)','Dominicano')}=={k:expected_iberian_split(v) for k,v in previous.items()}
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
     g={x['label']:x for x in s}
@@ -81,7 +81,7 @@ def test_modern_preserves_colonial_and_balances_immigrant_groups():
     old=json.loads((p.folder/'modelo_v1350_historico.json').read_text())['models']
     for recipe in old.values():
         next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)')}=={k:expected_iberian_split(v) for k,v in old.items()}
+    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)','Dominicano')}=={k:expected_iberian_split(v) for k,v in old.items()}
     s=p.models[CONE_SUL_MODERN]
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s

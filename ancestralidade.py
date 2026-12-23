@@ -23,7 +23,7 @@ from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequenci
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.44.0'
+VERSION = '1.45.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -235,6 +235,7 @@ def presets(catalog):
     models[tc.MODEL]=tc.regional_sources(source)
     models[cb.COLONIAL]=cb.sources(source)
     models[cb.MODERN]=cb.sources(source, modern=True)
+    models[cb.DOMINICAN]=cb.dominican_sources(source)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -264,6 +265,7 @@ class Panel:
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'piapoco_counts.json','piapoco',['Piapoco_Additional.DG'])
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'turquia_caucaso_counts.json','turquia_caucaso',tc.EXTENSION)
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'caribe_counts.json','caribe',list(cb.ISLANDS)+[cb.SEPHARDIC])
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'dominicano_counts.json','dominicano',cb.DOM_REFS)
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
@@ -669,7 +671,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     if uses_ancient:
         ancient_ids={k for s in sources for k in s['populations'] if panel.catalog_by_id[k].get('ploidy')==1}
         if ancient_ids.intersection(cb.ISLANDS):
-            warnings.append(cb.EXPANDED_NOTE if extended else cb.WARNING)
+            warnings.append(cb.marker_note(sources,mode))
             anchor_ids=ids[tv_mask[ids]]
             qc.update(snp_mode=mode,transversions=len(anchor_ids),transitions=n-len(anchor_ids),
                       transversion_loci_sha256=hashlib.sha256(anchor_ids.astype('<i8').tobytes()).hexdigest())
@@ -697,6 +699,14 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()),
               analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest(),
               reference_metrics=panel.reference_metrics(sources,ids,coverage=coverage))
+    if cb.is_dominican(sources):
+        canary_support=np.zeros(n,dtype=bool)
+        for s in sources:
+            for pop in set(s['populations']).intersection(cb.CANARIES):
+                called=panel.z['called'][ids,panel.index[pop]]
+                cutoff=coverage*panel.catalog_by_id[pop]['n'] if pop in s.get('optional_populations',[]) else 1
+                canary_support |= called>=cutoff
+        qc['canary_snps']=int(canary_support.sum())
     similarity=compute_similarity(panel,sources,ids,g,P,context,coverage)
     control=cb.compare_sephardic(sources,E,retention,w,hmm_forward)
     if control is not None:
@@ -708,11 +718,19 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             elif control['status']=='inconclusive':
                 warnings.append(cb.CONTROL_FAIL)
     haplogroups = estimate_haplogroups(unpack_raw(raw, filename), build=build)
+    panel_info=panel.manifest
+    if any(cb.DOM_JEWISH in s['populations'] for s in sources):
+        # Avoid exporting the full catalog and geographic parent of this reference.
+        panel_info={k:panel.manifest[k] for k in ('panel_sha256','n_snps','doi')}
+        for group in manifest:
+            group['population_details']=[
+                {k:v for k,v in r.items() if k not in ('subset_of','selected_ids_sha256')}
+                if r['id']==cb.DOM_JEWISH else r for r in group['population_details']]
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,similarity=similarity,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
                 reference_min_coverage=coverage,build='37',
                 **({'snp_mode':mode} if cb.can_expand(sources) else {})),reference_manifest=manifest,
-                panel=panel.manifest,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
+                panel=panel_info,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
                 optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
                     mixture_parameters_percent=(100*w).tolist(),
                     starts=[dict(converged=bool(f.success),message=str(f.message),
@@ -763,7 +781,11 @@ def report_sections(result):
         rows=sorted((r for r in all_rows if r['percent']>=DISPLAY_THRESHOLD),
                     key=lambda r:-r['percent'])
         if rows:
-            sections.append((section,color,rows,sum(r['percent'] for r in all_rows)))
+            title=section
+            if cb.is_dominican(result.get('config',{}).get('sources',[])):
+                title={'Indígena americano':'Indígenas Americanos',
+                       'Ásia Ocidental e Norte da África':cb.NORTH_AFRICA}.get(section,section)
+            sections.append((title,color,rows,sum(r['percent'] for r in all_rows)))
     sections=sorted(sections,key=lambda item:-item[3])
     small=[r for r in result['rows'] if r['percent']<TRACE_THRESHOLD]
     visible=sorted((r for r in small if r['percent']>=DISPLAY_THRESHOLD),key=lambda r:-r['percent'])
@@ -791,7 +813,7 @@ def _render_html_pt(result,language='pt',show_references=True):
     cards=[]
     for section,color,rows,total in report_sections(result):
         header=f'<div class="aa-band" style="background:{color}"><span>{esc(translate(section,language))}</span><b>{esc(percent(total,language))}</b></div>'
-        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(r["source"],language))}</strong>'+
+        body=''.join(f'<div class="aa-row"><i style="background:{color}"></i><div><strong>{esc(translate(cb.display_source(r),language))}</strong>'+
                      _similarity_markup(r,result,language)+
                      (f'<small>{esc(reference_description(r,result,language=language))}</small>' if show_references else '')+f'</div><b>{esc(percent(r["percent"],language))}</b></div>' for r in rows)
         cards.append(header+body)

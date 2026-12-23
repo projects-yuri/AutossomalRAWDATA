@@ -686,3 +686,33 @@ MESSAGES.update({
         'en':'Expanded mode keeps transversions and adds transitions with at least 90% coverage in Indigenous Caribbean references. Transitions are more sensitive to ancient DNA damage. Check conservative mode before interpreting small differences.',
         'es':'El modo ampliado conserva las transversiones y añade transiciones con una cobertura mínima del 90% en las referencias indígenas del Caribe. Las transiciones son más sensibles al daño del ADN antiguo. Compara con el modo conservador antes de interpretar diferencias pequeñas.'},
 })
+
+# Dominican preset
+MESSAGES.update({
+    _cb.CANARY_COVERAGE: {
+        'en':'Canary Islands references contributed to {v0} of the {v1} SNPs used.',
+        'es':'Las referencias de Canarias contribuyeron en {v0} de los {v1} SNP utilizados.'},
+    _cb.DOM_NORTH_LABEL: {'en':'Morocco and Algeria','es':'Marruecos y Argelia'},
+    _cb.DOMINICAN: {'en':'Dominican','es':'Dominicano'},
+    _cb.DOM_MAINLAND: {'en':'Peninsular Iberian','es':'Ibérico peninsular'},
+    _cb.DOM_NATIVE: {'en':'Pre-Columbian Indigenous Dominicans','es':'Indígenas dominicanos precolombinos'},
+    'Referência judaica': {'en':'Jewish reference','es':'Referencia judía'},
+    'Marrocos': {'en':'Morocco','es':'Marruecos'},
+    'Argélia': {'en':'Algeria','es':'Argelia'},
+    _cb.DOM_NOTE: {
+        'en':'The Indigenous source includes five people from present-day Dominican Republic who lived before 1492. The island group includes the Balearics and Menorca and uses 416 Canary Islanders from seven islands where coverage allows. North Africa includes one Moroccan and one Algerian reference. The Jewish diaspora has one reference. Small groups carry greater uncertainty.',
+        'es':'La fuente indígena reúne a cinco personas de la actual República Dominicana anteriores a 1492. El grupo insular incluye Baleares y Menorca y usa 416 referencias canarias de siete islas en los SNP con cobertura suficiente. El norte de África incluye una referencia marroquí y una argelina. La diáspora judía usa una referencia. Los grupos pequeños tienen mayor incertidumbre.'},
+    _cb.DOM_INDEX: {
+        'en':'One reference per country is insufficient to rank Morocco and Algeria. The Dominican Indigenous and Jewish sources have no subgroups to compare.',
+        'es':'Una sola referencia por país impide clasificar a Marruecos y Argelia. El grupo indígena dominicano y la referencia judía no tienen subdivisiones para comparar.'},
+    _cb.DOM_STRICT: {
+        'en':'Conservative mode uses transversions only for the five Indigenous Dominican references.',
+        'es':'El modo conservador usa solo transversiones en las cinco referencias indígenas dominicanas.'},
+    _cb.DOM_EXPANDED: {
+        'en':'Expanded mode keeps transversions and adds only transitions measured in all five Indigenous Dominican references. Compare with conservative mode to assess stability.',
+        'es':'El modo ampliado conserva las transversiones y solo admite transiciones medidas en las cinco referencias indígenas dominicanas. Compara con el modo conservador para evaluar la estabilidad.'},
+})
+for _id in _cb.CANARIES:
+    _name=_id.removeprefix('Canary2018_').replace('_',' ')
+    MESSAGES['Canárias — '+_name]={'en':'Canary Islands — '+_name,'es':'Canarias — '+_name}
+    MESSAGES['Canárias 2018 — '+_name]={'en':'Canary Islands 2018 — '+_name,'es':'Canarias 2018 — '+_name}

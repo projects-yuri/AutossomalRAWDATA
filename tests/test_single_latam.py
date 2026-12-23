@@ -13,7 +13,7 @@ class SingleLatinTests(unittest.TestCase):
 
     def test_two_brazil_presets_keep_italian_in_immigrant_profile(self):
         p=self.panel
-        self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)','Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado','Cone Sul — Modelo Colonial Padrão','Cone Sul — Modelo Moderno (Imigrantes Controlados)','Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)'})
+        self.assertEqual(set(p.models),{'Brasil - Amostra com Imigrantes Recentes','Brasil - Sem Amostras de Imigrantes Recentes','Brasil - Imigrantes Controlados','Amostras imigrantes controladas (Outlier Brasileiros)','Brasil - Imigrantes Supercontrolados (experimental)','Brasil - Sem Imigrantes & Indigena/Judeu Controlado','Cone Sul — Modelo Colonial Padrão','Cone Sul — Modelo Moderno (Imigrantes Controlados)','Turquia e Cáucaso — Referências modernas','Caríbe — Modelo Colonial Padrão','Caríbe — Modelo Moderno (Imigrantes Controlados)','Dominicano'})
         s=next(s for s in p.models['Brasil - Amostra com Imigrantes Recentes'] if s['label']=='Península Itálica & Mediterrâneo')
         self.assertEqual(s['populations'],['Italian_Lombardy.HO','Italian_Campania.HO'])
         self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in s['populations']),7)

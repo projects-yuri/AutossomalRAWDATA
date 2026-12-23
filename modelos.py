@@ -361,12 +361,12 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
     if previous_version=='1.43.0':
         # Migrate only untouched 1.43 Caribbean recipes. Custom sources stay intact.
-        for name in cb.PRESETS:
+        for name in cb.GENERAL_PRESETS:
             updated=panel.models[name]
             if sources==[s for s in updated if s['label']!=cb.NORTH_AFRICA]:
                 return deepcopy(updated)
         return deepcopy(sources)
-    if previous_version in (VERSION, '1.41.0', '1.42.0'):
+    if previous_version in (VERSION, '1.41.0', '1.42.0', '1.44.0'):
         return deepcopy(sources)
     previous=copy(panel)
     previous.models=json.loads((panel.folder/'modelo_v1400_historico.json').read_text())['models']

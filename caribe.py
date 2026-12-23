@@ -4,7 +4,29 @@ from cone_sul import colonial_sources, MODERN_IMMIGRANT_POOLS
 REGION = 'Caríbe'
 COLONIAL = REGION + ' — Modelo Colonial Padrão'
 MODERN = REGION + ' — Modelo Moderno (Imigrantes Controlados)'
-PRESETS = (COLONIAL, MODERN)
+DOMINICAN = 'Dominicano'
+GENERAL_PRESETS = (COLONIAL, MODERN)
+PRESETS = (*GENERAL_PRESETS, DOMINICAN)
+DOM_NATIVE = 'Indígenas dominicanos pré-colombianos'
+DOM_ISLAND = 'Caribe_Dominicana'
+DOM_MAINLAND = 'Ibérico Peninsular'
+DOM_NORTH_LABEL = 'Marrocos e Argélia'
+CANARY_COVERAGE = 'As referências das Canárias contribuíram em {v0} dos {v1} SNPs usados.'
+DOM_MOROCCO = 'Dominicano_Marrocos1'
+DOM_ALGERIA = 'Dominicano_Argelia1'
+DOM_JEWISH = 'Dominicano_Diaspora1'
+DOM_REFS = (DOM_MOROCCO, DOM_ALGERIA, DOM_JEWISH)
+CANARIES = tuple('Canary2018_'+name for name in (
+    'El_Hierro','Fuerteventura','Gran_Canaria','La_Gomera','La_Palma','Lanzarote','Tenerife'))
+DOM_NOTE = ('A fonte indígena reúne cinco pessoas da atual República Dominicana, anteriores a 1492. '
+            'O grupo insular inclui Baleares e Menorca e usa 416 referências canárias de sete ilhas '
+            'nos SNPs com cobertura suficiente. O Norte da África reúne uma referência marroquina '
+            'e uma argelina. A diáspora judaica usa uma referência. Esses grupos pequenos têm maior incerteza.')
+DOM_INDEX = ('Uma única referência por país impede a classificação entre Marrocos e Argélia. '
+             'O grupo indígena dominicano e a referência judaica não têm subdivisões para comparar.')
+DOM_STRICT = 'O modo conservador usa apenas transversões nas cinco referências indígenas dominicanas.'
+DOM_EXPANDED = ('O modo ampliado mantém as transversões e só admite transições medidas nas cinco '
+                'referências indígenas dominicanas. Compare com o modo conservador para avaliar a estabilidade.')
 NATIVE = 'Indígenas do Caribe'
 ISLANDS = {
     'Caribe_Cuba': 'Cuba · pré-cerâmico',
@@ -48,8 +70,38 @@ def sources(source, modern=False):
     ]
 
 
+def dominican_sources(source):
+    base = sources(source)
+    mainland, insular = base[:2]
+    mainland['label'] = DOM_MAINLAND
+    balearic = [p for p in insular['populations'] if p != 'IBS_CanaryIslands.HO']
+    insular = source(insular['label'], [*balearic, *CANARIES], 'Europeu', optional_populations=CANARIES)
+    africa = [s for s in base if s['section']=='Subsaariano'
+              and not set(s['populations']).intersection(('ConeSul_Mbuti3','ConeSul_Juhoan2'))]
+    return [mainland, insular, *africa,
+            source(NORTH_AFRICA, [DOM_MOROCCO, DOM_ALGERIA], 'Ásia Ocidental e Norte da África'),
+            source(DOM_NATIVE, [DOM_ISLAND], 'Indígena americano'),
+            source(JEWISH_LABEL, [DOM_JEWISH], JEWISH_SECTION)]
+
+
+def display_source(row):
+    if row['source']==NORTH_AFRICA and row.get('populations')==[DOM_MOROCCO,DOM_ALGERIA]:
+        return DOM_NORTH_LABEL
+    return row['source']
+
+
+def is_dominican(recipe):
+    return any(s['populations']==[DOM_ISLAND] and s['label']==DOM_NATIVE for s in recipe)
+
+
+def marker_note(recipe, mode):
+    if is_dominican(recipe):
+        return DOM_EXPANDED if mode==EXPANDED else DOM_STRICT
+    return EXPANDED_NOTE if mode==EXPANDED else WARNING
+
+
 def is_caribbean(recipe):
-    return any(p in ISLANDS or p == SEPHARDIC for s in recipe for p in s['populations'])
+    return any(p in ISLANDS or p in (SEPHARDIC, DOM_JEWISH) for s in recipe for p in s['populations'])
 
 
 def is_native(s):
@@ -77,9 +129,10 @@ MIN_TRANSITION_COVERAGE = .90
 
 
 def can_expand(recipe):
-    # Never relax the filter for other ancient cohorts or edited island sets.
+    # Never relax the filter except for a full Caribbean or Dominican indigenous pool.
     island_rows=[s for s in recipe if set(s['populations']).intersection(ISLANDS)]
-    return (len(island_rows)==1 and set(island_rows[0]['populations'])==ISLANDS.keys()
+    return (len(island_rows)==1 and (set(island_rows[0]['populations'])==ISLANDS.keys()
+            or is_dominican(recipe))
             and not island_rows[0].get('optional_populations')
             and not any(p.startswith('ConeSul_') and p.endswith('_Precolonial')
                         for s in recipe for p in s['populations']))
@@ -143,7 +196,7 @@ def compare_sephardic(sources, E, retention, weights, forward):
     """
     import numpy as np
     from scipy.optimize import minimize
-    j = next((i for i,s in enumerate(sources) if s['populations']==[SEPHARDIC]), None)
+    j = next((i for i,s in enumerate(sources) if s['populations'] in ([SEPHARDIC],[DOM_JEWISH])), None)
     if j is None or len(sources)<3:
         return None
     n=len(E)

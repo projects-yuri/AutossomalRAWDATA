@@ -139,7 +139,7 @@ def candidate_groups(panel, sources, j):
             x=panel.catalog_by_id[x]['subset_of']
         return x
     occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
-    if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL):
+    if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL,cb.DOM_MAINLAND):
         return [(label,[p]) for p,label in SPAIN_REGIONS
                 if p in panel.index and root(p) not in occupied]
     if brazil_native(s):
@@ -157,6 +157,8 @@ def candidate_groups(panel, sources, j):
         label=LABELS.get(p,panel.catalog_by_id[p]['label'])
         if regional:
             label=tc.LOCALITIES.get(p,label)
+        if p in cb.CANARIES and cb.is_dominican(sources):
+            label=label.replace('Canárias 2018','Canárias')
         if p.startswith('Semo2019_'):
             label=p.removeprefix('Semo2019_')
         if p.startswith('Jew_Ashkenazi') or p.startswith('Ashkenazi_'):
@@ -222,7 +224,10 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         records=[]; eligible=[]; af=[]; masks=[]
         maghreb=caribbean and s['label']==cb.NORTH_AFRICA and set(s['populations'])=={
             'ConeSul_Moroccan4','Mozabite_Controlled3.HO','Algerian_Controlled3.HO'}
-        match_depth=cb.is_native(s) or maghreb or (s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
+        dominican_islands=cb.is_dominican(sources) and set(s['populations'])=={
+            *cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'}
+        match_depth=cb.is_native(s) or maghreb or dominican_islands or (
+            s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:
             cols=[panel.index[p] for p in pops]
@@ -276,6 +281,9 @@ def similarity_items(result, row):
     control=result.get('qc',{}).get('sephardic_control',{})
     if control.get('source')==row['source'] and control.get('status')!='favored':
         return [(cb.WEAK if control['status']=='weak' else cb.INCONCLUSIVE,'neutral')]
+    if cb.is_dominican(result.get('config',{}).get('sources',[])) and (
+            row['source'] in (cb.DOM_NATIVE,cb.JEWISH_LABEL,cb.NORTH_AFRICA)):
+        return []
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
     return [(c['label'],c['tier']) for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]

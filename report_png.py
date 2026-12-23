@@ -1,6 +1,7 @@
 """Dark report raster layout, using measured text widths and dynamic row heights."""
 import re
 from i18n import translate
+from caribe import display_source
 from haplogrupos import haplogroup_line
 from interface import DARK_REPORT, SIMILARITY_COLORS
 from similaridade import similarity_items, TITLE
@@ -73,7 +74,7 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
         bh=max(.60,band_step*len(band_label)+.25)
         entries.append(('band',bh,color,total,band_label))
         for row in rows:
-            label=wrap([(t(row['source']),ink)],7.0,label_font,'bold')
+            label=wrap([(t(display_source(row)),ink)],7.0,label_font,'bold')
             items=similarity_items(result,row)
             sim=None
             sim_height=0.
