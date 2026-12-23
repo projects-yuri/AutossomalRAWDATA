@@ -355,6 +355,9 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 def refresh_latam_sources(panel, sources, previous_version=None):
     """Update exact prior defaults, never overwrite a personalized Gulf pool."""
     from copy import copy
+    if previous_version=='1.39.0':
+        # Lineage-only release. Preserve user-defined autosomal sources too.
+        return deepcopy(sources)
     if previous_version==VERSION:
         return _refresh_latam_sources_pre137(panel,sources,previous_version)
     prior=json.loads((panel.folder/'modelo_v1360_historico.json').read_text())['models']

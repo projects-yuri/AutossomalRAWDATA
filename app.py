@@ -118,6 +118,63 @@ def clear_session():
     st.session_state.input_mode = 'Meu RAW'
     st.session_state.sample_name = 'Minha análise'
 
+def show_lineage_details(lineages,t):
+    st.caption(t('A resolução depende dos SNPs medidos no arquivo. As árvores paternas são comparadas separadamente; ausência de marcador não confirma subclado.'))
+    rows=[]
+    def lineage_value(row):
+        fallback={'inconclusive':'Inconclusivo','simulation':'Não aplicável','unavailable':'Não disponível','unsupported_build':'Build não suportado'}.get(row.get('status'),'Dados insuficientes')
+        return row.get('haplogroup') or t(fallback)
+    for key,label in [('paternal','Paterna'),('maternal','Materna')]:
+        h=lineages.get(key,{})
+        scope={'broad_only':'Amplo','supported_parent':'Ramo ancestral'}.get(h.get('resolution_scope'),'Conforme os SNPs medidos')
+        if h.get('resolution_guard'):scope='Ramo comum'
+        if not h.get('haplogroup'):scope='—'
+        rows.append({t('Linhagem'):t(label),t('Haplogrupo'):lineage_value(h),
+            t('Árvore'):h.get('tree','PhyloTree 17-FU1' if key=='maternal' and h.get('reference') else '—'),
+            t('Posições lidas'):h.get('qc',{}).get('called_positions',0),
+            t('SNPs informativos'):h.get('informative_positions',0),
+            t('Marcadores de suporte'):len(h.get('supporting_positions',[])),
+            t('Alcance'):t(scope)})
+    st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
+    comparisons=lineages.get('paternal',{}).get('analyses',{})
+    if comparisons:
+        st.dataframe(pd.DataFrame([{t('Árvore'):label,t('Haplogrupo'):lineage_value(r),
+            t('SNPs informativos'):r.get('informative_positions',0),t('Marcadores de suporte'):len(r.get('supporting_positions',[]))}
+            for label,r in comparisons.items()]),hide_index=True,width='stretch')
+    comparison=lineages.get('paternal',{}).get('tree_comparison')
+    if comparison=='both_supported':
+        st.caption(t('As duas árvores paternas sustentam uma estimativa. Os nomes dos ramos podem variar.'))
+    elif comparison=='single_tree_support':
+        st.caption(t('Apenas uma árvore paterna sustentou a estimativa. Interprete o subclado com cautela.'))
+    partial=lineages.get('paternal',{}).get('partial_subclades',[])
+    if partial:
+        st.caption(t('Subclados paternos com sinal parcial, sem resolução suficiente para uma chamada:'))
+        st.dataframe(pd.DataFrame([{t('Haplogrupo'):r['haplogroup'],t('Marcadores independentes'):r['independent_support']} for r in partial]),hide_index=True,width='stretch')
+    missing=lineages.get('maternal',{}).get('untyped_discriminating_positions',[])
+    if missing:
+        st.caption(t('Posições maternas não medidas que distinguem candidatos: {v0}',v0=', '.join(str(p) for p in missing[:20])+(' …' if len(missing)>20 else '')))
+
+    for key,label in [('paternal','Paterna'),('maternal','Materna')]:
+        row=lineages.get(key,{})
+        qc=row.get('qc',{})
+        reason=row.get('reason')
+        if reason in ('incompatible_reference','mt_reference_mismatch'):
+            st.warning(t('Referência de coordenadas incompatível. Verifique o build e a referência rCRS do DNA mitocondrial.'))
+        elif reason=='build_conflict_or_unsupported':
+            if key=='paternal':st.warning(t('Confira o build do arquivo e a versão do genoma selecionada.'))
+        elif row.get('status')=='insufficient_data':
+            st.caption(t('{v0} · São necessárias pelo menos {v1} posições informativas.',v0=t(label),v1=10 if key=='paternal' else 20))
+        elif reason=='ambiguous_branches':
+            st.caption(t('Os marcadores maternos não distinguem os ramos candidatos com segurança.'))
+        elif reason=='discordant_reference_trees':
+            st.warning(t('As árvores paternas indicam ramos incompatíveis.'))
+        if row.get('resolution_guard') and row.get('haplogroup'):
+            st.caption(t('Um SNP pode mudar a classificação materna. O resultado foi limitado ao ancestral comum.'))
+        excluded=sum(qc.get(x,0) for x in ('filtered_rows','low_quality_rows'))
+        if excluded:
+            st.caption(t('{v0} · {v1} registros VCF excluídos pelos filtros de qualidade.',v0=t(label),v1=excluded))
+
+
 def app():
     panel = load_panel(VERSION)
     initialize(panel)
@@ -136,11 +193,11 @@ def app():
     with st.sidebar:
         st.markdown(sidebar_brand(), unsafe_allow_html=True)
         st.subheader(t('Seu arquivo de DNA'))
-        uploaded = st.file_uploader(t('Enviar RAW'), type=['txt', 'csv', 'tsv', 'gz', 'zip'], key=f'raw_upload_{st.session_state.upload_epoch}', on_change=select_uploaded, help=t('Ancestry, 23andMe ou MyHeritage, até 40 MB. ZIP: um único RAW.'))
+        uploaded = st.file_uploader(t('Enviar RAW'), type=['txt', 'csv', 'tsv', 'vcf', 'gz', 'zip'], key=f'raw_upload_{st.session_state.upload_epoch}', on_change=select_uploaded, help=t('RAW ou VCF de uma pessoa, até 40 MB após descompactar. VCF apenas para haplogrupos.'))
         st.caption(t('O arquivo é processado no servidor durante esta sessão. Não é gravado no GitHub nem incluído nos downloads de resultado.'))
         st.button(t('Carregar demonstração'), on_click=load_demo, args=(panel,), width='stretch')
         st.radio(t('Dados para analisar'), ['Meu RAW', 'Demonstração'], key='input_mode', format_func=t)
-        st.selectbox(t('Versão do genoma'), ['37', '38'], key='build', format_func=lambda x: t('GRCh37 / build 37' if x == '37' else 'GRCh38 / build 38 — conversão só para autossômico'), help=t('O cálculo autossômico requer build 37. A análise paterna independente também aceita build 38.'))
+        st.selectbox(t('Versão do genoma'), ['37', '38'], key='build', format_func=lambda x: t('GRCh37 / build 37' if x == '37' else 'GRCh38 / build 38 — conversão só para autossômico'), help=t('Haplogrupos aceitam builds 37 e 38. O cálculo autossômico requer build 37.'))
         st.divider()
         st.caption(t('{v0} populações · {v1} SNPs disponíveis', v0=f'{len(panel.catalog)}', v1=f"{panel.manifest['n_snps']:,}"))
         st.button(t('Limpar esta análise'), on_click=clear_session, width='stretch')
@@ -162,8 +219,11 @@ def app():
             st.caption(t('Arquivo carregado: {v0} · {v1} MB', v0=f'{filename}', v1=f'{len(raw) / 1000000.0:.2f}'))
         else:
             st.markdown(upload_note(t('Envie seu RAW na barra lateral ou carregue a demonstração para experimentar.')), unsafe_allow_html=True)
-        if st.session_state.build != '37':
-            st.warning(t('Este painel usa build 37. Converta o RAW de build 38 antes de analisar.'))
+        lineage_only=filename.lower().endswith(('.vcf','.vcf.gz'))
+        if lineage_only:
+            st.info(t('Para VCF, use Analisar somente haplogrupos.'))
+        elif st.session_state.build != '37':
+            st.info(t('Haplogrupos aceitam builds 37 e 38. O cálculo autossômico requer build 37.'))
         with st.container(border=True, key='ya_setup'):
             st.subheader(t('Modelo de análise'))
             name_col, col_model, col_load = st.columns([1.1, 2.1, .9], vertical_alignment='bottom')
@@ -179,9 +239,9 @@ def app():
                     load_preset(panel)
                     st.rerun()
             st.caption(t('A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.'))
-        with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38')):
-            st.caption(t('Usa o RAW carregado e a versão do genoma selecionada. Paterno: GRCh37 e GRCh38; materno: GRCh37. Não calcula ancestralidade autossômica.'))
-            lineage_key=(hashlib.sha256(raw).hexdigest(),st.session_state.build,is_demo) if raw is not None else None
+        with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38'), expanded=lineage_only or st.session_state.build=='38'):
+            st.caption(t('Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.'))
+            lineage_key=(VERSION,hashlib.sha256(raw).hexdigest(),st.session_state.build,is_demo) if raw is not None else None
             if st.button(t('Analisar somente haplogrupos'),disabled=raw is None,key='lineage_only_run'):
                 st.session_state.lineage_only_result=None
                 try:
@@ -190,10 +250,13 @@ def app():
                     st.session_state.lineage_only_result=dict(key=lineage_key,lineages=lineages)
                 except (ValueError,RuntimeError) as e:
                     st.error(t(str(e)))
+                except (OSError,EOFError):
+                    st.error(t('Não foi possível ler o texto do RAW.'))
             standalone=st.session_state.get('lineage_only_result')
             if standalone and standalone['key']==lineage_key:
                 lineages=standalone['lineages']
                 st.markdown('**'+haplogroup_line(dict(haplogroups=lineages),lang)+'**')
+                show_lineage_details(lineages,t)
                 st.json(lineages,expanded=False)
                 st.download_button(t('Baixar haplogrupos JSON'),json.dumps(lineages,ensure_ascii=False,indent=2).encode(),'haplogrupos.json','application/json')
         with model_tab:
@@ -297,7 +360,7 @@ def app():
                 st.subheader(t('Gere seu relatório'))
                 st.caption(t('Resultados exploratórios, não confirmação de origem familiar.'))
             with action_cta:
-                run_clicked = st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or config_error is not None)
+                run_clicked = st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or lineage_only or config_error is not None)
             if run_clicked:
                 st.session_state.bantu_comparison = None
                 st.session_state.bantu_comparison_fingerprint = None
@@ -347,31 +410,7 @@ def app():
                 details_tab, comparisons_tab = st.tabs([t('Detalhes e qualidade'), t('Comparações de referência')])
                 with details_tab:
                     with st.expander(t('Haplogrupos — cobertura e suporte')):
-                        st.caption(t('A resolução depende dos SNPs medidos no arquivo. As árvores paternas são comparadas separadamente; ausência de marcador não confirma subclado.'))
-                        lineages=result.get('haplogroups',{})
-                        rows=[]
-                        def lineage_value(row):
-                            fallback={'inconclusive':'Inconclusivo','simulation':'Não aplicável','unavailable':'Não disponível','unsupported_build':'Build não suportado'}.get(row.get('status'),'Dados insuficientes')
-                            return row.get('haplogroup') or t(fallback)
-                        for key,label in [('paternal','Paterna'),('maternal','Materna')]:
-                            h=lineages.get(key,{})
-                            scope='Amplo' if h.get('resolution_scope')=='broad_only' else 'Conforme os SNPs medidos'
-                            rows.append({t('Linhagem'):t(label),t('Haplogrupo'):lineage_value(h),
-                                t('Árvore'):h.get('tree','PhyloTree 17-FU1' if key=='maternal' and h.get('reference') else '—'),
-                                t('SNPs informativos'):h.get('informative_positions',0),t('Alcance'):t(scope)})
-                        st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
-                        comparisons=lineages.get('paternal',{}).get('analyses',{})
-                        if comparisons:
-                            st.dataframe(pd.DataFrame([{t('Árvore'):label,t('Haplogrupo'):lineage_value(r),
-                                t('SNPs informativos'):r.get('informative_positions',0),t('Marcadores de suporte'):len(r.get('supporting_positions',[]))}
-                                for label,r in comparisons.items()]),hide_index=True,width='stretch')
-                        partial=lineages.get('paternal',{}).get('partial_subclades',[])
-                        if partial:
-                            st.caption(t('Subclados paternos com sinal parcial, sem resolução suficiente para uma chamada:'))
-                            st.dataframe(pd.DataFrame([{t('Haplogrupo'):r['haplogroup'],t('Marcadores independentes'):r['independent_support']} for r in partial]),hide_index=True,width='stretch')
-                        missing=lineages.get('maternal',{}).get('untyped_discriminating_positions',[])
-                        if missing:
-                            st.caption(t('Posições maternas não medidas que distinguem candidatos: {v0}',v0=', '.join(str(p) for p in missing[:20])+(' …' if len(missing)>20 else '')))
+                        show_lineage_details(result.get('haplogroups',{}),t)
                     with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                         st.caption(t(DISPLAY_NOTE))
                         if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):

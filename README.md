@@ -1,8 +1,25 @@
 # yAdmixture · Ancestralidade autossômica e haplogrupos
 
-Na versão 1.24.1, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
+Na versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplicativo, HTML e PNG**: **Paternal Haplogroup: XX — Maternal Haplogroup: XX**. As estimativas exploratórias vêm dos SNPs Y/MT medidos no mesmo RAW, de forma independente dos pesos autossômicos. A revisão trata pequenas discordâncias sem descartar automaticamente toda a linhagem, registra essas posições no JSON e preserva o ramo comum em empates. Marcadores Y com posição filogenética aproximada só podem apoiar o grupo amplo, nunca resolver subclados. Falta de suporte aparece como “Dados insuficientes” ou “Inconclusivo”. Consulte [método e referências de haplogrupos](referencias/haplogrupos/README.md). Genótipos individuais não são enviados a serviços externos.
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
+
+## Haplogrupos na versão 1.40.0
+
+Em **Analisar DNA**, use **Analisar somente haplogrupos** com um RAW ou
+VCF de uma pessoa, incluindo VCF.GZ. Selecione GRCh37 ou GRCh38 conforme a
+origem do arquivo. A linhagem materna usa coordenadas rCRS. Um VCF contendo
+somente as variantes pode ter poucos marcadores informativos. Nenhum alelo
+é preenchido por ausência de registro. O limite é de 40 MB descompactados.
+O cálculo autossômico continua em GRCh37 e com os mesmos oito modelos.
+
+A cobertura, o suporte das duas árvores do Y e os limites da resolução
+ficam disponíveis tanto no modo independente como nos detalhes do resultado.
+Em 7.166 indivíduos selecionados do painel AADR, a proporção de grupos
+paternos principais comparáveis passou de 45,51% para 54,87%. A concordância
+entre as chamadas comparáveis e a anotação permaneceu próxima de 99,7%.
+Esse teste interno não mede a precisão de subclados nem a acurácia de um
+RAW comercial. Veja [critérios, contagens e reprodução](referencias/haplogrupos/README.md#revisão-1400).
 
 ## Interface 2.1 — atualização visual e modo escuro
 
@@ -120,7 +137,7 @@ Selecione **Português**, **English** ou **Español** no topo. A interface, as c
 - RAW unificado com dois pares de alelos por linha; discordâncias são excluídas.
 - TXT, CSV ou TSV, com opção de GZ/ZIP. O ZIP deve conter exatamente um RAW textual.
 
-Limite de 40 MB tanto para o arquivo enviado quanto para o RAW descompactado. Apenas autossomos 1–22, rsIDs e posições compatíveis e alelos A/C/G/T. Não aceita G25, K36, VCF ou relatórios de percentuais. O painel usa build 37 conforme os metadados herdados; a implementação não faz liftover nem auditoria independente do build. Um RAW que declare build 38 é rejeitado.
+Limite de 40 MB tanto para o arquivo enviado quanto para o RAW descompactado. Apenas autossomos 1–22, rsIDs e posições compatíveis e alelos A/C/G/T. O cálculo autossômico não aceita G25, K36, VCF ou relatórios de percentuais. VCF de uma pessoa está disponível na análise independente de haplogrupos. O painel usa build 37 conforme os metadados herdados; a implementação não faz liftover nem auditoria independente do build. Um RAW que declare build 38 é rejeitado.
 
 ## Cálculo e limites
 

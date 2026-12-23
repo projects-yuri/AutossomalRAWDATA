@@ -1,4 +1,4 @@
-"""yAdmixture 1.36.0: independent exploratory unphased diploid HMM.
+"""yAdmixture: independent exploratory unphased diploid HMM.
 
 Counts are A1 dosages, not 23andMe or Global25 coordinates. No ethnic labels or
 expected proportions enter estimation. The supplied panel is a small HO subset.
@@ -13,13 +13,14 @@ from scipy.optimize import minimize
 from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
+from leitura_linhagens import file_header, is_vcf, declared_builds
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
 from cone_sul import (CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.39.0'
+VERSION = '1.40.0'
 MAX_RAW_BYTES = 40_000_000
 SECTIONS = REPORT_COLORS.copy()
 
@@ -376,9 +377,9 @@ def unpack_raw(data: bytes, filename: str):
         with zipfile.ZipFile(bio) as z:
             choices=[i for i in z.infolist() if not i.is_dir() and
                      not i.filename.startswith('__MACOSX/') and
-                     i.filename.lower().endswith(('.txt','.csv','.tsv'))]
+                     i.filename.lower().endswith(('.txt','.csv','.tsv','.vcf'))]
             if len(choices)!=1:
-                raise ValueError('O ZIP deve conter exatamente um RAW .txt, .csv ou .tsv.')
+                raise ValueError('O ZIP deve conter apenas um arquivo TXT, CSV, TSV ou VCF.')
             if choices[0].file_size>MAX_RAW_BYTES:
                 raise ValueError('O RAW descompactado excede 40 MB.')
             data=z.read(choices[0])
@@ -395,9 +396,14 @@ def read_raw(data: bytes, filename='raw.txt', build='37', allowed_loci=None):
     if str(build)!='37':
         raise ValueError('Este painel aceita apenas GRCh37/b37. Converta as coordenadas antes de analisar.')
     text=unpack_raw(data,filename)
-    comments='\n'.join(l for l in text.splitlines()[:100] if l.lstrip().startswith('#'))
-    if re.search(r'(?:GRCh|hg|build\s*[:=]?\s*|genome\s+build\s*)38\b',comments,re.I):
+    comments=file_header(text)
+    if is_vcf(comments) or filename.lower().endswith(('.vcf','.vcf.gz')):
+        raise ValueError('Para VCF, use Analisar somente haplogrupos.')
+    declared=declared_builds(comments)
+    if '38' in declared:
         raise ValueError('O RAW declara build 38; o painel está em build 37.')
+    if declared-{'37'}:
+        raise ValueError('Este painel usa apenas build 37.')
     comp=str.maketrans('ACGT','TGCA')
     lookup={}; blocked=set(); qc=Counter()
     for line in text.splitlines():

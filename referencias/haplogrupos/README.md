@@ -84,7 +84,7 @@ O suplemento é reproduzível com `python scripts/extend_y_major_references.py /
 
 ## Limites comuns
 
-Só são aceitas chamadas haploides ou homozigotas em orientação positiva. A análise materna usa GRCh37; a paterna aceita GRCh37 e, pelo mapeamento explícito abaixo, GRCh38. Não há tentativa de adivinhar strand, preencher posições ausentes, inferir sexo ou usar percentuais autossômicos como prior. Duplicatas conflitantes, heterozigotos e indels não sustentam a estimativa. O JSON do resultado guarda status, cobertura, método, referências e suporte; o cabeçalho mostra apenas o ramo estimado ou o motivo de indisponibilidade. O modo de demonstração não apresenta linhagens pessoais.
+Só são aceitas chamadas haploides ou homozigotas em orientação positiva. A análise materna usa coordenadas rCRS em GRCh37 e GRCh38. A paterna aceita GRCh37 e, pelo mapeamento explícito abaixo, GRCh38. Não há tentativa de adivinhar strand, preencher posições ausentes, inferir sexo ou usar percentuais autossômicos como prior. Duplicatas conflitantes, heterozigotos e indels não sustentam a estimativa. O JSON do resultado guarda status, cobertura, método, referências e suporte; o cabeçalho mostra apenas o ramo estimado ou o motivo de indisponibilidade. O modo de demonstração não apresenta linhagens pessoais.
 
 
 ## Limites explícitos de resolução (v1.20)
@@ -127,4 +127,104 @@ a leitura é rejeitada. Um RAW sem cabeçalho depende do build escolhido pelo us
 A função retorna QC antes e depois do mapeamento; a árvore e os limiares não
 mudaram. Isso amplia a compatibilidade de entrada, não o número de nós YFull.
 O modo independente da interface permite essa leitura sem executar o painel
-autossômico GRCh37. A leitura materna de build 38 permanece indisponível.
+autossômico GRCh37. Na versão 1.27.0 a leitura materna em build 38 ainda estava indisponível. A versão 1.40.0 acrescenta essa leitura quando as coordenadas são rCRS.
+
+## Revisão 1.40.0
+
+### Entrada e cobertura
+
+- O analisador de linhagens aceita tabelas RAW com colunas usuais de
+  genótipo ou par de alelos, incluindo cabeçalhos com ordem diferente,
+  vírgula, tabulação, ponto e vírgula ou espaços. A orientação é positiva.
+- No modo independente, aceita também VCF de uma única amostra, VCF.GZ
+  e um único VCF sem compressão interna em ZIP. O limite continua em
+  40 MB antes e depois da descompactação. Para arquivos maiores, exporte
+  apenas os registros Y e MT de uma pessoa.
+- No VCF apenas o GT explícito haploide ou homozigoto conta. Um GT 0
+  explicitamente chamado fornece REF. Ausências, indels, blocos END,
+  genótipos não resolvidos e sítios reprovados por FILTER ou FT são
+  descartados. Um ponto no campo FILTER significa filtro não aplicado.
+  O leitor admite PASS ou ponto e, quando DP e GQ estão informados,
+  exige DP ≥ 5 e GQ ≥ 20. Esses limites são heurísticos. Heterozigose e
+  duplicatas discordantes bloqueiam a posição. Não há inferência de
+  heteroplasmia. Um VCF de variantes apenas pode ser insuficiente.
+- O DNA mitocondrial exige rCRS (NC_012920.1), com 16.569 posições.
+  GRCh38 é aceito e a leitura de chrM legado explicitamente declarado hg19
+  é bloqueada. O hg19 original usa uma referência antiga. Veja as
+  [notas do UCSC](https://genome.ucsc.edu/FAQ/FAQgenes.html).
+  Divergência de REF mitocondrial em SNPs VCF válidos bloqueia a chamada
+  materna. Um RAW sem referência declarada depende da versão selecionada
+  e da compatibilidade das coordenadas. Falha da referência de Y não
+  descarta a leitura de MT e vice-versa.
+- Em GRCh38, posições do Y são limitadas a 2.781.480–56.887.902 antes do
+  mapeamento. Veja os [limites PAR do GRC](https://www.ncbi.nlm.nih.gov/grc/human).
+  GRCh37 e a conversão de SNPs da referência anterior foram preservados.
+
+### Escolha do ramo
+
+No Y, marcadores derivados isolados em uma única cadeia de descendentes
+sem negativos nessa cadeia deixam de invalidar um ancestral diretamente
+sustentado. Cada descendente precisa ter apenas um SNP estável positivo.
+Esses sinais ficam separados do suporte do ancestral e não bastam para
+promover o subclado. Bifurcações incompatíveis continuam sujeitas às regras
+de conflito. A escolha mais específica entre árvores exige, quando uma
+árvore parou no tronco compartilhado, ao menos dois SNPs estáveis do tronco
+na mesma posição filogenética nas duas árvores, dois SNPs distintos no
+ramo mais específico e ausência de conflito entre as colocações observadas.
+O JSON registra a política usada. Duas árvores podem compartilhar dados e
+não representam replicação em amostras independentes.
+
+Em MT, havendo discordância mínima diferente de zero ou menos de 100
+posições informativas, o classificador inclui na análise de sensibilidade
+os perfis a uma diferença do melhor ajuste. Quando o ramo muda, retorna o
+ancestral comum com suporte ou indica resultado inconclusivo. A regra é
+heurística e pode reduzir a resolução. Permanecem os pisos de 20 e 50
+posições, a restrição de grupos amplos e os limites de discordância.
+O JSON distingue o melhor ajuste, o ramo informado, os marcadores usados,
+os concorrentes a uma diferença e os dados ausentes.
+
+### Comparação interna de versões
+
+Mesma seleção de 7.166 indivíduos com anotação ISOGG elegível no AADR v66
+HO, genótipos em pelo menos dez sítios selecionados do Y e um registro por
+indivíduo. O script cruza os identificadores do painel e dos metadados,
+retém a maior cobertura entre duplicatas e compara apenas a letra do
+grupo principal nos casos definidos pelo protocolo. Há 175 posições
+compatíveis no subconjunto fornecido. As contagens incluem os resultados
+sem resolução no denominador da cobertura.
+
+| Resultado | v1.39.0 | v1.40.0 |
+|---|---:|---:|
+| Grupo principal igual à anotação | 3.250 | 3.919 |
+| Grupo principal diferente | 11 | 13 |
+| Tronco amplo ou outro rótulo fora da comparação | 547 | 1.767 |
+| Sem classificação | 3.358 | 1.467 |
+| Grupos comparáveis / 7.166 | 45,51% | 54,87% |
+| Concordância entre os comparáveis | 99,66% | 99,67% |
+
+O número absoluto de divergências cresceu em dois. A diferença de
+concordância é pequena e não comprova ganho de precisão geral. Os dados
+foram usados durante o desenvolvimento, e podem compartilhar informações
+com as árvores. Esse é um teste de consistência interna com rótulos amplos.
+Não é validação independente de subclado nem previsão de desempenho por
+empresa de genotipagem.
+
+No ensaio sintético, 12 perfis MT de referência recuperaram o rótulo
+esperado em cada build. Em 16 casos construídos com dois erros, um deles
+imitando um descendente, o novo algoritmo recuperou o ramo de origem
+nos 16. Esses casos foram desenhados especificamente para exercitar a
+regra de sensibilidade. Em 12 perfis Y com apenas um sinal no descendente
+o resultado ficou no ancestral sustentado. Acrescentar o segundo marcador
+do descendente recuperou os 12 ramos simulados. As simulações reutilizam
+as árvores da aplicação.
+
+Para reproduzir, execute os comandos na raiz do projeto usando os arquivos
+públicos originais em uma pasta externa. O primeiro teste usa somente os
+dados incorporados ao app. O segundo valida os hashes dos arquivos públicos.
+Os scripts emitem apenas contagens agregadas. Para a linha de base, use
+os mesmos scripts com o módulo de classificação da versão 1.39.0.
+
+```bash
+python scripts/audit_lineages.py
+python scripts/audit_y_panel.py /caminho/ho_merged_plink /caminho/AADR_v66_p1_HO.janno.txt
+```

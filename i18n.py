@@ -5,6 +5,24 @@ from html.parser import HTMLParser
 LANGUAGES={'pt':'Português','en':'English','es':'Español'}
 # Portuguese | English | Spanish. No network service is used for translation.
 _DATA='''
+As duas árvores paternas sustentam uma estimativa. Os nomes dos ramos podem variar.|Both paternal trees support an estimate. Branch names may differ.|Ambos árboles paternos respaldan una estimación. Los nombres de las ramas pueden variar.
+Apenas uma árvore paterna sustentou a estimativa. Interprete o subclado com cautela.|Only one paternal tree supported the estimate. Interpret the subclade cautiously.|Solo un árbol paterno respaldó la estimación. Interpreta el subclado con cautela.
+Os marcadores maternos não distinguem os ramos candidatos com segurança.|Maternal markers cannot reliably distinguish the candidate branches.|Los marcadores maternos no permiten distinguir con seguridad las ramas candidatas.
+O ZIP deve conter apenas um arquivo TXT, CSV, TSV ou VCF.|The ZIP must contain a single TXT, CSV, TSV or VCF file.|El ZIP debe contener un solo archivo TXT, CSV, TSV o VCF.
+Para VCF, use Analisar somente haplogrupos.|For VCF, use Analyze haplogroups only.|Para VCF, usa Analizar solo haplogrupos.
+Use um VCF com uma única amostra e cabeçalho #CHROM.|Use a VCF with one sample and a #CHROM header.|Usa un VCF con una sola muestra y cabecera #CHROM.
+RAW ou VCF de uma pessoa, até 40 MB após descompactar. VCF apenas para haplogrupos.|Single-sample RAW or VCF, up to 40 MB uncompressed. VCF is for haplogroups only.|RAW o VCF de una persona, hasta 40 MB sin comprimir. VCF solo para haplogrupos.
+Haplogrupos aceitam builds 37 e 38. O cálculo autossômico requer build 37.|Haplogroups support builds 37 and 38. Autosomal analysis requires build 37.|Los haplogrupos admiten las versiones 37 y 38. El cálculo autosómico requiere la versión 37.
+Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.|Use a single-sample RAW or VCF with explicit Y or MT calls. Maternal lineage uses rCRS coordinates. Unobserved positions stay missing.|Usa un RAW o VCF de una persona con genotipos explícitos de Y o MT. El linaje materno usa coordenadas rCRS. Las posiciones ausentes se mantienen sin datos.
+Posições lidas|Called positions|Posiciones leídas
+Ramo ancestral|Ancestral branch|Rama ancestral
+Ramo comum|Shared branch|Rama común
+Referência de coordenadas incompatível. Verifique o build e a referência rCRS do DNA mitocondrial.|Incompatible coordinate reference. Check the genome build and the mitochondrial rCRS reference.|Referencia de coordenadas incompatible. Comprueba la versión del genoma y la referencia mitocondrial rCRS.
+Confira o build do arquivo e a versão do genoma selecionada.|Check the file build and the selected genome version.|Comprueba la versión del archivo y la del genoma seleccionado.
+{v0} · São necessárias pelo menos {v1} posições informativas.|{v0} · At least {v1} informative positions are required.|{v0} · Se requieren al menos {v1} posiciones informativas.
+As árvores paternas indicam ramos incompatíveis.|The paternal trees indicate incompatible branches.|Los árboles paternos indican ramas incompatibles.
+Um SNP pode mudar a classificação materna. O resultado foi limitado ao ancestral comum.|One SNP can change the maternal classification. The result was limited to the shared ancestor.|Un SNP puede cambiar la clasificación materna. Se limitó el resultado al ancestro común.
+{v0} · {v1} registros VCF excluídos pelos filtros de qualidade.|{v0} · {v1} VCF records excluded by quality filters.|{v0} · {v1} registros VCF excluidos por los filtros de calidad.
 Amostras imigrantes controladas (Outlier Brasileiros)|Controlled immigrant references (Brazilian Outliers)|Muestras inmigrantes controladas (atípicos brasileños)
 França|France|Francia
 Haplogrupo paterno|Paternal Haplogroup|Haplogrupo paterno

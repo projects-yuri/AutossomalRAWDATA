@@ -1,12 +1,12 @@
 """Offline, conservative SNP-only lineage estimates; independent of autosomal fit.
 
-Only observed forward-strand b37 calls are compared. Missing sites never become
+Only observed forward-strand calls are compared. Missing sites never become
 reference alleles. These exploratory rules are not HaploGrep/Yleaf algorithms.
 """
 from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
-import csv
+from leitura_linhagens import read_calls, file_header, is_vcf, declared_builds
 import gzip
 import hashlib
 import json
@@ -37,65 +37,10 @@ def reference(kind):
 
 
 def read_lineages(text, build='37'):
-    """Support CSV/TSV/whitespace and haploid or doubled haploid calls.
-
-    23andMe 24=Y and 26=MT. Chromosome 25 is PAR, never mitochondrial.
-    Conflicting duplicates, heterozygous calls and indels are excluded.
-    """
-    calls = {'Y': {}, 'MT': {}}
-    blocked = {'Y': set(), 'MT': set()}
-    qc = {'Y': Counter(), 'MT': Counter()}
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith('#'):
-            continue
-        delimiter = '\t' if '\t' in line else ',' if ',' in line else None
-        row = next(csv.reader([line], delimiter=delimiter)) if delimiter else line.split()
-        row = [value.strip().strip('"').upper() for value in row]
-        if len(row) < 4:
-            continue
-        chrom = row[1].removeprefix('CHR')
-        chrom = {'24': 'Y', '26': 'MT', 'M': 'MT'}.get(chrom, chrom)
-        if chrom not in calls:
-            continue
-        qc[chrom]['rows'] += 1
-        try:
-            pos = int(row[2])
-        except ValueError:
-            continue
-        if pos <= 0 or (chrom == 'MT' and pos > 16569):
-            continue
-        if chrom == 'Y' and str(build)=='37' and not 2649520 < pos < 59034050:
-            qc[chrom]['outside_msy'] += 1
-            continue
-        values = row[3:] if len(row) == 4 else [row[j] + row[j + 1] for j in range(3, len(row) - 1, 2)]
-        valid = []
-        heterozygous = False
-        for value in values:
-            value = value.replace('/', '').replace('|', '')
-            if len(value) == 2 and set(value) <= BASES and len(set(value)) > 1:
-                heterozygous = True
-            if 1 <= len(value) <= 2 and set(value) <= BASES and len(set(value)) == 1:
-                valid.append(value[0])
-        if heterozygous:
-            calls[chrom].pop(pos, None)
-            blocked[chrom].add(pos)
-            qc[chrom]['nonhaploid_positions'] += 1
-            continue
-        if not valid:
-            qc[chrom]['missing_or_nonhaploid'] += 1
-            continue
-        if pos in blocked[chrom]:
-            continue
-        if len(set(valid)) != 1 or (pos in calls[chrom] and calls[chrom][pos] != valid[0]):
-            calls[chrom].pop(pos, None)
-            blocked[chrom].add(pos)
-            qc[chrom]['conflicting_positions'] += 1
-            continue
-        calls[chrom][pos] = valid[0]
-    for chrom in calls:
-        qc[chrom]['called_positions'] = len(calls[chrom])
-    return calls, {chrom: dict(stats) for chrom, stats in qc.items()}
+    """Read one sample, including rCRS MT calls and SNP-only VCFs."""
+    header=file_header(text)
+    mt_ref=reference('mt')['reference'] if is_vcf(header) else None
+    return read_calls(text,build,mt_ref,header)
 
 
 def lineage_path(nodes, node):
@@ -184,23 +129,25 @@ def maternal_support(node,measured):
 
 
 def maternal(calls):
-    if len(calls) < MIN_MT_BROAD_POSITIONS:
-        return unavailable(called_positions=len(calls))
+    if not calls:
+        return unavailable(called_positions=0,informative_positions=0,reason='no_calls')
     data = reference('mt')
     profiles, positions = maternal_profiles()
     measured = {p: a for p, a in calls.items() if p in positions}
     observed = {p: a for p, a in measured.items() if data['reference'][p - 1] != a}
     partial=len(measured)<MIN_MT_FINE_POSITIONS
     if len(measured)<MIN_MT_BROAD_POSITIONS:
-        return unavailable(called_positions=len(calls), informative_positions=len(measured))
+        return unavailable(called_positions=len(calls), informative_positions=len(measured),reason='few_informative_positions')
     # Hamming mismatch on measured SNPs only. Unknown/deleted reference sites
     # cannot support a branch and are penalized rather than assumed ancestral.
     best = None
     candidates = []
+    distances=[]
     for i, profile in enumerate(profiles):
         expected = {p: a for p, a in profile.items() if p in measured}
         mismatches = sum(measured[p] != a for p, a in expected.items())
         mismatches += sum(p not in expected for p in observed)
+        distances.append(mismatches)
         if best is None or mismatches < best:
             best, candidates = mismatches, [i]
         elif mismatches == best:
@@ -208,11 +155,22 @@ def maternal(calls):
     details = dict(called_positions=len(calls), informative_positions=len(measured),
                    mismatches=best, candidate_count=len(candidates),
                    candidates=[data['nodes'][i][0] for i in candidates[:100]],
-                   reference=data['source'], method='observed-SNP distance; common tied branch')
+                   reference=data['source'], method='observed-SNP distance, common branch, one-step sensitivity guard on discordant or sparse profiles')
     tree=maternal_tree()
     ancestor = common_ancestor(tree, candidates)
+    # A one-site advantage can vanish with one additional call error. On
+    # discordant or sparse profiles report only the common supported path.
+    near=[i for i,d in enumerate(distances) if d==best+1]
+    details['one_step_competitors']=len(near)
+    details['one_step_guard_checked']=best>0 or len(measured)<100
+    if near and details['one_step_guard_checked']:
+        robust=common_ancestor(tree,candidates+near)
+        if robust!=ancestor:
+            details['resolution_guard']='one_step_competitors'
+            details['best_fit_branch']=tree[ancestor][0] if ancestor is not None else None
+            ancestor=robust
     if ancestor is None or data['nodes'][ancestor][0]=='mt-MRCA':
-        return unavailable('inconclusive', **details)
+        return unavailable('inconclusive', reason='ambiguous_branches', **details)
     if partial:
         # Sparse chips can support only a conventional broad group. Never
         # promote a terminal subclade by relaxing the informative-site floor.
@@ -230,6 +188,9 @@ def maternal(calls):
     if ancestor < 0 or (partial and data['nodes'][ancestor][0] not in MT_BROAD_GROUPS) or best/max(len(observed),len(supporting),1)>MAX_MT_MISMATCH_FRACTION:
         return unavailable('inconclusive', **details)
     details['resolution_scope']='broad_only' if partial else 'observed_branch'
+    details['terminal_supporting_positions']=sorted(p for p,a in maternal_branch_changes()[ancestor].items()
+                                                   if measured.get(p)==a)
+    details['supporting_positions']=sorted(int(m[:-1]) for m in supporting)
     details['reference_nodes']=len(data['nodes'])
     mismatched=[{p for p in measured if measured[p]!=profiles[c].get(p,data['reference'][p-1])} for c in candidates]
     details['discordant_positions']=sorted(set.intersection(*mismatched))
@@ -268,8 +229,8 @@ def paternal_markers(kind='y'):
 
 
 def _paternal(calls,kind='y'):
-    if len(calls) < 10:
-        return unavailable(called_positions=len(calls))
+    if not calls:
+        return unavailable(called_positions=0,informative_positions=0,reason='no_calls')
     data = reference(kind)
     markers = paternal_markers() if kind=='y' else paternal_markers(kind)
     derived, ancestral = defaultdict(set), defaultdict(set)
@@ -292,7 +253,7 @@ def _paternal(calls,kind='y'):
                    reference=data['source'],
                    method='observed-SNP path ranking; approximate placements support major groups only')
     if informative < 10:
-        return unavailable(**details)
+        return unavailable(reason='few_informative_positions',**details)
     observed = set().union(*derived.values()) if derived else set()
     def supported(node):
         return len(stable_derived.get(node, set())) >= 2 or len(approximate.get(node, set())) >= 3
@@ -302,6 +263,24 @@ def _paternal(calls,kind='y'):
         return d / (d + a) if d + a else 1.
 
     paths={node:lineage_path(data['nodes'],node) for node in derived}
+    details['derived_positions']=len(observed)
+    if not observed:
+        return unavailable('inconclusive',reason='no_derived_support',**details)
+
+    def unresolved_descendant(node):
+        # Singletons may belong to one nested, unresolved path. They never
+        # count toward the independent direct support for the called node.
+        children=[other for other in derived if other!=node and node in paths[other]]
+        if not children:return set()
+        deepest=max(children,key=lambda child:len(paths[child]))
+        chain=paths[deepest][paths[deepest].index(node)+1:]
+        if any(child not in chain or len(stable_derived.get(child,()))!=1
+               or len(derived[child])!=1 or approximate.get(child) for child in children):
+            return set()
+        if any(ancestral.get(k) for k in chain):
+            return set()
+        return set().union(*(stable_derived[child] for child in children))
+
     candidates = []
     for node, support in derived.items():
         if not supported(node):
@@ -315,7 +294,7 @@ def _paternal(calls,kind='y'):
             continue
         explained = set().union(*(derived.get(parent, set()) for parent in path))
         conflicts = set().union(*(ancestral.get(parent, set()) for parent in path))
-        outside = observed - explained
+        outside = observed - explained - unresolved_descendant(node)
         if len(conflicts)/max(len(explained|conflicts),1)>MAX_Y_PATH_MISMATCH_FRACTION:
             continue
         if len(outside) / len(observed) > MAX_Y_OFF_PATH_FRACTION:
@@ -334,7 +313,7 @@ def _paternal(calls,kind='y'):
                    candidates=[data['nodes'][node][0] for node in tied], mismatches=best)
     ancestor = common_ancestor(data['nodes'], tied)
     if ancestor is None:
-        return unavailable('inconclusive', **details)
+        return unavailable('inconclusive',reason='no_consistent_supported_branch',**details)
     path = lineage_path(data['nodes'], ancestor)
     support = set().union(*(derived.get(parent, set()) for parent in path))
     if len(support) < 2 or not supported(ancestor):
@@ -344,7 +323,10 @@ def _paternal(calls,kind='y'):
     details['reference_nodes']=len(data['nodes'])
     details['supporting_positions']=sorted(support)
     details['terminal_supporting_positions']=sorted(stable_derived.get(ancestor,set()))
-    details['off_path_positions'] = sorted(observed - support)
+    compatible=unresolved_descendant(ancestor)-support
+    details['compatible_unresolved_positions']=sorted(compatible)
+    details['off_path_positions'] = sorted(observed - support - compatible)
+    details['resolution_scope']='supported_parent' if compatible else 'observed_branch'
     details['discordant_positions'] = sorted(set().union(*(ancestral.get(p, set()) for p in path)))
     details['tolerated_isolated_ancestor_positions']=sorted({p for parent in path if parent!=ancestor and not derived.get(parent) and len(ancestral.get(parent,set()))==1 for p in ancestral[parent]})
     details['partial_subclades']=[dict(haplogroup=data['nodes'][child][0],independent_support=len(stable_derived[child]),
@@ -373,6 +355,26 @@ def _cross_tree_conflicts(calls,origin,destination,kind):
     return conflicts
 
 
+def _shared_backbone(calls,coarse,fine,kind):
+    """Confirm a strict ancestor across trees with independently placed SNPs."""
+    name=coarse.get('haplogroup')
+    # Only shared backbone names, never inferred equivalences between labels.
+    if name not in {'BT','CT','CF','DE','F','GHIJK','HIJK','IJK','IJ','K','LT','NO','P'}:
+        return False
+    if 'node_index' not in fine:return False
+    tree=reference(kind)['nodes']
+    ancestors=lineage_path(tree,fine['node_index'])[:-1]
+    named={i for i in ancestors if tree[i][0]==name}
+    if len(named)!=1:return False
+    markers=paternal_markers() if kind=='y' else paternal_markers(kind)
+    direct=set(fine.get('terminal_supporting_positions',[]))
+    support=set(coarse.get('terminal_supporting_positions',[]))
+    if len(direct-support)<2:return False
+    matches={pos for pos in support if any(n in named and not approx and calls.get(pos)==der
+        for anc,der,n,label,approx in markers.get(pos,()))}
+    return len(matches)>=2
+
+
 def paternal_expanded(calls):
     """Two independent trees; YFull preferred, incompatible evidence rejected."""
     analyses={}
@@ -383,19 +385,26 @@ def paternal_expanded(calls):
     old,new=analyses['ISOGG'],analyses['YFull v14']
     estimated=[r for r in (new,old) if r['status']=='estimated']
     if not estimated:
-        base=new if new.get('informative_positions',0)>=old.get('informative_positions',0) else old
+        base=max((new,old),key=lambda r:(r.get('status')!='unavailable',r.get('informative_positions',0)))
         return dict(base,analyses=analyses)
+    selected=new if new['status']=='estimated' else old
+    policy='YFull v14 preferred when supported. ISOGG retained for comparison and fallback.'
     if len(estimated)==2:
         major=lambda r:re.match(r'^([A-T])(?:[0-9-]|$)',r['haplogroup'])
         a,b=major(old),major(new)
         conflicts=_cross_tree_conflicts(calls,old,new,'yfull')|_cross_tree_conflicts(calls,new,old,'y')
-        if (a and b and a[1]!=b[1]) or len(conflicts)>=2:
+        old_coarse=_shared_backbone(calls,old,new,'yfull')
+        new_coarse=_shared_backbone(calls,new,old,'y')
+        if len(conflicts)>=2 or ((a and b and a[1]!=b[1]) and not (old_coarse or new_coarse)):
             return unavailable('inconclusive',called_positions=len(calls),
                 informative_positions=max(r.get('informative_positions',0) for r in estimated),
                 reason='discordant_reference_trees',cross_tree_conflicting_positions=sorted(conflicts),analyses=analyses)
-    selected=new if new['status']=='estimated' else old
+        if (old_coarse or new_coarse) and not conflicts:
+            selected=old if new_coarse else new
+            policy='More specific supported branch. Shared backbone confirmed by at least two matching stable SNPs.'
     return dict(selected,analyses=analyses,
-        selection_policy='Independent YFull v14 preferred when supported; ISOGG retained as comparison. Names are not asserted equivalent; conflicting observed branch placements remain inconclusive.')
+        tree_comparison='both_supported' if len(estimated)==2 else 'single_tree_support',
+        selection_policy=policy)
 
 
 @lru_cache(maxsize=1)
@@ -423,35 +432,45 @@ def estimate_haplogroups(text, build='37', simulation=False):
     if simulation:
         return {kind: unavailable('simulation') for kind in ('paternal', 'maternal')}
     build=str(build)
-    headers='\n'.join(line for line in text.splitlines()[:100] if line.lstrip().startswith('#'))
-    declared=set(re.findall(r'(?:GRCh|hg|build\s*[:=]?\s*)(37|38)\b',headers,re.I))
-    if build not in {'37','38'} or len(declared)>1 or (build=='38' and declared=={'37'}):
-        return {kind: unavailable('unsupported_build') for kind in ('paternal', 'maternal')}
+    header=file_header(text)
+    declared=declared_builds(header)
+    if build not in {'37','38'} or len(declared)>1 or declared-{'37','38'} or (build=='38' and declared=={'37'}):
+        return {kind: unavailable('unsupported_build',reason='build_conflict_or_unsupported')
+                for kind in ('paternal', 'maternal')}
     if declared=={'38'}:build='38'
-    calls, qc = read_lineages(text,build)
+    vcf=is_vcf(header)
+    mt_ref=None
+    if vcf:
+        try:mt_ref=reference('mt')['reference']
+        except (OSError,ValueError,KeyError):pass
+    calls,qc=read_calls(text,build,mt_ref,header)
     original_y_positions=len(calls['Y'])
-    if build=='38':
-        try:
-            calls['Y'], mapping_qc=map_paternal_build38(calls['Y'])
-            qc['Y'].update(mapping_qc)
-        except (OSError,ValueError,KeyError):
-            return dict(paternal=unavailable('unavailable',reason='reference_unavailable',input_build=build),
-                maternal=unavailable('unsupported_build'))
-    result = {}
+    result={}
     for key, classifier, chrom in [('paternal', paternal_expanded, 'Y'), ('maternal', maternal, 'MT')]:
         try:
-            result[key] = unavailable('unsupported_build') if build=='38' and chrom=='MT' else classifier(calls[chrom])
-        except (OSError, ValueError, KeyError):
-            # A missing reference must not discard an otherwise valid autosomal
-            # report. Preserve a machine-readable reason instead of a guess.
-            result[key] = unavailable('unavailable', reason='reference_unavailable')
-    for key, chrom in [('paternal', 'Y'), ('maternal', 'MT')]:
-        result[key]['qc'] = qc[chrom]
-        result[key]['input_build']=build
-        if key=='paternal':
-            result[key]['coordinate_build']='37'
-            result[key]['input_called_positions']=original_y_positions
-            if build=='38':result[key]['coordinate_method']='Pinned one-to-one hg38/hg19 marker mapping; no whole-genome conversion'
+            if chrom=='Y' and build=='38' and calls['Y']:
+                calls['Y'],mapping_qc=map_paternal_build38(calls['Y'])
+                qc['Y'].update(mapping_qc)
+            if qc[chrom].get('incompatible_reference_rows'):
+                result[key]=unavailable('unsupported_build',reason='incompatible_reference')
+            elif chrom=='MT' and vcf and mt_ref is None:
+                result[key]=unavailable('unavailable',reason='reference_unavailable')
+            elif chrom=='MT' and qc[chrom].get('reference_mismatch_rows'):
+                # An incompatible REF can signal a shift of every coordinate.
+                result[key]=unavailable('inconclusive',reason='mt_reference_mismatch')
+            else:
+                result[key]=classifier(calls[chrom])
+        except (OSError,ValueError,KeyError):
+            result[key]=unavailable('unavailable',reason='reference_unavailable')
+        row=result[key]
+        row.update(qc=qc[chrom],input_build=build,input_format='VCF' if vcf else 'RAW')
+        if chrom=='Y':
+            row.update(coordinate_build='37',input_called_positions=original_y_positions)
+            if build=='38':
+                row['coordinate_method']='Pinned one-to-one hg38/hg19 marker mapping; no whole-genome conversion'
+        else:
+            row['coordinate_reference']='rCRS'
+            row['coordinate_method']='Observed mitochondrial SNPs on rCRS coordinates (NC_012920.1)'
     return result
 
 

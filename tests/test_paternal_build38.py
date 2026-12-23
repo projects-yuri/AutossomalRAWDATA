@@ -19,7 +19,7 @@ class PaternalBuild38Tests(unittest.TestCase):
     self.assertEqual(result['paternal']['haplogroup'],name)
     self.assertEqual(result['paternal']['input_build'],'38')
     self.assertEqual(result['paternal']['qc']['mapped_positions'],len(calls))
-    self.assertEqual(result['maternal']['status'],'unsupported_build')
+    self.assertEqual(result['maternal']['status'],'insufficient_data')
  def test_missing_unknown_and_nonmatching_alleles_never_become_reference(self):
   p38,(p37,anc,der)=next(iter(paternal_build38_map().items()));wrong=next(x for x in 'ACGT' if x not in (anc,der))
   converted,qc=map_paternal_build38({p38:wrong,1:'A'});self.assertEqual(converted,{})
