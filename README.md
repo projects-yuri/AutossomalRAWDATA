@@ -4,7 +4,7 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Caríbe · Dominicano · v1.45.0
+## Caríbe · Dominicano · v1.45.1
 
 Em **Analisar DNA → Regiões / Países → Caríbe → Modelo pronto**, escolha
 **Dominicano**. Em inglês, o caminho é **Caribbean → Dominican**.
@@ -13,7 +13,7 @@ Os onze modelos anteriores mantêm suas referências.
 | Fonte | Referências selecionadas |
 |---|---|
 | Ibérico Peninsular | As mesmas 18 do Colonial |
-| Ibérico Insular | Canárias (416), Baleares (4) e Menorca (3) |
+| Ibérico Insular | 15 no total, com Canárias (11), Baleares (2) e Menorca (2) |
 | Golfo da Guiné | 13 |
 | Senegâmbia e Mandingas | 3 |
 | Bantos Ocidentais | 7 |
@@ -30,25 +30,39 @@ tiverem chamada. O modo conservador mantém apenas transversões.
 
 ### Cobertura insular
 
-As sete coortes canárias de 2018 substituem as duas referências canárias HO
-para evitar possível sobreposição. Os 416 participantes têm dados em até
-4.291 posições compatíveis do painel. Baleares e Menorca sustentam a cobertura
-insular. Cada coorte canária contribui com os alelos observados nos marcadores
-em que atende ao limite de cobertura. Nos demais, o ajuste continua com
-as referências disponíveis. A contribuição de cada ilha depende da quantidade
-de pessoas medidas. O índice de semelhança insular compara as nove coortes
-em posições comuns com a mesma quantidade de alelos por posição.
+O modelo usa 15 pessoas distintas das nove populações insulares originais.
+
+| Pessoas por população | Populações | Total |
+|---|---|---:|
+| 2 | Baleares, Menorca, Gran Canaria, La Gomera, Lanzarote e Tenerife | 12 |
+| 1 | El Hierro, Fuerteventura e La Palma | 3 |
+
+Cada população conserva ao menos uma pessoa. As quatro maiores coortes
+canárias recebem uma segunda vaga. Baleares e Menorca têm duas vagas cada
+e sustentam a cobertura nos marcadores ausentes das Canárias. As ilhas
+canárias entram onde há cobertura suficiente. As nove populações participam
+do ajuste. A classificação de semelhança exige pelo menos duas pessoas
+por população e compara os grupos elegíveis com a mesma quantidade de
+alelos em posições comuns.
+
+Para reconstruir a seleção, execute
+`python scripts/build_dominican_islands.py CAMINHO/ho_merged_plink CAMINHO/canarias2018.zip`.
+O script confere os arquivos originais e reproduz as contagens de cada
+população antes de selecionar os indivíduos com maior cobertura no painel.
+Empates seguem uma ordem fixa por identificador. A seleção independe do
+RAW e dos percentuais. O modelo padrão da v1.45.0 migra ao ser importado.
+As seleções de fontes personalizadas são preservadas.
 
 | Simulação com todas as posições do painel | SNPs aproveitados | Com contribuição canária |
 |---|---:|---:|
-| Ampliado | 9.818 | 1.878 |
-| Conservador | 2.042 | 434 |
+| Ampliado | 9.786 | 1.873 |
+| Conservador | 2.029 | 432 |
 
 A interface e o campo `qc.canary_snps` do JSON mostram quantos marcadores
 receberam contribuição de pelo menos uma coorte canária. A contagem depende
 do RAW. A simulação verifica o processamento e não mede a precisão das estimativas.
 
-### Referências de uma pessoa
+### Norte da África e diáspora judaica
 
 A seleção usa a primeira referência da ordem determinística de cada grupo
 original, sem consultar o RAW ou o resultado. O arquivo `scripts/build_caribe.py`

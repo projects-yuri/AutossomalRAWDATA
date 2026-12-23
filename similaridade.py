@@ -224,8 +224,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         records=[]; eligible=[]; af=[]; masks=[]
         maghreb=caribbean and s['label']==cb.NORTH_AFRICA and set(s['populations'])=={
             'ConeSul_Moroccan4','Mozabite_Controlled3.HO','Algerian_Controlled3.HO'}
-        dominican_islands=cb.is_dominican(sources) and set(s['populations'])=={
-            *cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'}
+        dominican_islands=cb.is_dominican(sources) and set(s['populations']) in (
+            set(cb.INSULAR_SUBSETS),{*cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'})
         match_depth=cb.is_native(s) or maghreb or dominican_islands or (
             s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]

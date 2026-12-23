@@ -700,8 +700,8 @@ MESSAGES.update({
     'Marrocos': {'en':'Morocco','es':'Marruecos'},
     'Argélia': {'en':'Algeria','es':'Argelia'},
     _cb.DOM_NOTE: {
-        'en':'The Indigenous source includes five people from present-day Dominican Republic who lived before 1492. The island group includes the Balearics and Menorca and uses 416 Canary Islanders from seven islands where coverage allows. North Africa includes one Moroccan and one Algerian reference. The Jewish diaspora has one reference. Small groups carry greater uncertainty.',
-        'es':'La fuente indígena reúne a cinco personas de la actual República Dominicana anteriores a 1492. El grupo insular incluye Baleares y Menorca y usa 416 referencias canarias de siete islas en los SNP con cobertura suficiente. El norte de África incluye una referencia marroquí y una argelina. La diáspora judía usa una referencia. Los grupos pequeños tienen mayor incertidumbre.'},
+        'en':'The Indigenous source includes five people from present-day Dominican Republic who lived before 1492. The island group has 15 references, with two from the Balearics, two from Menorca and 11 from seven Canary Islands where coverage allows. North Africa includes one Moroccan and one Algerian reference. The Jewish diaspora has one reference. Small groups carry greater uncertainty.',
+        'es':'La fuente indígena reúne a cinco personas de la actual República Dominicana anteriores a 1492. El grupo insular tiene 15 referencias, con dos de Baleares, dos de Menorca y 11 de las siete islas canarias en los SNP con cobertura suficiente. El norte de África incluye una referencia marroquí y una argelina. La diáspora judía usa una referencia. Los grupos pequeños tienen mayor incertidumbre.'},
     _cb.DOM_INDEX: {
         'en':'One reference per country is insufficient to rank Morocco and Algeria. The Dominican Indigenous and Jewish sources have no subgroups to compare.',
         'es':'Una sola referencia por país impide clasificar a Marruecos y Argelia. El grupo indígena dominicano y la referencia judía no tienen subdivisiones para comparar.'},

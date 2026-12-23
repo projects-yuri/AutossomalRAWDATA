@@ -359,6 +359,12 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
+    if previous_version=='1.45.0':
+        updated=panel.models[cb.DOMINICAN]
+        old=deepcopy(updated)
+        old[1].update(populations=['Spanish_Baleares.HO','Spanish_Menorca.HO',*cb.CANARIES],
+                      optional_populations=list(cb.CANARIES))
+        return deepcopy(updated if sources==old else sources)
     if previous_version=='1.43.0':
         # Migrate only untouched 1.43 Caribbean recipes. Custom sources stay intact.
         for name in cb.GENERAL_PRESETS:

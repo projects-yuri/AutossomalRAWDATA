@@ -13,6 +13,9 @@ def main():
     args=parser.parse_args()
     panel=Panel(Path(__file__).parent/'referencias')
     config=json.loads(args.modelo_json.read_text()) if args.modelo_json else {'sources':panel.models[args.modelo]}
+    if config.get('version')=='1.45.0':
+        from modelos import validate_config
+        config=validate_config(panel,config)
     result=analyze(panel,args.raw.read_bytes(),config['sources'],args.nome,args.raw.name,
         build=str(config.get('build','37')),spacing_cm=config.get('spacing_cm',.02),
         generations=config.get('generations',8),coverage=config.get('reference_min_coverage',.8),progress=print,snp_mode=config.get('snp_mode'))

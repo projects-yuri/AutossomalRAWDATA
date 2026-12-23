@@ -23,7 +23,7 @@ from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequenci
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.45.0'
+VERSION = '1.45.1'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -266,6 +266,10 @@ class Panel:
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'turquia_caucaso_counts.json','turquia_caucaso',tc.EXTENSION)
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'caribe_counts.json','caribe',list(cb.ISLANDS)+[cb.SEPHARDIC])
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'dominicano_counts.json','dominicano',cb.DOM_REFS)
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'dominicano_insular.json','dominicano_insular',cb.INSULAR_SUBSETS)
+        entries=self.manifest['dominicano_insular']['cohorts']
+        if {e['id']:(e['subset_of'],e['n']) for e in entries}!=cb.INSULAR_SUBSETS:
+            raise ValueError('Composição insular dominicana incompatível.')
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
@@ -702,7 +706,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     if cb.is_dominican(sources):
         canary_support=np.zeros(n,dtype=bool)
         for s in sources:
-            for pop in set(s['populations']).intersection(cb.CANARIES):
+            for pop in set(s['populations']).intersection((*cb.DOM_CANARIES,*cb.CANARIES)):
                 called=panel.z['called'][ids,panel.index[pop]]
                 cutoff=coverage*panel.catalog_by_id[pop]['n'] if pop in s.get('optional_populations',[]) else 1
                 canary_support |= called>=cutoff

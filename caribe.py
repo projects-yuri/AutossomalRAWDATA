@@ -18,8 +18,15 @@ DOM_JEWISH = 'Dominicano_Diaspora1'
 DOM_REFS = (DOM_MOROCCO, DOM_ALGERIA, DOM_JEWISH)
 CANARIES = tuple('Canary2018_'+name for name in (
     'El_Hierro','Fuerteventura','Gran_Canaria','La_Gomera','La_Palma','Lanzarote','Tenerife'))
+DOM_BALEARIC = ('Dom_Baleares2','Dom_Menorca2')
+DOM_CANARIES = tuple('Dom_'+parent.removeprefix('Canary2018_') for parent in CANARIES)
+INSULAR_SUBSETS = {
+    DOM_BALEARIC[0]: ('Spanish_Baleares.HO',2),
+    DOM_BALEARIC[1]: ('Spanish_Menorca.HO',2),
+    **{child:(parent,n) for child,parent,n in zip(DOM_CANARIES,CANARIES,(1,1,2,2,1,2,2))},
+}
 DOM_NOTE = ('A fonte indígena reúne cinco pessoas da atual República Dominicana, anteriores a 1492. '
-            'O grupo insular inclui Baleares e Menorca e usa 416 referências canárias de sete ilhas '
+            'O grupo insular tem 15 referências, com duas de Baleares, duas de Menorca e 11 das sete ilhas canárias '
             'nos SNPs com cobertura suficiente. O Norte da África reúne uma referência marroquina '
             'e uma argelina. A diáspora judaica usa uma referência. Esses grupos pequenos têm maior incerteza.')
 DOM_INDEX = ('Uma única referência por país impede a classificação entre Marrocos e Argélia. '
@@ -74,8 +81,7 @@ def dominican_sources(source):
     base = sources(source)
     mainland, insular = base[:2]
     mainland['label'] = DOM_MAINLAND
-    balearic = [p for p in insular['populations'] if p != 'IBS_CanaryIslands.HO']
-    insular = source(insular['label'], [*balearic, *CANARIES], 'Europeu', optional_populations=CANARIES)
+    insular = source(insular['label'], INSULAR_SUBSETS, 'Europeu', optional_populations=DOM_CANARIES)
     africa = [s for s in base if s['section']=='Subsaariano'
               and not set(s['populations']).intersection(('ConeSul_Mbuti3','ConeSul_Juhoan2'))]
     return [mainland, insular, *africa,
