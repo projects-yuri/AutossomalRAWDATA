@@ -18,9 +18,14 @@ def test_upgrade_changes_modern_only_and_preserves_custom():
         else:
             expected=deepcopy(previous)
             expected=[s for s in expected if s['label']!='França']
-            next(s for s in expected if s['label']=='Alemanha & Europa Central')['populations']=['German_Controlled4_GSE73996','ConeSul_Czech1']
+            germany=next(s for s in expected if s['label']=='Alemanha & Europa Central')
+            germany['populations']=['German_Controlled4_GSE73996']
+            germany.pop('optional_populations',None)
             assert new==expected
         assert validate_config(p,dict(version='1.37.0',sources=previous))['sources']==new
+    v138=json.loads((p.folder/'modelo_v1380_historico.json').read_text())['models']
+    for name,previous in v138.items():
+        assert validate_config(p,dict(version='1.38.0',sources=previous))['sources']==p.models[name]
     custom=deepcopy(old[CONE_SUL_MODERN]);custom[0]['label']='Minha fonte'
     assert validate_config(p,dict(version='1.37.0',sources=custom))['sources']==custom
 

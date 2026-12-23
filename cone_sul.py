@@ -16,7 +16,7 @@ CONE_SUL_NOTE = ('Modelo colonial experimental: referências indígenas pré-col
     'Canárias e Baleares representam o Ibérico Insular. As afinidades não determinam nacionalidade ou origem familiar.')
 CONE_SUL_MODERN_NOTE = ('Modelo moderno experimental: mantém o painel colonial do Cone Sul e acrescenta fontes de imigração '
     'controladas, com até seis referências por grupo, aproximadamente um quarto das 27 referências ibéricas. '
-    'Sem França; Alemanha e Europa Central têm cinco referências (quatro alemãs e uma tcheca). '
+    'Sem França nem Tchéquia; Alemanha e Europa Central usa somente quatro alemães, com menor cobertura de SNPs. '
     'Esse limite é amostral e não limita os percentuais estimados.')
 CONE_SUL_ANCIENT_WARNING = ('Referências indígenas antigas e pseudo-haploides; somente transversões foram usadas. '
     'O Uruguai tem uma única referência independente de baixa cobertura. Resultados são exploratórios.')
@@ -41,15 +41,13 @@ def colonial_sources(source):
 
 MODERN_IMMIGRANT_POOLS = {
     'Península Itálica & Mediterrâneo': ['Italian_Lombardy.HO','ConeSul_ItalianCampania3'],
-    'Alemanha & Europa Central': ['German_Controlled4_GSE73996','ConeSul_Czech1'],
+    'Alemanha & Europa Central': ['German_Controlled4_GSE73996'],
     'Povos Eslavos & Polacos': ['Polish.DG','Ukrainian_Lviv.HO'],
     'Judeu Ashkenazi': ['Jew_Ashkenazi_Restricted4.HO'],
 }
 def modern_sources(source):
     result=colonial_sources(source)
-    immigrants=[source(label,pops,'Europeu',
-        optional_populations=['German_Controlled4_GSE73996'] if label=='Alemanha & Europa Central' else None)
-        for label,pops in MODERN_IMMIGRANT_POOLS.items()]
+    immigrants=[source(label,pops,'Europeu') for label,pops in MODERN_IMMIGRANT_POOLS.items()]
     return result[:2]+immigrants+result[2:]
 
 def has_ancient_sources(catalog, sources):

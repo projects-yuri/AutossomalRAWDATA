@@ -18,7 +18,9 @@ def test_gulf_expansion_and_migration():
         next(s for s in expected if s['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
         if name=='Cone Sul — Modelo Moderno (Imigrantes Controlados)':
             expected=[x for x in expected if x['label']!='França']
-            next(x for x in expected if x['label']=='Alemanha & Europa Central')['populations']=['German_Controlled4_GSE73996','ConeSul_Czech1']
+            germany=next(x for x in expected if x['label']=='Alemanha & Europa Central')
+            germany['populations']=['German_Controlled4_GSE73996']
+            germany.pop('optional_populations',None)
         assert new==expected
         assert validate_config(p,dict(version='1.36.0',sources=old))['sources']==new
         custom=deepcopy(old)

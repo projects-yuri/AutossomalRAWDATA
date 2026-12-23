@@ -91,7 +91,9 @@ def test_modern_preserves_colonial_and_balances_immigrant_groups():
     n=lambda src:sum(p.catalog_by_id[k]['n'] for k in src['populations'])
     iberic=sum(n(x) for x in s if x['label'] in (CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL))
     assert iberic==27
-    assert [n(x) for x in immigrant]==[6,5,4,4]
+    assert [n(x) for x in immigrant]==[6,4,4,4]
+    germany=next(x for x in immigrant if x['label']=='Alemanha & Europa Central')
+    assert germany['populations']==['German_Controlled4_GSE73996'] and 'optional_populations' not in germany
     assert all(n(x)<=iberic//4 for x in immigrant)
     for lang in ['en','es']: assert translate(CONE_SUL_MODERN,lang)!=CONE_SUL_MODERN
     for child,parent in [('ConeSul_ItalianCampania3','Italian_Campania.HO'),('ConeSul_Czech1','Czech_Restricted2.HO')]:
@@ -107,7 +109,7 @@ def test_modern_analysis_and_interface():
     out=analyze(p,simulated_raw(p),s)
     assert abs(sum(r['percent'] for r in out['rows'])-100)<1e-6
     assert len(out['rows'])==15
-    assert out['qc']['n_snps']>2000
+    assert 200<=out['qc']['n_snps']<2000
     assert out['qc']['n_chromosomes']==22
     assert {c['label'] for c in out['similarity']['sources']['Península Itálica & Mediterrâneo']['candidates']}=={'Lombardia','Campânia'}
     assert all(len(similarity_items(out,row))<=3 for row in out['rows'])

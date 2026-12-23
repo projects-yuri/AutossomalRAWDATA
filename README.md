@@ -1370,3 +1370,20 @@ todas. O ranking usa apenas os SNPs comuns com suporte suficiente, sem
 reajustar o HMM ou inserir as onze coortes no ajuste de ancestralidade.
 O ajuste peninsular permanece com 18 referências e o insular com nove.
 Reprodução da subamostra: `python scripts/import_cone_sul_czech.py /caminho/ho_merged_plink`.
+
+### v1.39.0 — Cone Sul moderno: Alemanha & Europa Central supercontrolado
+
+Por escolha do usuário, a fonte Alemanha & Europa Central foi reduzida para
+quatro alemães (German_Controlled4_GSE73996); a referência tcheca foi retirada
+dos padrões do Cone Sul. A coorte alemã é a mesma subamostra observada de
+quatro indivíduos do GSE73996. Não foi possível reduzir a própria coorte sem
+os genótipos individuais originais; nenhuma contagem foi fabricada. A fonte
+alemã passa a determinar sua própria cobertura, pois não resta coorte
+complementar nessa fonte. Isso reduz substancialmente os SNPs em comum:
+no painel de referência, 885 loci transversão passam o filtro padrão de
+80% de cobertura de todas as fontes e mapa genético positivo, contra 2.402
+na versão 1.38.0. A cobertura do RAW real pode reduzir ainda mais esse
+total; os resultados são exploratórios e não comparáveis diretamente entre
+diferentes conjuntos de marcadores. Os demais componentes e modelos
+continuam iguais. As referências tchecas permanecem no catálogo para
+configurações personalizadas e modelos brasileiros existentes.
