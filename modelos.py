@@ -356,7 +356,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
     """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
-    if previous_version == VERSION:
+    if previous_version in (VERSION, '1.41.0'):
         return deepcopy(sources)
     previous=copy(panel)
     previous.models=json.loads((panel.folder/'modelo_v1400_historico.json').read_text())['models']

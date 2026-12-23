@@ -39,7 +39,7 @@ def test_region_filter_locales_and_return():
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
     assert not at.exception
     assert at.selectbox(key='model_region').label=='Regiões / Países'
-    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul']
+    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul','Turquia e Cáucaso']
     assert len(at.selectbox(key='preset').options)==6
     at.selectbox(key='model_region').select('Cone Sul').run()
     assert len(at.selectbox(key='preset').options)==2

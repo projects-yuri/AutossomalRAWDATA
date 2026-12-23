@@ -18,7 +18,8 @@ NATIVE = 'Indígenas Americanos'
 
 def test_split_migration_and_user_edits():
     old=json.loads((PANEL.folder/'modelo_v1400_historico.json').read_text())['models']
-    for name,sources in PANEL.models.items():
+    for name in old:
+        sources=PANEL.models[name]
         for version in ('1.39.0','1.40.0'):
             assert validate_config(PANEL,dict(sources=old[name],version=version))['sources']==sources
             custom=deepcopy(old[name])

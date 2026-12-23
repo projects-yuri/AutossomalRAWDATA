@@ -9,6 +9,7 @@ import numpy as np
 
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
 from cone_sul import CONE_SUL_IBERIAN_LABEL
+import turquia_caucaso as tc
 
 MIN_COMMON_SNPS = 200
 MIN_EFFECTIVE_SNPS = 50.0
@@ -150,8 +151,11 @@ def candidate_groups(panel, sources, j):
         if regions:
             return [(label,[p]) for p,label in regions]
     groups=[]
+    regional=s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']])
     for p in s['populations']:
         label=LABELS.get(p,panel.catalog_by_id[p]['label'])
+        if regional:
+            label=tc.LOCALITIES.get(p,label)
         if p.startswith('Semo2019_'):
             label=p.removeprefix('Semo2019_')
         if p.startswith('Jew_Ashkenazi') or p.startswith('Ashkenazi_'):
@@ -164,7 +168,7 @@ def candidate_groups(panel, sources, j):
             groups.append((label,[p]))
     return groups
 
-def score_candidates(P, g, context, j, frequencies, mask):
+def score_candidates(P, g, context, j, frequencies, mask, matched_counts=None, contributions=None):
     """Mean conditional predictive log likelihood, identical locus weights."""
     # Ordered diploid state weights, counting the (j,j) state exactly once.
     state=context[:,j,:]+context[:,:,j]
@@ -178,6 +182,9 @@ def score_candidates(P, g, context, j, frequencies, mask):
         return [],keep,total
     state=state/mass[:,None]
     P=P[keep]
+    if matched_counts is not None:
+        counts=[(a[keep],n[keep]) for a,n in matched_counts]
+        return tc.matched_log_scores(P,g[keep],state,mass,j,counts,contributions),keep,total
     g=g[keep,None]
     scores=[]
     for f in frequencies:
@@ -211,6 +218,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                 continue
         groups=candidate_groups(panel,sources,j)
         records=[]; eligible=[]; af=[]; masks=[]
+        match_depth=(s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
+        counts=[]
         for label,pops in groups:
             cols=[panel.index[p] for p in pops]
             n=sum(panel.catalog_by_id[p]['n'] for p in pops)
@@ -228,10 +237,19 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                 record['reason']='insufficient_coverage'
             else:
                 eligible.append(record);masks.append(covered);af.append((count+.5)/(2*effective_called+1))
+                if match_depth:
+                    counts.append((count.astype(int),(2*effective_called).astype(int)))
         info=dict(status='single_reference' if len(records)==1 else 'insufficient_support',
                   candidates=records)
         if len(records)>1 and len(eligible)>1:
-            scores,keep,mass=score_candidates(P,g,context,j,af,np.logical_and.reduce(masks))
+            contributions=[]
+            common=np.logical_and.reduce(masks)
+            scores,keep,mass=score_candidates(P,g,context,j,af,common,counts if match_depth else None,contributions)
+            if match_depth and scores:
+                tc.record_stability(eligible,contributions,panel.z["chr"][ids[keep]])
+                depth=np.minimum.reduce([n[keep] for _,n in counts])
+                info.update(basis='matched_allele_depth_expected_log_likelihood',
+                            min_alleles_per_locus=int(depth.min()),max_alleles_per_locus=int(depth.max()))
             info.update(common_snps=int(keep.sum()),effective_snps=mass,
                 common_loci_sha256=hashlib.sha256(ids[keep].astype('<i8').tobytes()).hexdigest())
             if scores:

@@ -33,7 +33,7 @@ primaryColor = "#A78BFA"
 borderColor = "#353545"
 
 [server]
-maxUploadSize = 40
+maxUploadSize = 64
 headless = true
 
 [browser]

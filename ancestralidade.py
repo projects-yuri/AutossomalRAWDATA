@@ -20,9 +20,11 @@ from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLE
 from cone_sul import (INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
-VERSION = '1.41.0'
+import turquia_caucaso as tc
+
+VERSION = '1.42.0'
 MAX_SOURCES = 17
-MAX_RAW_BYTES = 40_000_000
+MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
 
 def source(label, pops, section, optional_populations=None, frequency_supplements=None):
@@ -229,6 +231,7 @@ def presets(catalog):
         recipe.insert(1,source(BRAZIL_INSULAR_LABEL,INSULAR_POPULATIONS,'Europeu'))
     models[CONE_SUL_COLONIAL]=colonial_sources(source)
     models[CONE_SUL_MODERN]=modern_sources(source)
+    models[tc.MODEL]=tc.regional_sources(source)
     available={p['id'] for p in catalog}
     for sources in models.values():
         used=[]
@@ -256,6 +259,7 @@ class Panel:
         load_cone_sul(self.folder,self.z,self.catalog,self.manifest)
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'gulf_guinea_counts.json','gulf_guinea',['Mende.DG'])
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'piapoco_counts.json','piapoco',['Piapoco_Additional.DG'])
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'turquia_caucaso_counts.json','turquia_caucaso',tc.EXTENSION)
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
@@ -378,7 +382,7 @@ class Panel:
 
 def unpack_raw(data: bytes, filename: str):
     if len(data)>MAX_RAW_BYTES:
-        raise ValueError('O arquivo excede 40 MB. Envie somente o RAW de uma pessoa.')
+        raise ValueError('O arquivo excede 64 MB. Envie somente o RAW de uma pessoa.')
     bio=io.BytesIO(data)
     if data[:2]==b'\x1f\x8b':
         with gzip.GzipFile(fileobj=bio) as f:
@@ -391,10 +395,10 @@ def unpack_raw(data: bytes, filename: str):
             if len(choices)!=1:
                 raise ValueError('O ZIP deve conter apenas um arquivo TXT, CSV, TSV ou VCF.')
             if choices[0].file_size>MAX_RAW_BYTES:
-                raise ValueError('O RAW descompactado excede 40 MB.')
+                raise ValueError('O RAW descompactado excede 64 MB.')
             data=z.read(choices[0])
     if len(data)>MAX_RAW_BYTES:
-        raise ValueError('O RAW descompactado excede 40 MB.')
+        raise ValueError('O RAW descompactado excede 64 MB.')
     for encoding in ['utf-8-sig','cp1252']:
         try:
             return data.decode(encoding)
@@ -416,7 +420,8 @@ def read_raw(data: bytes, filename='raw.txt', build='37', allowed_loci=None):
         raise ValueError('Este painel usa apenas build 37.')
     comp=str.maketrans('ACGT','TGCA')
     lookup={}; blocked=set(); qc=Counter()
-    for line in text.splitlines():
+    # Iterate instead of allocating millions of strings for a combined kit.
+    for line in io.StringIO(text, newline=None):
         line=line.strip()
         if not line or line.startswith('#'):
             continue
@@ -676,7 +681,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
 
 def reference_description(row, result,language='pt'):
     detail=next(s for s in result['reference_manifest'] if s['label']==row['source'])
-    names=[translate(p['label'],language) for p in detail['population_details']]
+    names=[translate(tc.LOCALITIES.get(p['id'],p['label']) if detail['label'] in tc.POOLS
+                     else p['label'],language) for p in detail['population_details']]
     brazil_native = (
         detail['label'] in ('Indígenas Americanos','Indígena americano')
         and bool(detail['populations'])
@@ -684,7 +690,7 @@ def reference_description(row, result,language='pt'):
     )
     text=translate('Indígenas Brasileiros',language) if brazil_native else ', '.join(names[:4])
     if not brazil_native and len(names)>4:
-        text+=f' e mais {len(names)-4} populações'
+        text+=translate(' e mais {v0} populações',language,v0=len(names)-4)
     if detail.get('published_frequency_details'):
         text+=' · '+translate('Frequências amazônicas complementares',language)
     if detail['label']==IBERIAN_CANARY_LABEL and all(p.startswith('Canary2018_') for p in detail['populations']):
@@ -795,6 +801,9 @@ def export_result(result, folder,language='pt'):
     frame['section']=frame['section'].map(lambda section:translate(section,language))
     frame['report_section']=frame['report_section'].map(lambda section:translate(section,language))
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
+    if tc.regional_model(result['config']['sources']) and 'similarity' in result:
+        table=tc.similarity_table(result,lambda text:translate(text,language))
+        pd.DataFrame(table).convert_dtypes().to_csv(folder/'similaridade.csv',index=False,encoding='utf-8-sig')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language,show_references=False)
     archive=folder.parent/(folder.name+'.zip')

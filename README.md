@@ -4,6 +4,73 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em fundo branco, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Turquia e Cáucaso · v1.42.0
+
+Em **Analisar DNA → Regiões / Países → Turquia e Cáucaso**, escolha
+**Turquia e Cáucaso — Referências modernas**. O painel inclui 189 pessoas
+distintas em 25 grupos. Os seis modelos do Brasil e os dois do Cone Sul
+mantêm as respectivas receitas da versão 1.41.0.
+
+| Fonte geográfica ou populacional | Referências modernas | Total |
+|---|---|---:|
+| Turquia | Aydın (7), Balıkesir (5), Istambul (10), Kayseri (10), Adana (7), Trabzon (9) | 48 |
+| Armênia | Erevã, distrito de Shengavit (10), assírios de Arzni (4), yazidis de Armavir e Aragatsotn em conjunto (8) | 22 |
+| Geórgia | Zugdidi, Mingrélia (10) e Tbilisi (2) | 12 |
+| Azerbaijão | Agjabedi (9) e Baku (3) | 12 |
+| Cáucaso do Norte | Circassianos (9), Ossétia do Norte (6) e Inguchétia (10) | 25 |
+| Daguestão | Ávaros (8), darguines (8) e tabassaranos (10) | 26 |
+| Curdos | Adigueia (8) | 8 |
+| Irã | Irã Central (5) e Mazandarão (10) | 15 |
+| Grécia e Chipre | Tessalônica (13) e Nicósia (5) | 18 |
+| Líbano | Seleção fixa de 3 entre 8 de Lebanese.HO, sem reposição, semente 1420 | 3 |
+
+Os nomes identificam a amostragem. As comunidades de Arzni e de Armavir e
+Aragatsotn têm identidades próprias. O grupo do Daguestão foi separado
+das demais referências do Cáucaso do Norte para evitar sobreposição.
+A seleção libanesa independe do kit e não estabelece um teto percentual.
+Uma amostra pequena pode tornar o ajuste mais instável. Nenhuma dessas
+comparações permite confirmar identidade étnica, nacionalidade ou genealogia.
+
+### Índice de semelhança
+
+O HMM usa as contagens de todos os indivíduos selecionados. Para o índice
+regional, a cada SNP compartilhado, a comparação considera o mesmo número
+de alelos em todas as localidades elegíveis da fonte. Esse número é o menor
+total observado entre elas naquele SNP. A média da log-verossimilhança
+preditiva é calculada sobre todas as contagens possíveis de uma seleção
+sem reposição, ponderadas pela distribuição hipergeométrica. Assim, o
+índice não depende de uma única seleção aleatória. O procedimento não
+elimina diferenças de representatividade, parentesco distante ou plataforma.
+
+O relatório exibe até três nomes por fonte. **Comparações de referência**
+e o arquivo **similaridade.csv** no ZIP da análise mostram a lista completa.
+A coluna **Em primeiro** conta quantas vezes cada referência lidera após
+omitir a contribuição de um cromossomo por vez, mantendo os parâmetros do
+HMM fixos. Empates podem contar para mais de uma referência. Trata-se de
+uma verificação de sensibilidade, sem interpretação de probabilidade.
+O índice exige pelo menos duas pessoas por grupo elegível, dois grupos,
+200 SNPs em comum e suporte efetivo de 50 SNPs. Grupos únicos aparecem
+em cinza, sem classificação.
+
+### Auditoria e execução local
+
+A extensão usa o PLINK original do projeto e os metadados AADR v66 HO.
+O script verifica os arquivos, os alelos e a ordem dos marcadores, filtra
+registros modernos diploides com avaliação Pass e sem parentesco registrado,
+confere a identidade dos participantes para evitar duplicação e reproduz
+as contagens das três coortes já instaladas. Adana usa apenas registros
+com essa localidade em Turkish_West.HO. As contagens agregadas das outras
+22 coortes ficam em `referencias/turquia_caucaso_counts.json`. O aplicativo
+não precisa dos arquivos individuais. A reconstrução opcional requer
+acesso autorizado aos originais e usa
+`python scripts/build_turquia_caucaso.py CAMINHO/ho_merged_plink CAMINHO/metadados.janno.txt`.
+
+Para executar com Python 3.12 na pasta do projeto, use
+`python -m pip install -r requirements.txt` e depois
+`python -m streamlit run app.py`. O limite do RAW individual é 64 MB antes
+e depois da descompactação. A análise autossômica exige GRCh37. O kit de
+teste e os resultados individuais não fazem parte do pacote.
+
 ## Brasil · v1.41.0
 
 Os seis modelos brasileiros estimam **Península Ibérica** e **Insular Ibérico**
@@ -84,7 +151,7 @@ Em **Analisar DNA**, use **Analisar somente haplogrupos** com um RAW ou
 VCF de uma pessoa, incluindo VCF.GZ. Selecione GRCh37 ou GRCh38 conforme a
 origem do arquivo. A linhagem materna usa coordenadas rCRS. Um VCF contendo
 somente as variantes pode ter poucos marcadores informativos. Nenhum alelo
-é preenchido por ausência de registro. O limite é de 40 MB descompactados.
+é preenchido por ausência de registro. O limite é de 64 MB descompactados.
 O cálculo autossômico continua em GRCh37 e com os mesmos oito modelos.
 
 A cobertura, o suporte das duas árvores do Y e os limites da resolução
@@ -211,7 +278,7 @@ Selecione **Português**, **English** ou **Español** no topo. A interface, as c
 - RAW unificado com dois pares de alelos por linha; discordâncias são excluídas.
 - TXT, CSV ou TSV, com opção de GZ/ZIP. O ZIP deve conter exatamente um RAW textual.
 
-Limite de 40 MB tanto para o arquivo enviado quanto para o RAW descompactado. Apenas autossomos 1–22, rsIDs e posições compatíveis e alelos A/C/G/T. O cálculo autossômico não aceita G25, K36, VCF ou relatórios de percentuais. VCF de uma pessoa está disponível na análise independente de haplogrupos. O painel usa build 37 conforme os metadados herdados; a implementação não faz liftover nem auditoria independente do build. Um RAW que declare build 38 é rejeitado.
+Limite de 64 MB tanto para o arquivo enviado quanto para o RAW descompactado. Apenas autossomos 1–22, rsIDs e posições compatíveis e alelos A/C/G/T. O cálculo autossômico não aceita G25, K36, VCF ou relatórios de percentuais. VCF de uma pessoa está disponível na análise independente de haplogrupos. O painel usa build 37 conforme os metadados herdados; a implementação não faz liftover nem auditoria independente do build. Um RAW que declare build 38 é rejeitado.
 
 ## Cálculo e limites
 
@@ -1418,7 +1485,7 @@ preset. O limite visual de três candidatas por componente permanece.
 
 ### v1.37.0 — Regiões / Países e Golfo da Guiné
 
-O seletor Regiões / Países (Brasil, Cone Sul) aparece acima de Modelo pronto.
+O seletor Regiões / Países (Brasil, Cone Sul e Turquia e Cáucaso) aparece acima de Modelo pronto.
 Brasil reúne os seis modelos existentes; Cone Sul reúne os dois modelos
 colonial e moderno. O restante dos respectivos painéis não mudou. O limite
 de seis referências por grupo imigrante do moderno permanece, e os índices

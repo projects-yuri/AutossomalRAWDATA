@@ -11,7 +11,7 @@ Os marcadores maternos não distinguem os ramos candidatos com segurança.|Mater
 O ZIP deve conter apenas um arquivo TXT, CSV, TSV ou VCF.|The ZIP must contain a single TXT, CSV, TSV or VCF file.|El ZIP debe contener un solo archivo TXT, CSV, TSV o VCF.
 Para VCF, use Analisar somente haplogrupos.|For VCF, use Analyze haplogroups only.|Para VCF, usa Analizar solo haplogrupos.
 Use um VCF com uma única amostra e cabeçalho #CHROM.|Use a VCF with one sample and a #CHROM header.|Usa un VCF con una sola muestra y cabecera #CHROM.
-RAW ou VCF de uma pessoa, até 40 MB após descompactar. VCF apenas para haplogrupos.|Single-sample RAW or VCF, up to 40 MB uncompressed. VCF is for haplogroups only.|RAW o VCF de una persona, hasta 40 MB sin comprimir. VCF solo para haplogrupos.
+RAW ou VCF de uma pessoa, até 64 MB após descompactar. VCF apenas para haplogrupos.|Single-sample RAW or VCF, up to 64 MB uncompressed. VCF is for haplogroups only.|RAW o VCF de una persona, hasta 64 MB sin comprimir. VCF solo para haplogrupos.
 Haplogrupos aceitam builds 37 e 38. O cálculo autossômico requer build 37.|Haplogroups support builds 37 and 38. Autosomal analysis requires build 37.|Los haplogrupos admiten las versiones 37 y 38. El cálculo autosómico requiere la versión 37.
 Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.|Use a single-sample RAW or VCF with explicit Y or MT calls. Maternal lineage uses rCRS coordinates. Unobserved positions stay missing.|Usa un RAW o VCF de una persona con genotipos explícitos de Y o MT. El linaje materno usa coordenadas rCRS. Las posiciones ausentes se mantienen sin datos.
 Posições lidas|Called positions|Posiciones leídas
@@ -155,7 +155,7 @@ Bantu da África austral|Southern African Bantu|Bantú de África austral
 Bantu do Quênia|Kenyan Bantu|Bantú de Kenia
 GRCh37 / build 37|GRCh37 / build 37|GRCh37 / build 37
 GRCh38 / build 38 — converter antes|GRCh38 / build 38 — convert first|GRCh38 / build 38 — convertir antes
-Ancestry, 23andMe ou MyHeritage, até 40 MB. ZIP: um único RAW.|Ancestry, 23andMe or MyHeritage, up to 40 MB. ZIP: a single RAW.|Ancestry, 23andMe o MyHeritage, hasta 40 MB. ZIP: un solo RAW.
+Ancestry, 23andMe ou MyHeritage, até 64 MB. ZIP: um único RAW.|Ancestry, 23andMe or MyHeritage, up to 64 MB. ZIP: a single RAW.|Ancestry, 23andMe o MyHeritage, hasta 64 MB. ZIP: un solo RAW.
 As posições do RAW precisam estar em build 37; este aplicativo não converte coordenadas.|RAW positions must use build 37; this app does not convert coordinates.|Las posiciones del RAW deben usar build 37; esta aplicación no convierte coordenadas.
 O grupo judaico amplo é uma aproximação heterogênea, não uma referência sefardita validada. O painel não contém judeus libaneses nem amostras diretas alemãs/inglesas; a fonte europeia ampla usa Orcadian, French Brittany e Norwegian.|The broad Jewish pool is a heterogeneous proxy, not a validated Sephardic reference. The panel has no Lebanese Jewish or direct German/English samples; the broad European source uses Orcadian, French Brittany and Norwegian.|El grupo judío amplio es un proxy heterogéneo, no una referencia sefardí validada. El panel no contiene judíos libaneses ni muestras directas alemanas/inglesas; la fuente europea amplia usa Orcadian, French Brittany y Norwegian.
 O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.|The app compares RAW alleles with selected population frequencies and fits a diploid HMM by maximum likelihood. Proportions summarize the physical length covered by retained SNPs.|La aplicación compara alelos del RAW con frecuencias de las poblaciones elegidas y ajusta un HMM diploide por máxima verosimilitud. Las proporciones resumen la extensión física cubierta por los SNPs retenidos.
@@ -182,8 +182,8 @@ Uma população está em duas fontes: {v0}|A population appears in two sources: 
 Selecione referências distintas para {v0}|Select distinct references for {v0}|Selecciona referencias distintas para {v0}
 O RAW declara build 38; o painel está em build 37.|The RAW declares build 38; the panel uses build 37.|El RAW declara build 38; el panel usa build 37.
 Este painel usa apenas build 37.|This panel only uses build 37.|Este panel solo usa build 37.
-O arquivo excede 40 MB. Envie somente o RAW de uma pessoa.|The file exceeds 40 MB. Upload only one person's RAW.|El archivo supera los 40 MB. Sube el RAW de una sola persona.
-O RAW descompactado excede 40 MB.|The decompressed RAW exceeds 40 MB.|El RAW descomprimido supera los 40 MB.
+O arquivo excede 64 MB. Envie somente o RAW de uma pessoa.|The file exceeds 64 MB. Upload only one person's RAW.|El archivo supera los 64 MB. Sube el RAW de una sola persona.
+O RAW descompactado excede 64 MB.|The decompressed RAW exceeds 64 MB.|El RAW descomprimido supera los 64 MB.
 O ZIP deve conter exatamente um RAW .txt, .csv ou .tsv.|The ZIP must contain exactly one .txt, .csv or .tsv RAW.|El ZIP debe contener exactamente un RAW .txt, .csv o .tsv.
 Poucos SNPs aproveitados (<5.000); o ajuste pode ser muito instável.|Few SNPs retained (<5,000); the fit may be highly unstable.|Pocos SNPs retenidos (<5.000); el ajuste puede ser muy inestable.
 Fontes com menos de 5 indivíduos: {v0}|Sources with fewer than 5 individuals: {v0}|Fuentes con menos de 5 individuos: {v0}
@@ -578,3 +578,58 @@ MESSAGES.update({
         'en':'The genotype comparison uses Suruí and Karitiana. Piapoco from Colombia may also appear in the index. The comparisons do not change the percentages.',
         'es':'La comparación por genotipos usa Suruí y Karitiana. Piapoco, de Colombia, puede aparecer solo en el índice. Las comparaciones no cambian los porcentajes.'},
 })
+
+# Modern Turkey and Caucasus model. Keep population identifiers stable on export.
+import turquia_caucaso as _tc
+MESSAGES.update({
+    _tc.REGION: {'en':'Turkey and the Caucasus','es':'Turquía y el Cáucaso'},
+    _tc.MODEL: {'en':'Turkey and the Caucasus — Modern references','es':'Turquía y el Cáucaso — Referencias modernas'},
+    _tc.NEIGHBORS: {'en':'Neighboring regions','es':'Regiones vecinas'},
+    _tc.NOTE: {
+        'en':'Localities refer to the sampling sites. Arzni represents an Assyrian community, and Armavir and Aragatsotn are a single Yazidi cohort. Tbilisi has only two references. Lebanon uses three fixed samples with no percentage cap. Relative similarity does not establish family origins.',
+        'es':'Las localidades indican el lugar de muestreo. Arzni representa una comunidad asiria y Armavir y Aragatsotn forman una sola muestra yazidí. Tiflis tiene solo dos referencias. El Líbano usa tres muestras fijas sin límite porcentual. La semejanza relativa no determina el origen familiar.'},
+})
+for _line in """
+Turquia|Turkey|Turquía
+Armênia|Armenia|Armenia
+Geórgia|Georgia|Georgia
+Azerbaijão|Azerbaijan|Azerbaiyán
+Cáucaso do Norte|North Caucasus|Cáucaso del Norte
+Daguestão|Dagestan|Daguestán
+Curdos|Kurds|Kurdos
+Irã|Iran|Irán
+Grécia e Chipre|Greece and Cyprus|Grecia y Chipre
+Líbano|Lebanon|Líbano
+Erevã · Shengavit|Yerevan · Shengavit|Ereván · Shengavit
+Arzni · assírios|Arzni · Assyrians|Arzni · asirios
+Armavir e Aragatsotn · yazidis|Armavir and Aragatsotn · Yazidis|Armavir y Aragatsotn · yazidíes
+Zugdidi · Mingrélia|Zugdidi · Mingrelia|Zugdidi · Mingrelia
+Tbilisi|Tbilisi|Tiflis
+Istambul|Istanbul|Estambul
+Baku|Baku|Bakú
+Circassianos|Circassians|Circasianos
+Ossétia do Norte|North Ossetia|Osetia del Norte
+Inguchétia|Ingushetia|Ingusetia
+Ávaros|Avars|Ávaros
+Darguines|Dargins|Darguines
+Tabassaranos|Tabasarans|Tabasaranes
+Curdos da Adigueia|Kurds from Adygea|Kurdos de Adigueya
+Irã Central|Central Iran|Irán central
+Mazandarão|Mazandaran|Mazandarán
+Tessalônica · Macedônia Central|Thessaloniki · Central Macedonia|Salónica · Macedonia Central
+Nicósia|Nicosia|Nicosia
+Líbano · seleção de 3|Lebanon · 3 selected|Líbano · selección de 3
+Referência única|Single reference|Referencia única
+Empate|Tie|Empate
+Posição|Rank|Posición
+SNPs em comum|Shared SNPs|SNP comunes
+A ordem vale dentro de cada fonte. Amostras pequenas podem mudar a classificação.|Ranks apply within each source. Small samples can affect the order.|El orden se aplica dentro de cada fuente. Las muestras pequeñas pueden cambiar la clasificación.
+ e mais {v0} populações| and {v0} more populations| y {v0} poblaciones más
+""".strip().splitlines():
+    _pt,_en,_es=_line.split('|')
+    MESSAGES[_pt]={'en':_en,'es':_es}
+
+MESSAGES['Em primeiro']={'en':'Ranked first','es':'En primer lugar'}
+MESSAGES['A coluna “Em primeiro” conta quantas vezes a referência liderou ao retirar um cromossomo de cada vez, com os pesos do modelo fixos.']={
+    'en':'“Ranked first” counts how often a reference led when one chromosome at a time was excluded, with model weights held fixed.',
+    'es':'“En primer lugar” cuenta cuántas veces lideró cada referencia al excluir un cromosoma por vez, manteniendo fijos los pesos del modelo.'}

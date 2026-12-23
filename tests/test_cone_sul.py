@@ -14,11 +14,11 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def test_recipe_counts_provenance_and_previous_models():
     p=Panel(ROOT/'referencias');s=p.models[CONE_SUL_COLONIAL]
-    assert len(p.models)==8
+    assert len(p.models)==9
     previous=json.loads((p.folder/'modelo_v1340_historico.json').read_text())['models']
     for recipe in previous.values():
         next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN)}=={k:expected_iberian_split(v) for k,v in previous.items()}
+    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_COLONIAL,CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas')}=={k:expected_iberian_split(v) for k,v in previous.items()}
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s
     g={x['label']:x for x in s}
@@ -68,7 +68,7 @@ def test_hmm_and_report_cap():
 def test_streamlit_model_selection():
     from streamlit.testing.v1 import AppTest
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
-    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul']
+    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul','Turquia e Cáucaso']
     assert len(at.selectbox(key='preset').options)==6
     at.selectbox(key='model_region').select('Cone Sul').run()
     assert at.selectbox(key='preset').options==[CONE_SUL_COLONIAL,CONE_SUL_MODERN]
@@ -81,7 +81,7 @@ def test_modern_preserves_colonial_and_balances_immigrant_groups():
     old=json.loads((p.folder/'modelo_v1350_historico.json').read_text())['models']
     for recipe in old.values():
         next(x for x in recipe if x['label']=='Golfo da Guiné')['populations']+=['Igbo.DG','Mende.HO','Mende.DG']
-    assert {k:v for k,v in p.models.items() if k!=CONE_SUL_MODERN}=={k:expected_iberian_split(v) for k,v in old.items()}
+    assert {k:v for k,v in p.models.items() if k not in (CONE_SUL_MODERN,'Turquia e Cáucaso — Referências modernas')}=={k:expected_iberian_split(v) for k,v in old.items()}
     s=p.models[CONE_SUL_MODERN]
     assert p.validate_sources(s)==s
     assert validate_config(p,json.loads(config_bytes(validate_config(p,dict(version=VERSION,sources=s)))))['sources']==s

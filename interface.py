@@ -15,6 +15,8 @@ REPORT_COLORS = {
     'Ásia Oriental': '#0E7490',
     'Ásia Central e Sul': '#BE185D',
     'Oceania': '#4338CA',
+    'Turquia e Cáucaso': '#6333B5',
+    'Regiões vizinhas': '#0B7165',
     'Outras referências': '#475569',
 }
 TRACE_COLOR = '#64748B'
