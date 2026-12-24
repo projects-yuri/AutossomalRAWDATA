@@ -4,7 +4,46 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Caríbe · Dominicano - Descendente de Ibéricos Recentes (Criollo) · v1.46.0
+## Brasil, Cone Sul e Caribe · v1.47.0
+
+Os 12 modelos usam **Ibérico Peninsular** e **Ibérico Insular**. Em inglês,
+os títulos são **Peninsular Iberian** e **Insular Iberian**. A seleção
+peninsular inclui as referências disponíveis da Galícia, Extremadura e
+Castela e Leão que faltavam em cada modelo. Não há estimativa separada
+para Portugal. O modelo da Turquia e do Cáucaso permanece igual.
+
+| Referências peninsulares | v1.46 | v1.47 |
+|---|---:|---:|
+| Brasil com imigrantes recentes | 20 | 28 |
+| Demais modelos do Brasil | 189 | 190 |
+| Cone Sul, Caribe Colonial, Caribe Moderno e Dominicano | 18 | 37 |
+| Dominicano Criollo | 27 | 46 |
+
+Os cinco painéis brasileiros maiores já continham as coortes galegas e
+estremenhas. Uma pessoa adicional de Castela e Leão consta em dois ensaios
+com rótulos antigos Basque.HO e Basque.DG. A seleção usa o grupo Spanish e
+a localidade Castilla y León dos metadados AADR v66. Apenas o ensaio HO
+entra, com bloqueio da coorte de origem no mesmo modelo. Para reproduzir,
+execute `python scripts/build_peninsular.py CAMINHO/ho_merged_plink CAMINHO/arquivo.janno.txt`.
+O script confere a identidade comum aos ensaios, a concordância dos alelos
+e as contagens de origem. Os demais acréscimos vêm do painel existente.
+
+O Caribe usa automaticamente a cobertura ampliada. O seletor de marcadores
+saiu da tela. Importações com modo explícito continuam a respeitá-lo.
+Os modelos salvos na v1.46 sem edições recebem a atualização ao importar.
+A configuração personalizada preserva a seleção de referências.
+
+Nos dois modelos dominicanos o índice compara El Hierro, Fuerteventura,
+Gran Canaria, La Gomera, La Palma, Lanzarote e Tenerife separadamente,
+além de Baleares e Menorca. O relatório resume até três posições e a
+tabela completa mostra as nove populações. Uma ilha com **n=1** tem
+uma única pessoa. Sua posição é exploratória. O cálculo iguala a quantidade
+de alelos comparados e exige 200 SNPs comuns e 50 SNPs efetivos.
+Maior detalhe geográfico não garante maior precisão.
+
+## Histórico de versões
+
+### Caríbe · Dominicano - Descendente de Ibéricos Recentes (Criollo) · v1.46.0
 
 Em **Analisar DNA → Regiões / Países → Caríbe**, escolha o modelo **Criollo**.
 O Dominicano anterior continua disponível. A expressão “ibéricos recentes”

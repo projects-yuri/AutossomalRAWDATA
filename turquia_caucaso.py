@@ -94,6 +94,6 @@ def similarity_table(result, t):
             wins=(f"{c['first_without_one_chromosome']}/{c['chromosomes_tested']}"
                   if 'chromosomes_tested' in c else '—')
             rows.append({t('Fonte'):t(label), t('Posição'):str(i) if ranked else t(status),
-                         t('População'):t(c['label']), t('Amostras'):c['n'],
+                         t('População'):t(c['label']), t('Amostras'):c.get('n',c.get('participants')),
                          t('Em primeiro'):wins, t('SNPs em comum'):info.get('common_snps')})
     return rows

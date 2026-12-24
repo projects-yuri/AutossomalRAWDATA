@@ -27,4 +27,10 @@ def expected_iberian_split(recipe):
         result[0]['populations']=[k for k in result[0]['populations'] if k not in islands]
         result.insert(1,dict(label='Insular Ibérico',section='Europeu',
             populations=['IBS_CanaryIslands.HO','Spanish_Baleares.HO','Spanish_Menorca.HO']))
+    if result[0]['label'] in ('Península Ibérica','Península Ibérica — Espanha','Ibérico Peninsular'):
+        mainland=result[0]['populations']
+        for code in ('IberiaV66_Galicia','Spanish_Extremadura.HO','IberiaV66_Extremadura',
+                     'IberiaV66_Castilla_y_Leon','IberiaV66_LeonExtra'):
+            if code not in mainland:
+                mainland.append(code)
     return result

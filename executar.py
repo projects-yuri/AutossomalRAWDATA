@@ -13,7 +13,7 @@ def main():
     args=parser.parse_args()
     panel=Panel(Path(__file__).parent/'referencias')
     config=json.loads(args.modelo_json.read_text()) if args.modelo_json else {'sources':panel.models[args.modelo]}
-    if config.get('version') in ('1.43.0','1.44.0','1.45.0','1.45.1'):
+    if config.get('version') in ('1.43.0','1.44.0','1.45.0','1.45.1','1.46.0'):
         from modelos import validate_config
         config=validate_config(panel,config)
     result=analyze(panel,args.raw.read_bytes(),config['sources'],args.nome,args.raw.name,

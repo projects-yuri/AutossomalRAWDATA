@@ -356,6 +356,30 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 
 def refresh_latam_sources(panel, sources, previous_version=None):
+    from copy import copy
+    if previous_version==VERSION or sources in panel.models.values():
+        return deepcopy(sources)
+    prior=copy(panel)
+    prior.models=panel.previous_models
+    # Unversioned Brazilian imports can combine a current mainland pool
+    # with older defaults. Recognize a match only for the complete recipe.
+    candidate=sources
+    if not previous_version and sources:
+        from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT
+        for name in (BRAZIL_NO_RECENT,BRAZIL_RECENT):
+            main=panel.models[name][0]
+            alias=dict(main,label='Ibéricos Peninsulares — Portugal & Espanha')
+            if sources[0] in (main,alias):
+                candidate=[prior.models[name][0],*sources[1:]]
+                break
+    normalized=_refresh_before_147(prior,candidate,previous_version)
+    for name,original in prior.models.items():
+        if normalized==original:
+            return deepcopy(panel.models[name])
+    return deepcopy(sources) if candidate is not sources else normalized
+
+
+def _refresh_before_147(panel, sources, previous_version=None):
     """Migrate recognized presets only, keeping manual edits intact."""
     from copy import copy
     from ancestralidade import BRAZIL_INSULAR_LABEL, BRAZIL_NO_RECENT
@@ -379,7 +403,7 @@ def refresh_latam_sources(panel, sources, previous_version=None):
             if sources==[s for s in updated if s['label']!=cb.NORTH_AFRICA]:
                 return deepcopy(updated)
         return deepcopy(sources)
-    if previous_version in (VERSION, '1.41.0', '1.42.0', '1.44.0', '1.45.1'):
+    if previous_version in (VERSION, '1.41.0', '1.42.0', '1.44.0', '1.45.1', '1.46.0'):
         return deepcopy(sources)
     previous=copy(panel)
     previous.models=json.loads((panel.folder/'modelo_v1400_historico.json').read_text())['models']

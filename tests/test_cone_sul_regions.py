@@ -22,7 +22,7 @@ def test_upgrade_changes_modern_only_and_preserves_custom():
             germany=next(s for s in expected if s['label']=='Alemanha & Europa Central')
             germany['populations']=['German_Controlled4_GSE73996']
             germany.pop('optional_populations',None)
-            assert new==expected
+            assert new==expected_iberian_split(expected)
         assert validate_config(p,dict(version='1.37.0',sources=previous))['sources']==new
     v138=json.loads((p.folder/'modelo_v1380_historico.json').read_text())['models']
     for name,previous in v138.items():

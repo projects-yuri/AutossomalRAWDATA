@@ -18,7 +18,7 @@ ROOT=Path(__file__).resolve().parents[1]
 P=Panel(ROOT/'referencias')
 
 
-@pytest.mark.parametrize('name,base,n',[(cb.COLONIAL,CONE_SUL_COLONIAL,94),(cb.MODERN,CONE_SUL_MODERN,108)])
+@pytest.mark.parametrize('name,base,n',[(cb.COLONIAL,CONE_SUL_COLONIAL,113),(cb.MODERN,CONE_SUL_MODERN,127)])
 def test_exact_composition(name,base,n):
     recipe=P.models[name]
     assert validate_config(P,dict(version=VERSION,sources=recipe))['sources']==recipe
@@ -102,18 +102,21 @@ def test_ranking_and_exports(name,tmp_path):
             assert json.loads(z.read('resultado.json'))['rows']==out['rows']
 
 
-def test_weak_signal_keeps_estimate_and_adds_warning():
+@pytest.mark.parametrize('seed,visible',[(56,False),(57,True)])
+def test_weak_signal_keeps_estimate_and_adds_warning(seed,visible):
     from unittest.mock import patch
     recipe=P.models[cb.MODERN]
-    raw=synthetic(recipe,56)
+    raw=synthetic(recipe,seed)
     out=analyze(P,raw,recipe,snp_mode=cb.STRICT)
     with patch.object(cb,'compare_sephardic',return_value=None):
         original=analyze(P,raw,recipe,snp_mode=cb.STRICT)
     assert original['rows']==out['rows']
     assert out['qc']['sephardic_control']['status']=='weak'
-    assert cb.WEAK_NOTE in out['warnings']
+    estimate=next(r['percent'] for r in out['rows'] if r['source']==cb.JEWISH_LABEL)
+    assert (estimate>=.01)==visible
+    assert (cb.WEAK_NOTE in out['warnings'])==visible
     assert similarity_items(out,{'source':cb.JEWISH_LABEL})==[(cb.WEAK,'neutral')]
-    assert cb.WEAK in render_html(out,show_references=False)
+    assert (cb.WEAK in render_html(out,show_references=False))==visible
 
 
 def test_caribbean_selector():
@@ -132,11 +135,8 @@ def test_caribbean_selector():
     assert 'similaridade.csv' in at.session_state.downloads
     assert at.session_state.result['qc']['sephardic_control']['status'] in ('weak','favored')
     assert at.session_state.result['qc']['transitions']>0
-    at.radio(key='caribe_snp_mode').set_value(cb.STRICT).run()
-    next(b for b in at.button if b.label=='Analisar DNA').click().run()
-    assert not at.exception and not at.error
-    assert at.session_state.result['qc']['transitions']==0
-    assert json.loads(at.session_state.downloads['modelo.json'])['snp_mode']==cb.STRICT
+    assert all(r.key!='caribe_snp_mode' for r in at.radio)
+    assert json.loads(at.session_state.downloads['modelo.json'])['snp_mode']==cb.EXPANDED
     at.selectbox(key='model_region').select('Cone Sul').run()
     assert at.session_state.result is None and at.session_state.sources==P.models[CONE_SUL_COLONIAL]
 
@@ -174,7 +174,7 @@ def test_priority_and_coverage():
 @pytest.mark.parametrize('name',cb.GENERAL_PRESETS)
 def test_migration_and_scope(name):
     recipe=deepcopy(P.models[name])
-    previous=[s for s in recipe if s['label']!=cb.NORTH_AFRICA]
+    previous=deepcopy([s for s in P.previous_models[name] if s['label']!=cb.NORTH_AFRICA])
     config=dict(version='1.43.0',sources=previous)
     assert validate_config(P,config)['sources']==recipe
     previous[0]['label']='Personalizado'
@@ -208,7 +208,7 @@ def test_dominican_exact_sources_and_coverage():
     assert [P.catalog_by_id[k]['n'] for k in insular]==[2,2,1,1,2,2,1,2,2]
     assert sum(P.catalog_by_id[k]['n'] for k in insular)==15
     assert len({P.catalog_by_id[k]['selected_ids_sha256'] for k in insular})==9
-    old=deepcopy(recipe)
+    old=deepcopy(P.previous_models[cb.DOMINICAN])
     old[1]['populations']=['Spanish_Baleares.HO','Spanish_Menorca.HO',*cb.CANARIES]
     old[1]['optional_populations']=list(cb.CANARIES)
     assert [P.catalog_by_id[k]['subset_of'] for k in insular]==old[1]['populations']
@@ -296,10 +296,10 @@ def test_criollo_sources_and_merged_sections():
     s=P.models[cb.CRIOLLO]
     dom=P.models[cb.DOMINICAN]
     assert s[-3:]==dom[-3:]
-    assert s[0]['populations']==dom[0]['populations']+['Spanish_Cantabria.HO','Spanish_Castilla_y_Leon.HO']
+    assert set(s[0]['populations'])==set(dom[0]['populations'])|{'Spanish_Cantabria.HO','Spanish_Castilla_y_Leon.HO'}
     def size(row):
         return sum(P.catalog_by_id[k]['n'] for k in row['populations'])
-    assert [size(row) for row in s]==[27,11,9,2,7,3,2,5,1]
+    assert [size(row) for row in s]==[46,11,9,2,7,3,2,5,1]
     assert s[1]['populations']==[*cb.DOM_BALEARIC,*cb.CRI_CANARIES]
     assert s[1]['optional_populations']==list(cb.CRI_CANARIES)
     assert len(cb.CRI_CANARIES)==7 and all(P.catalog_by_id[k]['n']==1 for k in cb.CRI_CANARIES)
@@ -314,7 +314,7 @@ def test_criollo_sources_and_merged_sections():
         labels=[row['label'] for row in recipe if row['section']=='Ásia Ocidental e Norte da África']
         assert labels==[cb.NORTH_AFRICA,cb.JEWISH_LABEL]
         if name!=cb.CRIOLLO:
-            old=deepcopy(recipe)
+            old=deepcopy(P.previous_models[name])
             old[-1]['section']='Diáspora judaica'
             assert validate_config(P,dict(version='1.45.1',sources=old))['sources']==recipe
 
@@ -337,9 +337,62 @@ def test_criollo_ui_and_similarity():
     assert r['qc']['snp_mode']==cb.EXPANDED and r['qc']['canary_snps']>0
     assert r['qc']['reference_metrics'][-3]['selected_individuals']==2
     idx=r['similarity']['sources']
-    assert {c['label']:c['n'] for c in idx['Ibérico Insular']['candidates']}=={'Canárias':7,'Baleares':2,'Menorca':2}
+    ins=idx['Ibérico Insular']
+    expected={'Canárias — '+k.removeprefix('Canary2018_').replace('_',' '):1 for k in cb.CANARIES}
+    assert {c['label']:c['n'] for c in ins['candidates']}==dict(expected,Baleares=2,Menorca=2)
+    assert sum(bool(c.get('singleton_island')) for c in ins['candidates'])==7
+    assert all(c.get('reason')!='small_reference' for c in ins['candidates'])
+    if ins['status']=='ranked':
+        assert ins['max_alleles_per_locus']==2
     assert idx[cb.NORTH_AFRICA]['status']=='ranked'
     assert {c['excluded_from_comparison'][0] for c in idx[cb.NORTH_AFRICA]['candidates']}=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}
     assert 'Diáspora judaica' not in render_html(r)
     assert json.loads(at.session_state.downloads['modelo.json'])['sources']==recipe
     assert sum(row['percent'] for row in r['rows'])==pytest.approx(100)
+
+
+def test_iberian_presets_and_previous_custom_models():
+    assert len(P.models)==13
+    for name,current in P.models.items():
+        previous=P.previous_models[name]
+        assert validate_config(P,dict(version='1.46.0',sources=previous))['sources']==current
+        if name.startswith('Turquia'):
+            assert current==previous
+            continue
+        assert current[1:]==previous[1:]
+        assert set(current[0]['populations'])>set(previous[0]['populations'])
+        assert [translate(s['label'],'en') for s in current[:2]]==['Peninsular Iberian','Insular Iberian']
+        custom=deepcopy(previous)
+        custom[0]['populations'].pop()
+        assert validate_config(P,dict(version='1.46.0',sources=custom))['sources']==custom
+    extra=P.catalog_by_id['IberiaV66_LeonExtra']
+    assert extra['n']==1 and extra['shared_calls']==27962 and extra['concordance']>.999
+    with pytest.raises(ValueError,match='subamostra'):
+        P.validate_sources(P.models[cb.CRIOLLO]+[source('Extra',[extra['subset_of']],'Europeu')])
+
+
+@pytest.mark.parametrize('name,singletons',[(cb.DOMINICAN,3),(cb.CRIOLLO,7)])
+def test_island_names_and_equal_depth_on_supported_loci(name,singletons):
+    from similaridade import compute_similarity
+    recipe=P.models[name]
+    freq,cov,_=P.frequencies(recipe)
+    idx=[P.index[k] for k in recipe[1]['populations']]
+    ids=np.flatnonzero((cov>=.8).all(1)&(P.z['called'][:,idx]>0).all(1))[:500]
+    assert len(ids)==500
+    context=np.zeros((len(ids),len(recipe),len(recipe)))
+    context[:,1,1]=1
+    def compare(n):
+        return compute_similarity(P,recipe,ids[:n],np.arange(n)%3,freq[ids[:n]],context[:n],.8)
+    label=recipe[1]['label']
+    res={'similarity':compare(500)}
+    data=res['similarity']['sources'][label]
+    assert data['status']=='ranked' and data['max_alleles_per_locus']==2
+    assert len(data['candidates'])==9
+    assert all('log_likelihood_per_effective_snp' in c for c in data['candidates'])
+    assert sum(bool(c.get('singleton_island')) for c in data['candidates'])==singletons
+    for c in data['candidates']:
+        if c.get('singleton_island'):
+            assert 'Canary Islands' in translate(c['label']+' · n=1','en')
+    for (text,_),candidate in zip(similarity_items(res,{'source':label}),data['candidates']):
+        assert ('n=1' in text)==(candidate['n']==1)
+    assert compare(199)['sources'][label]['status']=='insufficient_support'

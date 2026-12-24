@@ -16,7 +16,7 @@ CONE_SUL_NOTE = ('Modelo colonial experimental: referências indígenas pré-col
     'o Uruguai tem apenas um indivíduo independente de baixa cobertura, usado quando medido e sem classificação de similaridade. '
     'Canárias e Baleares representam o Ibérico Insular. As afinidades não determinam nacionalidade ou origem familiar.')
 CONE_SUL_MODERN_NOTE = ('Modelo moderno experimental: mantém o painel colonial do Cone Sul e acrescenta fontes de imigração '
-    'controladas, com até seis referências por grupo, aproximadamente um quarto das 27 referências ibéricas. '
+    'controladas, com até seis referências por grupo. '
     'Sem França nem Tchéquia; Alemanha e Europa Central usa somente quatro alemães, com menor cobertura de SNPs. '
     'Esse limite é amostral e não limita os percentuais estimados.')
 CONE_SUL_ANCIENT_WARNING = ('Referências indígenas antigas e pseudo-haploides; somente transversões foram usadas. '

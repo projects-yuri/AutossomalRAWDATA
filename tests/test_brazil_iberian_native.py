@@ -1,5 +1,6 @@
 """Separation, support, and display policy for Brazilian comparisons."""
 from copy import deepcopy
+from _reference_revision_expectations import expected_iberian_split
 import json
 from pathlib import Path
 import numpy as np
@@ -27,14 +28,14 @@ def test_split_migration_and_user_edits():
             assert validate_config(PANEL,dict(sources=custom,version=version))['sources']==custom
         assert validate_config(PANEL,dict(sources=old[name],version=VERSION))['sources']==old[name]
         if name in (CONE_SUL_COLONIAL,CONE_SUL_MODERN):
-            assert old[name]==sources
+            assert expected_iberian_split(old[name])==sources
             continue
         assert old[name][1:]==sources[2:]
         assert [s['label'] for s in sources[:2]]==['Península Ibérica','Insular Ibérico']
         assert sources[1]['populations']==PANEL.models[CONE_SUL_COLONIAL][1]['populations']
         assert not set(sources[0]['populations']) & set(sources[1]['populations'])
         assert [sum(PANEL.catalog_by_id[p]['n'] for p in s['populations']) for s in sources[:2]]==[
-            20 if name==BRAZIL_RECENT else 189,9]
+            28 if name==BRAZIL_RECENT else 190,9]
         for _,variant in senegambia_variants(sources):
             PANEL.validate_sources(variant)
     assert len(PANEL.models[BRAZIL_OUTLIERS])==16

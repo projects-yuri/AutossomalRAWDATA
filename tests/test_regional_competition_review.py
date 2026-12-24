@@ -18,7 +18,7 @@ class RegionalCompetitionReviewTests(unittest.TestCase):
    self.assertEqual(restored,sources);self.assertEqual(old,original)
    for a,b in zip(p.frequencies(old)[:2],p.frequencies(sources)[:2]):np.testing.assert_array_equal(a,b)
   self.assertEqual(IBERIAN_PENINSULAR_LABEL,'Península Ibérica')
-  self.assertEqual(translate(IBERIAN_PENINSULAR_LABEL,'en'),'Iberian Peninsula')
+  self.assertEqual(translate(IBERIAN_PENINSULAR_LABEL,'en'),'Peninsular Iberian')
  def test_all_presets_use_compact_jewish_core_and_old_broad_recipes_migrate(self):
   p=self.panel;old=json.loads((ROOT/'referencias/modelo_v122_historico.json').read_text())['models']
   for name,sources in list(p.models.items())[:6]:

@@ -34,6 +34,7 @@ def replace_sources(sources):
     st.session_state.editor_epoch += 1
 
 def load_preset(panel):
+    st.session_state.pop('imported_snp_mode',None)
     replace_sources(panel.models[st.session_state.preset])
     # Selecting a preset applies it immediately and removes obsolete reports.
     st.session_state.result = None
@@ -186,6 +187,8 @@ def show_regional_similarity(result, t):
     st.subheader(t('Índice de semelhança'))
     st.caption(t('A ordem vale dentro de cada fonte. Amostras pequenas podem mudar a classificação.'))
     st.caption(t(cb.STABILITY_NOTE))
+    if any(i.get('singleton_islands') for i in result['similarity']['sources'].values()):
+        st.caption(t(cb.ISLAND_NOTE))
     control=result['qc'].get('sephardic_control')
     if control:
         st.caption(t(cb.CONTROL_NOTE))
@@ -199,8 +202,6 @@ def show_regional_similarity(result, t):
 def app():
     panel = load_panel(VERSION)
     initialize(panel)
-    if 'pending_snp_mode' in st.session_state:
-        st.session_state.caribe_snp_mode=st.session_state.pop('pending_snp_mode')
     if 'pending_preset' in st.session_state:
         st.session_state.preset=st.session_state.pop('pending_preset')
         st.session_state.model_region=preset_region(st.session_state.preset)
@@ -264,10 +265,6 @@ def app():
                 if st.button(t('Carregar modelo'), width='stretch'):
                     load_preset(panel)
                     st.rerun()
-            if cb.can_expand(st.session_state.sources):
-                mode = st.radio(t(cb.MODE_LABEL), list(cb.MODES), key='caribe_snp_mode',
-                                format_func=lambda x:t(cb.MODES[x]), horizontal=True)
-                st.caption(t(cb.marker_note(st.session_state.sources,mode)))
             st.caption(t('A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.'))
         with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38'), expanded=lineage_only or st.session_state.build=='38'):
             st.caption(t('Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.'))
@@ -349,8 +346,7 @@ def app():
                                     raise ValueError('O modelo JSON deve ter até 1 MB.')
                                 config = validate_config(panel, json.loads(imported.getvalue()))
                                 replace_sources(config['sources'])
-                                if 'snp_mode' in config:
-                                    st.session_state.pending_snp_mode=config['snp_mode']
+                                st.session_state.imported_snp_mode=config.get('snp_mode',cb.EXPANDED)
                                 for name,recipe in panel.models.items():
                                     if recipe==config['sources']:
                                         st.session_state.pending_preset=name
@@ -389,7 +385,7 @@ def app():
                         st.caption(t(JEWISH_PROXY_NOTE))
         config = dict(version=VERSION, sources=deepcopy(sources), build=st.session_state.build, spacing_cm=st.session_state.spacing_cm, generations=st.session_state.generations, reference_min_coverage=st.session_state.coverage)
         if cb.can_expand(config['sources']):
-            config['snp_mode']=st.session_state.get('caribe_snp_mode',cb.EXPANDED)
+            config['snp_mode']=st.session_state.get('imported_snp_mode',cb.EXPANDED)
         config_error = None
         try:
             validate_config(panel, config)
@@ -453,9 +449,6 @@ def app():
             is_caribe = cb.is_caribbean(result['config']['sources'])
             if is_caribe:
                 quality=result['qc']
-                if 'snp_mode' in quality:
-                    st.write(t(cb.MODES[quality['snp_mode']])+' · '+t(cb.SNP_COUNTS,
-                             v0=quality['transversions'],v1=quality['transitions']))
                 is_dom=cb.is_dominican(result['config']['sources'])
                 if is_dom and 'canary_snps' in quality:
                     st.write(t(cb.CANARY_COVERAGE,v0=quality['canary_snps'],v1=quality['n_snps']))
@@ -510,6 +503,8 @@ def app():
                         show_regional_similarity(result, t)
                 else:
                     with comparisons_tab:
+                        with st.expander(t('Índice de semelhança')):
+                            show_regional_similarity(result,t)
                         with st.expander(t('Comparar referências bantu')):
                             st.caption(t('Compara Quênia + Moçambique, Quênia somente e Moçambique somente, com os mesmos SNPs. O relatório principal permanece independente dessa comparação.'))
                             st.caption(t('A comparação refaz os três ajustes nos SNPs comuns; o cenário completo pode diferir do relatório principal.'))

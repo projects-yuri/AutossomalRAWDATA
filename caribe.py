@@ -38,9 +38,11 @@ DOM_NOTE = ('A fonte indígena reúne cinco pessoas da atual República Dominica
             'e uma argelina. A diáspora judaica usa uma referência. Esses grupos pequenos têm maior incerteza.')
 DOM_INDEX = ('O índice de Marrocos e Argélia usa amostras adicionais apenas para a comparação. '
              'O cálculo dos percentuais mantém uma pessoa de cada país. A classificação exige suporte suficiente.')
+ISLAND_NOTE = ('Nas Canárias, n=1 indica uma única pessoa. A posição dessa ilha no índice é exploratória '
+               'e pode mudar com a referência escolhida.')
 DOM_STRICT = 'O modo conservador usa apenas transversões nas cinco referências indígenas dominicanas.'
 DOM_EXPANDED = ('O modo ampliado mantém as transversões e só admite transições medidas nas cinco '
-                'referências indígenas dominicanas. Compare com o modo conservador para avaliar a estabilidade.')
+                'referências indígenas dominicanas. As estimativas com referências antigas são exploratórias.')
 NATIVE = 'Indígenas do Caribe'
 ISLANDS = {
     'Caribe_Cuba': 'Cuba · pré-cerâmico',
@@ -146,7 +148,7 @@ MODE_LABEL = 'Marcadores do Caribe'
 MODE_ERROR = 'Seleção de marcadores incompatível com o modelo.'
 EXPANDED_NOTE = ('O modo ampliado mantém as transversões e admite transições com pelo menos 90% de cobertura '
                  'nas referências indígenas do Caribe. Transições são mais sensíveis a danos no DNA antigo. '
-                 'Compare com o modo conservador antes de interpretar diferenças pequenas.')
+                 'Interprete diferenças pequenas com cautela.')
 SNP_COUNTS = '{v0} transversões + {v1} transições'
 MIN_TRANSITION_COVERAGE = .90
 

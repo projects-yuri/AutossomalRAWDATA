@@ -17,13 +17,13 @@ from leitura_linhagens import file_header, is_vcf, declared_builds
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
 from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
-from cone_sul import (INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
+from cone_sul import (CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL, INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
 
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.46.0'
+VERSION = '1.47.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -178,7 +178,13 @@ LATAM_REFERENCE_NOTE = 'Os seis modelos usam 20 referências indígenas brasilei
 
 
 
-def presets(catalog):
+PENINSULAR_LABELS = (IBERIAN_PENINSULAR_LABEL, CONE_SUL_IBERIAN_LABEL, cb.DOM_MAINLAND)
+INSULAR_LABELS = (BRAZIL_INSULAR_LABEL, CONE_SUL_INSULAR_LABEL)
+PENINSULAR_ADDITIONS = ('IberiaV66_Galicia','Spanish_Extremadura.HO','IberiaV66_Extremadura',
+                         'IberiaV66_Castilla_y_Leon','IberiaV66_LeonExtra')
+
+
+def presets(catalog, *, previous=False):
     eu=european_sources(catalog)
     africa=african_sources()
     mena='Ásia Ocidental e Norte da África'
@@ -238,7 +244,10 @@ def presets(catalog):
     models[cb.DOMINICAN]=cb.dominican_sources(source)
     models[cb.CRIOLLO]=cb.criollo_sources(source)
     available={p['id'] for p in catalog}
-    for sources in models.values():
+    for name,sources in models.items():
+        if not previous and sources[0]['label'] in PENINSULAR_LABELS:
+            mainland=sources[0]['populations']
+            mainland.extend(p for p in PENINSULAR_ADDITIONS if p not in mainland)
         used=[]
         for src in sources:
             if src['label']=='Golfo da Guiné':
@@ -272,6 +281,7 @@ class Panel:
         if {e['id']:(e['subset_of'],e['n']) for e in entries}!=cb.INSULAR_SUBSETS:
             raise ValueError('Composição insular dominicana incompatível.')
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'criollo_counts.json','criollo',cb.CRI_REFS)
+        _load_counts(self.folder,self.z,self.catalog,self.manifest,'iberia_leon.json','iberia_leon',['IberiaV66_LeonExtra'])
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)
@@ -281,6 +291,7 @@ class Panel:
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
         self.manifest['amazon2020_frequency_supplement']=meta
+        self.previous_models = presets(self.catalog,previous=True)
         self.models = presets(self.catalog)
 
     def validate_sources(self, sources):
@@ -867,13 +878,15 @@ def export_result(result, folder,language='pt'):
     (folder/'resultado.json').write_text(json.dumps(dict(result,report_language=language,display_policy=dict(trace_below=TRACE_THRESHOLD,hidden_below=DISPLAY_THRESHOLD,trace_label=translate('Trace',language))),ensure_ascii=False,indent=2),encoding='utf-8')
     (folder/'modelo.json').write_text(json.dumps(dict(version=VERSION,**result['config']),ensure_ascii=False,indent=2))
     frame=pd.DataFrame(report_rows(result),columns=['source','section','report_section','percent','reference_n','populations']);frame['populations']=frame['populations'].map(';'.join)
-    if cb.is_caribbean(result['config']['sources']):
-        frame['source']=frame['source'].map(lambda name:translate(name,language))
+    caribbean=cb.is_caribbean(result['config']['sources'])
+    iberian_labels=PENINSULAR_LABELS+INSULAR_LABELS
+    frame['source']=frame['source'].map(lambda name:translate(name,language)
+                                        if caribbean or name in iberian_labels else name)
     frame['section']=frame['section'].map(lambda section:translate(section,language))
     frame['report_section']=frame['report_section'].map(lambda section:translate(section,language))
     frame.to_csv(folder/'percentuais.csv',index=False,na_rep='')
     recipe=result['config']['sources']
-    if (tc.regional_model(recipe) or cb.is_caribbean(recipe)) and 'similarity' in result:
+    if (tc.regional_model(recipe) or cb.is_caribbean(recipe) or any(s['label'] in INSULAR_LABELS for s in recipe)) and 'similarity' in result:
         table=tc.similarity_table(result,lambda text:translate(text,language))
         pd.DataFrame(table).convert_dtypes().to_csv(folder/'similaridade.csv',index=False,encoding='utf-8-sig')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)

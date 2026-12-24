@@ -27,7 +27,7 @@ def test_recipe_counts_provenance_and_previous_models():
     assert [p.catalog_by_id[k]['n'] for k in CONE_SUL_NATIVE]==[5,5,1]
     assert all(p.catalog_by_id[k]['ploidy']==1 for k in CONE_SUL_NATIVE)
     sizes=lambda xs:sum(p.catalog_by_id[k]['n'] for k in xs['populations'])
-    assert sizes(g[CONE_SUL_IBERIAN_LABEL])==18
+    assert sizes(g[CONE_SUL_IBERIAN_LABEL])==37
     assert sizes(g[CONE_SUL_INSULAR_LABEL])==9
     assert sizes(g['Norte da África'])==10
     assert sizes(g['Judeu Sefardita — MENA & Europa'])==4
@@ -91,7 +91,7 @@ def test_modern_preserves_colonial_and_balances_immigrant_groups():
     assert all(x['label']!='França' for x in s)
     n=lambda src:sum(p.catalog_by_id[k]['n'] for k in src['populations'])
     iberic=sum(n(x) for x in s if x['label'] in (CONE_SUL_IBERIAN_LABEL,CONE_SUL_INSULAR_LABEL))
-    assert iberic==27
+    assert iberic==46
     assert [n(x) for x in immigrant]==[6,4,4,4]
     germany=next(x for x in immigrant if x['label']=='Alemanha & Europa Central')
     assert germany['populations']==['German_Controlled4_GSE73996'] and 'optional_populations' not in germany

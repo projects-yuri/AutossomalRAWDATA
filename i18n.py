@@ -526,8 +526,8 @@ MESSAGES['Algerian']={'pt':'Argelinos','en':'Algerian','es':'Argelinos'}
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_ANCIENT_WARNING, CONE_SUL_NATIVE_LABEL, CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL
 MESSAGES.update({
  CONE_SUL_MODERN: {'en':'Southern Cone — Modern Model (Controlled Immigrants)','es':'Cono Sur — Modelo Moderno (Inmigrantes Controlados)'},
- CONE_SUL_MODERN_NOTE: {'en':'Experimental modern model: retains the Southern Cone colonial panel and adds controlled immigrant sources, with at most six references per group, about one quarter of the 27 Iberian references. No France or Czechia; Germany and Central Europe uses only four German references, with lower SNP coverage. This is a reference sample limit, not a cap on estimated percentages.',
- 'es':'Modelo moderno experimental: conserva el panel colonial del Cono Sur y añade fuentes de inmigración controladas, con hasta seis referencias por grupo, aproximadamente un cuarto de las 27 referencias ibéricas. Sin Francia ni Chequia; Alemania y Europa Central usa solo cuatro referencias alemanas, con menor cobertura de SNP. Es un límite de muestras, no de porcentajes estimados.'},
+ CONE_SUL_MODERN_NOTE: {'en':'Experimental modern model: retains the Southern Cone colonial panel and adds controlled immigrant sources, with at most six references per group. No France or Czechia; Germany and Central Europe uses only four German references, with lower SNP coverage. This is a reference sample limit, not a cap on estimated percentages.',
+ 'es':'Modelo moderno experimental: conserva el panel colonial del Cono Sur y añade fuentes de inmigración controladas, con hasta seis referencias por grupo. Sin Francia ni Chequia; Alemania y Europa Central usa solo cuatro referencias alemanas, con menor cobertura de SNP. Es un límite de muestras, no de porcentajes estimados.'},
  CONE_SUL_COLONIAL: {'en':'Southern Cone — Standard Colonial Model','es':'Cono Sur — Modelo Colonial Estándar'},
  CONE_SUL_NATIVE_LABEL: {'en':'Indigenous Southern Cone','es':'Indígenas del Cono Sur'},
  CONE_SUL_IBERIAN_LABEL: {'en':'Iberian Peninsula — Spain','es':'Península ibérica — España'},
@@ -556,7 +556,7 @@ MESSAGES.update({
 })
 
 # Brazilian island and Indigenous comparisons (1.41).
-BRAZIL_IBERIAN_NOTE = 'Península Ibérica e Insular Ibérico são estimados separadamente. O grupo insular reúne Canárias, Baleares e Menorca. Açores aguarda referências compatíveis.'
+BRAZIL_IBERIAN_NOTE = 'Ibérico Peninsular e Ibérico Insular são estimados separadamente. O grupo insular reúne Canárias, Baleares e Menorca. Açores aguarda referências compatíveis.'
 AMAZON_INDEX_NOTE = 'O índice compara povos agrupados por língua. Tupi-Guarani reúne Asurini do Koatinemo, Araweté, Wajãpi e Zo’é. Macro-Jê usa Kayapó/Xikrin e Karib usa Arara. A afinidade genética não determina língua ou pertencimento a um povo.'
 NATIVE_INDEX_NOTE = 'A comparação por genótipos usa Suruí e Karitiana. Piapoco, da Colômbia, pode entrar apenas no índice. As referências do índice não alteram os percentuais.'
 MESSAGES.update({
@@ -569,8 +569,8 @@ MESSAGES.update({
     'Tupi · Karitiana': {'en':'Tupi · Karitiana','es':'Tupí · Karitiana'},
     'Índice indígena · {v0} SNPs em comum': {'en':'Indigenous index · {v0} shared SNPs','es':'Índice indígena · {v0} SNP comunes'},
     BRAZIL_IBERIAN_NOTE: {
-        'en':'The Iberian Peninsula and Insular Iberian sources are estimated separately. The island group includes the Canary Islands, Balearic Islands and Menorca. Compatible references are still needed for the Azores.',
-        'es':'Península ibérica e Ibérico insular se estiman por separado. El grupo insular reúne Canarias, Baleares y Menorca. Faltan referencias compatibles de las Azores.'},
+        'en':'The Peninsular Iberian and Insular Iberian sources are estimated separately. The island group includes the Canary Islands, Balearic Islands and Menorca. Compatible references are still needed for the Azores.',
+        'es':'Ibérico peninsular e Ibérico insular se estiman por separado. El grupo insular reúne Canarias, Baleares y Menorca. Faltan referencias compatibles de las Azores.'},
     AMAZON_INDEX_NOTE: {
         'en':'This index compares peoples grouped by language. Tupi-Guarani includes Asurini do Koatinemo, Araweté, Wajãpi and Zo’é. Macro-Jê uses Kayapó/Xikrin and Karib uses Arara. Genetic affinity cannot establish language or membership in a people.',
         'es':'El índice compara pueblos agrupados por lengua. Tupí-guaraní reúne Asurini do Koatinemo, Araweté, Wajãpi y Zo’é. Macro-Jê usa Kayapó/Xikrin y Karib usa Arara. La afinidad genética no determina la lengua ni la pertenencia a un pueblo.'},
@@ -683,8 +683,8 @@ MESSAGES.update({
     _cb.MODE_ERROR: {'en':'Marker selection is incompatible with this model.','es':'La selección de marcadores es incompatible con el modelo.'},
     _cb.SNP_COUNTS: {'en':'{v0} transversions + {v1} transitions','es':'{v0} transversiones + {v1} transiciones'},
     _cb.EXPANDED_NOTE: {
-        'en':'Expanded mode keeps transversions and adds transitions with at least 90% coverage in Indigenous Caribbean references. Transitions are more sensitive to ancient DNA damage. Check conservative mode before interpreting small differences.',
-        'es':'El modo ampliado conserva las transversiones y añade transiciones con una cobertura mínima del 90% en las referencias indígenas del Caribe. Las transiciones son más sensibles al daño del ADN antiguo. Compara con el modo conservador antes de interpretar diferencias pequeñas.'},
+        'en':'Expanded mode keeps transversions and adds transitions with at least 90% coverage in Indigenous Caribbean references. Transitions are more sensitive to ancient DNA damage. Interpret small differences with caution.',
+        'es':'El modo ampliado conserva las transversiones y añade transiciones con una cobertura mínima del 90% en las referencias indígenas del Caribe. Las transiciones son más sensibles al daño del ADN antiguo. Interpreta las diferencias pequeñas con cautela.'},
 })
 
 # Dominican preset
@@ -712,8 +712,8 @@ MESSAGES.update({
         'en':'Conservative mode uses transversions only for the five Indigenous Dominican references.',
         'es':'El modo conservador usa solo transversiones en las cinco referencias indígenas dominicanas.'},
     _cb.DOM_EXPANDED: {
-        'en':'Expanded mode keeps transversions and adds only transitions measured in all five Indigenous Dominican references. Compare with conservative mode to assess stability.',
-        'es':'El modo ampliado conserva las transversiones y solo admite transiciones medidas en las cinco referencias indígenas dominicanas. Compara con el modo conservador para evaluar la estabilidad.'},
+        'en':'Expanded mode keeps transversions and adds only transitions measured in all five Indigenous Dominican references. Estimates using ancient references are exploratory.',
+        'es':'El modo ampliado conserva las transversiones y solo admite transiciones medidas en las cinco referencias indígenas dominicanas. Las estimaciones con referencias antiguas son exploratorias.'},
 })
 for _id in _cb.CANARIES:
     _name=_id.removeprefix('Canary2018_').replace('_',' ')
@@ -722,3 +722,23 @@ for _id in _cb.CANARIES:
 
 MESSAGES['Ásia Ocidental e Norte da África']={
     'pt':'Norte da África e Ásia Ocidental','en':'North Africa and West Asia','es':'Norte de África y Asia Occidental'}
+
+# Keep the saved identifiers stable while using one pair of display names.
+for _key in ('Península Ibérica','Península Ibérica — Espanha',_cb.DOM_MAINLAND):
+    MESSAGES[_key]={'pt':'Ibérico Peninsular','en':'Peninsular Iberian','es':'Ibérico peninsular'}
+for _key in ('Insular Ibérico','Ibérico Insular'):
+    MESSAGES[_key]={'pt':'Ibérico Insular','en':'Insular Iberian','es':'Ibérico insular'}
+MESSAGES.update({
+    _cb.CRIOLLO: {'pt':'Dominicano Criollo — Ibéricos recentes','en':'Dominican Criollo — Recent Iberian Ancestry','es':'Dominicano criollo — Ascendencia ibérica reciente'},
+    _cb.COLONIAL: {'pt':'Colonial','en':'Colonial','es':'Colonial'},
+    _cb.MODERN: {'pt':'Moderno — Imigração controlada','en':'Modern — Controlled Immigration','es':'Moderno — Inmigración controlada'},
+    _cb.ISLAND_NOTE: {
+        'en':'In the Canary Islands, n=1 means one person. That island’s rank is exploratory and can change with the reference selected.',
+        'es':'En Canarias, n=1 indica una sola persona. La posición de esa isla es exploratoria y puede cambiar según la referencia elegida.'},
+})
+for _id in _cb.CANARIES:
+    _island=_id.removeprefix('Canary2018_').replace('_',' ')
+    for _suffix in ('',' · n=1'):
+        MESSAGES['Canárias — '+_island+_suffix]={
+            'pt':_island+' (Canárias)'+_suffix,'en':_island+' (Canary Islands)'+_suffix,
+            'es':_island+' (Canarias)'+_suffix}

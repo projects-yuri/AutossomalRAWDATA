@@ -141,9 +141,6 @@ def candidate_groups(panel, sources, j):
     occupied={root(x) for k,other in enumerate(sources) if k!=j for x in other['populations']}
     if s['label']==cb.NORTH_AFRICA and set(s['populations'])=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}:
         return [('Marrocos',['ConeSul_Moroccan4']),('Argélia',['Algerian_Controlled3.HO'])]
-    if set(s['populations'])=={*cb.DOM_BALEARIC,*cb.CRI_CANARIES}:
-        return [('Baleares',[cb.DOM_BALEARIC[0]]),('Menorca',[cb.DOM_BALEARIC[1]]),
-                ('Canárias',list(cb.CRI_CANARIES))]
     if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL,cb.DOM_MAINLAND):
         return [(label,[p]) for p,label in SPAIN_REGIONS
                 if p in panel.index and root(p) not in occupied]
@@ -257,7 +254,12 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
             if held_out:
                 record['excluded_from_comparison']=[excluded]
             records.append(record)
-            if n<MIN_REFERENCE_N:
+            # Only the explicitly selected Canary island cohorts can participate
+            # with one observed person. Equal-depth comparisons and SNP QC still apply.
+            singleton=(dominican_islands and n==1 and len(pops)==1 and pops[0] in cb.CRI_CANARIES)
+            if singleton:
+                record['singleton_island']=True
+            if n<MIN_REFERENCE_N and not singleton:
                 record['reason']='small_reference'
             elif covered.sum()<MIN_COMMON_SNPS:
                 record['reason']='insufficient_coverage'
@@ -267,6 +269,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                     counts.append((count.astype(int),(2*effective_called).astype(int)))
         info=dict(status='single_reference' if len(records)==1 else 'insufficient_support',
                   candidates=records)
+        if any(c.get('singleton_island') for c in records):
+            info['singleton_islands']=True
         if len(records)>1 and len(eligible)>1:
             contributions=[]
             common=np.logical_and.reduce(masks)
@@ -303,4 +307,5 @@ def similarity_items(result, row):
         return []
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
-    return [(c['label'],c['tier']) for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]
+    return [(c['label']+(' · n=1' if c.get('singleton_island') else ''),c['tier'])
+            for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]
