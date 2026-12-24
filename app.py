@@ -319,8 +319,8 @@ def app():
             with profile_col:
                 profiles=['base'] if st.session_state.preset==tc.MODEL else list(pf.PROFILES)
                 if st.session_state.active_profile=='custom':profiles.append('custom')
-                if st.session_state.get('profile_choice')!=st.session_state.active_profile:
-                    st.session_state.profile_choice=st.session_state.active_profile
+                # Resend the active ID even when only its translated label changed.
+                st.session_state.profile_choice = st.session_state.active_profile
                 st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k:t(nomes.PROFILES[k]),
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
