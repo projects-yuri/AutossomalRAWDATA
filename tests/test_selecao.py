@@ -60,3 +60,31 @@ def test_translated_and_stale_widget_events():
     assert at.session_state.preset == cb.DOMINICAN
     assert at.session_state.active_profile == 'base'
     assert not at.session_state.sample_sizes
+
+
+def test_weighting_replayed_across_languages_after_deploy():
+    at = AppTest.from_file(str(ROOT/'app.py'), default_timeout=75).run()
+    key = next(w.key for w in at.selectbox if w.key and w.key.startswith('balance_mode_'))
+    sources = deepcopy(at.session_state.sources)
+    for label, mode in [('By sample size','observed'), ('retired','observed'),
+                        ('Automática','balanced'), ('Proporcional a la muestra','observed'),
+                        ('Automatic','balanced')]:
+        submit(at,key,label)
+        assert at.session_state.weighting == mode
+        assert at.session_state.sources == sources
+    # An already open tab can also carry a stale label from the previous run.
+    at.session_state.weighting = 'Automatic'
+    at.run()
+    assert not at.exception and not at.error and at.session_state.weighting == 'balanced'
+    submit(at,'model_region','Caribbean')
+    submit(at,'preset',translate(cb.CRIOLLO,'es'))
+    submit(at,'profile_choice',translate(nomes.PROFILES['insular'],'en'))
+    saved = deepcopy(at.session_state.sample_sizes)
+    assert saved
+    for prefix in ('balance_source_', 'balance_pop_', 'size_', 'cap_'):
+        stale = next(w.key for w in at.selectbox if w.key and w.key.startswith(prefix))
+        submit(at, stale, 'retired value')
+        assert at.session_state.sample_sizes == saved
+        assert not at.session_state.weight_caps
+    submit(at,'model_region','Brazil')
+    assert at.session_state.sources == sources

@@ -4,6 +4,22 @@ import pandas as pd
 import streamlit as st
 import nomes
 import perfis as pf
+from i18n import selection_id
+
+
+WEIGHT_LABELS = {'balanced': 'Automática', 'observed': 'Proporcional à amostra'}
+
+
+def _weight_id(value):
+    return selection_id(value, WEIGHT_LABELS, WEIGHT_LABELS)
+
+
+def _recover_choice(key, options, default):
+    # A tab left open during a deploy may replay a translated label instead of an ID.
+    state = st.session_state
+    if key in state and state[key] not in options:
+        state[key] = default
+    return key
 
 
 def install_options(profile='base',sizes=None,caps=None,weighting='balanced'):
@@ -25,6 +41,7 @@ def total(panel,s):
 
 def prune(panel):
     state=st.session_state
+    state.weighting = _weight_id(state.get('weighting')) or 'balanced'
     members={k for s in state.sources for k in s['populations']}
     state.sample_sizes={k:n for k,n in state.sample_sizes.items() if k in members}
     keep=set()
@@ -76,13 +93,16 @@ def balance_editor(panel,t):
     epoch=str(state.editor_epoch)+'_'+str(state.plan_epoch)
     st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
     left,right=st.columns(2)
-    modes=['balanced','observed']
-    mode=left.selectbox(t('Distribuição por população'),modes,index=modes.index(state.weighting),
-        format_func=lambda k:t('Automática' if k=='balanced' else 'Proporcional à amostra'),key='balance_mode_'+epoch)
-    state.weighting=mode
+    modes=list(WEIGHT_LABELS)
+    mode_key='balance_mode_'+epoch
+    previous = _weight_id(state.get('weighting')) or 'balanced'
+    _recover_choice(mode_key, modes, _weight_id(state.get(mode_key)) or previous)
+    selected=left.selectbox(t('Distribuição por população'),modes,index=modes.index(previous),
+        format_func=lambda k:t(WEIGHT_LABELS[k]),key=mode_key)
+    mode=state.weighting=_weight_id(selected) or previous
     labels=[t(s['label']) for s in sources]
     index=right.selectbox(t('Fonte para ajustar'),list(range(len(sources))),
-                          format_func=lambda i:labels[i],key='balance_source_'+epoch)
+                          format_func=lambda i:labels[i],key=_recover_choice('balance_source_'+epoch,range(len(sources)),0))
     source=sources[index]
     if not source['populations']:return
     def label(k):
@@ -100,7 +120,8 @@ def balance_editor(panel,t):
     pops=source['populations']
     def member_label(k):
         return label(k)+' · '+k
-    k=st.selectbox(t('População para ajustar'),pops,format_func=member_label,key='balance_pop_'+key)
+    k=st.selectbox(t('População para ajustar'),pops,format_func=member_label,
+                   key=_recover_choice('balance_pop_'+key,pops,pops[0]))
     group=next(g for g in plan if k in g['populations'])
     cap_key=group['populations'][0]
     if len(group['populations'])>1:
@@ -109,7 +130,7 @@ def balance_editor(panel,t):
     available=panel.catalog_by_id[k]['n']
     choices=sorted([*panel.size_options.get(k,{}),available],reverse=True)
     size=left.selectbox(t('Pessoas selecionadas'),choices,index=choices.index(selected_n(panel,k)),
-                        key='size_'+key+'_'+k,disabled=len(choices)==1)
+                        key=_recover_choice('size_'+key+'_'+k,choices,selected_n(panel,k)),disabled=len(choices)==1)
     if size!=selected_n(panel,k):
         if size==available:state.sample_sizes.pop(k,None)
         else:state.sample_sizes[k]=size
@@ -120,7 +141,8 @@ def balance_editor(panel,t):
     values=[0,*range(1,group['selected']+1)]
     cap=right.selectbox(t('Peso no grupo'),values,index=state.weight_caps.get(cap_key,0),
         format_func=lambda n:str(n) if n else t('Automática')+' · '+str(group['automatic']),
-        key='cap_'+key+'_'+cap_key+'_'+str(group['selected'])+'_'+mode)
+        key=_recover_choice('cap_'+key+'_'+cap_key+'_'+str(group['selected'])+'_'+mode,
+                            values,state.weight_caps.get(cap_key,0)))
     if cap!=state.weight_caps.get(cap_key,0):
         if cap:state.weight_caps[cap_key]=cap
         else:state.weight_caps.pop(cap_key,None)
