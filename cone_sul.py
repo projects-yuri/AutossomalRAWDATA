@@ -95,3 +95,23 @@ def _load_counts(folder,z,catalog,manifest,filename,key,required):
     manifest['n_populations']=len(catalog)
     manifest['n_individuals']=sum(p['n'] for p in catalog)
     manifest[key]=doc
+
+
+CONE_EXPANDED_NOTE = ('O Cone Sul inclui transições apenas com chamadas nas dez referências do Chile e da Argentina. '
+                      'O DNA antigo pode apresentar danos. As estimativas são exploratórias.')
+
+
+def complete_southern_pool(sources):
+    rows=[s for s in sources if set(s['populations']).intersection(CONE_SUL_NATIVE)]
+    return (len(rows)==1 and set(rows[0]['populations'])==set(CONE_SUL_NATIVE)
+            and rows[0].get('optional_populations')==[CONE_SUL_NATIVE[-1]])
+
+
+def southern_transitions(panel, ids):
+    """Require all ten core observations. Uruguay remains supplemental."""
+    z=panel.z
+    alleles=np.char.add(z['a1'][ids],z['a2'][ids])
+    ok=np.isin(alleles,('AG','GA','CT','TC'))
+    for k in CONE_SUL_NATIVE[:2]:
+        ok &= z['called'][ids,panel.index[k]]==panel.catalog_by_id[k]['n']
+    return ok

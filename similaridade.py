@@ -81,6 +81,13 @@ LABELS = {
 def iberian_display_name(entry):
     # Preserve original cohort IDs in the audit trail and saved models.
     key=entry['id']
+    if key in ('IberiaV66_Galicia','IberiaV66_Castilla_y_Leon','IberiaV66_Extremadura'):
+        return dict(SPAIN_REGIONS)['Spanish_'+key.removeprefix('IberiaV66_')+'.HO']+' — adicionais'
+    if key in cb.CANARIES:
+        return 'Canárias — '+key.removeprefix('Canary2018_').replace('_',' ')
+    if key in ('Italian_Calabria.HO','Italian_Emilia.HO','Italian_Piedmont.HO','Italian_Campania.HO','Italian_Lombardy.HO','Sicilian.HO'):
+        return {'Italian_Calabria.HO':'Calábria','Italian_Emilia.HO':'Emília','Italian_Piedmont.HO':'Piemonte',
+                'Italian_Campania.HO':'Campânia','Italian_Lombardy.HO':'Lombardia','Sicilian.HO':'Sicília'}[key]
     if key=='IberiaV66_Spanish':
         return 'Espanha — adicionais'
     if key.startswith('Spanish_') or key=='Basque_Spanish.HO':
@@ -149,6 +156,9 @@ def candidate_groups(panel, sources, j):
         if all(p in panel.index and root(p) not in occupied for p in PIAPOCO):
             groups.append(('Piapoco · Colômbia',PIAPOCO.copy()))
         return groups
+    from perfis import ITALY
+    if s['label']==ITALIAN and set(s['populations'])==set(ITALY):
+        return list(zip(('Piemonte','Lombardia','Emília','Campânia','Calábria','Sicília'),[[k] for k in ITALY]))
     if s['label'] == ITALIAN and 'ConeSul_ItalianCampania3' not in s['populations']:
         regions=[(p,label) for p,label in ITALY_REGIONS if p in panel.index and root(p) not in occupied]
         if regions:
@@ -162,7 +172,7 @@ def candidate_groups(panel, sources, j):
                    'Algerian_Controlled3.HO':'Argélia'}.get(p,label)
         if regional:
             label=tc.LOCALITIES.get(p,label)
-        if p in cb.CANARIES and cb.is_dominican(sources):
+        if p in cb.CANARIES:
             label=label.replace('Canárias 2018','Canárias')
         if p.startswith('Semo2019_'):
             label=p.removeprefix('Semo2019_')
@@ -230,7 +240,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         held_out=maghreb and set(s['populations'])=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}
         dominican_islands=cb.is_dominican(sources) and set(s['populations']) in (
             set(cb.INSULAR_SUBSETS),{*cb.DOM_BALEARIC,*cb.CRI_CANARIES},{*cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'})
-        match_depth=cb.is_native(s) or maghreb or dominican_islands or (
+        canary_pool=set(cb.CANARIES).issubset(s['populations'])
+        match_depth=cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
             s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:

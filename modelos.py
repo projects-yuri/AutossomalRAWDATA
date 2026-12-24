@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import caribe as cb
+import perfis as pf
 from ancestralidade import SECTIONS, VERSION, MAX_SOURCES, european_sources
 
 
@@ -57,15 +58,16 @@ def validate_config(panel, payload):
     build=str(payload.get('build','37'))
     if build!='37':
         raise ValueError('Este painel usa apenas build 37.')
-    spacing=float(payload.get('spacing_cm',.02))
+    spacing=float(payload.get('spacing_cm',pf.SPACING))
     generations=float(payload.get('generations',8))
     coverage=float(payload.get('reference_min_coverage',.8))
     if not .005<=spacing<=.1 or not 1<=generations<=30 or not generations.is_integer() or not .5<=coverage<=1:
         raise ValueError('Os parâmetros do modelo estão fora dos limites permitidos.')
-    mode=cb.resolve_mode(clean,payload.get('snp_mode'))
+    mode=pf.resolve_mode(clean,payload.get('snp_mode'))
+    opts=pf.settings(panel,clean,**pf.options_for(payload))
     return dict(version=VERSION,sources=clean,build=build,spacing_cm=spacing,
                 generations=int(generations),reference_min_coverage=coverage,
-                **({'snp_mode':mode} if cb.can_expand(clean) else {}))
+                **opts,**({'snp_mode':mode} if pf.expanded_available(clean) else {}))
 
 
 def config_bytes(config):
@@ -357,7 +359,7 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 def refresh_latam_sources(panel, sources, previous_version=None):
     from copy import copy
-    if previous_version==VERSION or sources in panel.models.values():
+    if previous_version in (VERSION,'1.47.0') or sources in panel.models.values():
         return deepcopy(sources)
     prior=copy(panel)
     prior.models=panel.previous_models

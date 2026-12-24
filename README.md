@@ -4,7 +4,94 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Brasil, Cone Sul e Caribe · v1.47.0
+## Mais SNPs e balanceamento das populações · v1.48.0
+
+O aplicativo mantém 13 modelos regionais. Cada modelo mostra sua finalidade
+em português, inglês ou espanhol. Os identificadores anteriores continuam
+válidos em arquivos JSON e na linha de comando.
+
+| Região | Como escolher |
+|---|---|
+| Brasil | O modelo colonial compara a base ibérica, africana, indígena e judaica. As três opções modernas distinguem imigração ampla, base ibérica ampla com imigração reduzida e inclusão da França. As duas comparações usam grupos imigrantes menores ou reduzem apenas as referências judaicas da base colonial. |
+| Cone Sul | Colonial inclui Chile, Argentina e Uruguai pré-coloniais. Moderno acrescenta referências europeias e asquenazes. |
+| Caribe | Colonial e Moderno abrangem seis grupos indígenas caribenhos. Dominicano e Criollo usam as cinco referências indígenas da atual República Dominicana. |
+| Turquia e Cáucaso | O painel moderno mantém suas localidades e permite balancear os grupos dentro de cada fonte. |
+
+### Perfil de referências
+
+Cada um dos 12 modelos latino-americanos aceita quatro perfis. Com o modelo
+da Turquia e do Cáucaso, há 49 combinações. O perfil padrão usa todas as
+pessoas da seleção original. Os demais permitem comparar hipóteses.
+
+| Perfil | Pessoas selecionadas antes dos filtros por SNP |
+|---|---|
+| Padrão do modelo | Mantém a composição regional da v1.47.0. |
+| Ibérico Peninsular | 51 pessoas de 12 populações peninsulares. Mantém o grupo insular do modelo, com 9, 11 ou 15 pessoas. |
+| Ibérico Insular | 35 insulares e 23 peninsulares. Quatro pessoas de cada uma das sete ilhas canárias entram apenas nos SNPs com cobertura suficiente. Baleares e Menorca fornecem o núcleo obrigatório. |
+| Itália | 23 pessoas de Piemonte, Lombardia, Emília, Campânia, Calábria e Sicília. Cria ou substitui a fonte italiana, sem duplicá-la. |
+
+A escolha do perfil pode mudar consideravelmente a distribuição dos percentuais.
+Escolha com base na pergunta de pesquisa. A comparação entre perfis mede
+sensibilidade e não confirma a origem ou a geração de um antepassado.
+
+### Modelos → Balanceamento
+
+1. Escolha uma fonte e confira as colunas de pessoas disponíveis, pessoas
+   selecionadas, peso automático e peso aplicado.
+2. Para mudar a contagem física, escolha a população e o número de pessoas
+   selecionadas. Há 222 recortes pré-calculados de 82 populações. Onde só há
+   uma contagem disponível, o tamanho fica fixo.
+3. Para mudar a contribuição à frequência de alelos, escolha o peso da
+   população. O valor máximo é o número de pessoas selecionadas. A opção
+   proporcional usa o tamanho selecionado de cada população. A restauração
+   dos pesos mantém os recortes físicos. Carregar modelo restaura a composição
+   original do modelo regional.
+4. Salve o JSON em Configuração avançada para reutilizar os ajustes em outra
+   sessão. A escolha de outro modelo ou perfil carrega uma nova configuração.
+
+O algoritmo agrupa coortes da mesma população quando essa equivalência
+está mapeada. Para cada fonte, a regra automática usa como teto o tamanho
+da menor população, com piso de dois para o teto. Uma pessoa mantém peso um.
+Os tamanhos 9, 4 e 5 recebem pesos 4, 4 e 4. Cada coorte contribui com
+suas contagens de alelos observados multiplicadas pela razão entre o peso e
+o tamanho selecionado da população. Uma chamada ausente contribui zero.
+Amostras pseudo-haploides contam uma vez. As frequências amazônicas
+publicadas continuam como complementos com o peso documentado anteriormente.
+
+As verificações de cobertura e os tamanhos no índice de semelhança usam
+pessoas reais. Os pesos só alteram as frequências dentro de cada fonte.
+O HMM continua estimando livremente as proporções. O ZIP do resultado
+inclui `balanceamento.csv` e os parâmetros completos em `modelo.json`.
+
+### Seleção de SNPs
+
+A base permanece em 28.228 posições autossômicas. O espaçamento padrão
+passou de 0,020 para 0,005 cM nas quatro regiões. O filtro de cobertura
+obrigatória continua em 80%. A tela mostra as contagens compatíveis,
+com cobertura e efetivamente usadas. Um JSON com espaçamento explícito
+mantém o valor escolhido. O número de SNPs varia conforme o RAW.
+
+No Cone Sul, as transversões têm prioridade. Somente o painel completo
+permite adicionar transições com as dez chamadas do Chile e da Argentina.
+O Uruguai continua suplementar. O Caribe preserva o filtro de 90% nas seis
+ilhas e exige as cinco chamadas no grupo dominicano. Para uma comparação
+conservadora, o campo `snp_mode` do modelo JSON aceita `transversions`.
+O DNA antigo está sujeito a danos e SNPs próximos podem estar correlacionados.
+Mais SNPs não equivalem ao mesmo aumento de informação independente.
+
+### Reprodução dos recortes
+
+Execute `python scripts/build_sample_sizes.py CAMINHO/ho_merged_plink CAMINHO/arquivo.janno.txt CAMINHO/canarias2018.zip`.
+A rotina confere os arquivos originais, as contagens de cada grupo e a ordem
+dos alelos. A seleção prioriza a cobertura no painel, com desempate por
+hash estável. O armazenamento contém contagens agregadas. A seleção não
+consulta o RAW analisado. Execute `python -m pytest -q tests` para verificar
+a implementação. Na linha de comando, `--perfil` aceita `base`, `peninsular`,
+`insular` e `italy`. A opção `--modelo-json` permite reproduzir ajustes manuais.
+
+## Histórico de versões
+
+### Brasil, Cone Sul e Caribe · v1.47.0
 
 Os 12 modelos usam **Ibérico Peninsular** e **Ibérico Insular**. Em inglês,
 os títulos são **Peninsular Iberian** e **Insular Iberian**. A seleção
@@ -40,8 +127,6 @@ tabela completa mostra as nove populações. Uma ilha com **n=1** tem
 uma única pessoa. Sua posição é exploratória. O cálculo iguala a quantidade
 de alelos comparados e exige 200 SNPs comuns e 50 SNPs efetivos.
 Maior detalhe geográfico não garante maior precisão.
-
-## Histórico de versões
 
 ### Caríbe · Dominicano - Descendente de Ibéricos Recentes (Criollo) · v1.46.0
 
@@ -465,12 +550,14 @@ As dependências estão em `requirements.txt`, o tema em `.streamlit/config.toml
 
 O modelo pode ser exportado/importado em JSON, incluindo as fontes e os parâmetros. Uma mesma população não pode ser usada em duas fontes. Adicionar/substituir uma população conhecida transfere essa referência entre as fontes, sem fixar percentuais. Fontes removidas redistribuem seus pesos entre as que permanecerem.
 
-## Painel e modelos incluídos
+## Painel de referência
 
-- **213 populações/coortes**, provenientes de **2705 entradas de referência**, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
+- **282 entradas de catálogo**, incluindo coortes de origem e seus recortes alternativos, compiladas a partir do subconjunto HO fornecido e das extensões públicas descritas abaixo.
 - **28.228 marcadores autossômicos antes dos filtros**. O total aproveitado depende do RAW e das fontes escolhidas. Não é o AADR completo.
 - Contagens alélicas e quantidades de genótipos presentes por população, sem IDs amostrais. Os grupos pequenos mantêm seus tamanhos reais. A soma de perfis no catálogo não representa uma deduplicação entre coortes externas.
-- Catálogo completo em `referencias/populacoes.csv`; metadados e hashes em `referencias/manifesto.json`.
+- O aplicativo reúne o catálogo inicial de `referencias/populacoes.csv` e as extensões em `referencias/`.
+
+### Composições históricas anteriores à separação peninsular e insular
 
 | Modelo pronto | Península Ibérica | Fontes francesas, italianas, alemãs/centro-europeias e eslavas/polonesas |
 |---|---|---|
@@ -552,9 +639,9 @@ Limite de 64 MB tanto para o arquivo enviado quanto para o RAW descompactado. Ap
 
 ## Cálculo e limites
 
-O núcleo Python soma as contagens de A1 das populações de cada fonte e estima frequências com meia contagem adicional por alelo. Harmoniza por rsID, cromossomo, posição e fita; descarta chamadas conflitantes e SNPs A/T ou C/G ambíguos. Só as chamadas presentes no painel são retidas em memória durante a harmonização.
+O núcleo Python soma as contagens ponderadas de A1 das populações de cada fonte e estima frequências com meia contagem adicional por alelo. Harmoniza por rsID, cromossomo, posição e fita; descarta chamadas conflitantes e SNPs A/T ou C/G ambíguos. Só as chamadas presentes no painel são retidas em memória durante a harmonização.
 
-Por padrão, exige 80% de cobertura nas referências obrigatórias de cada fonte e espaçamento mínimo de 0,02 cM. Referências explicitamente suplementares entram apenas nos loci em que atingem a mesma cobertura; sua ausência não descarta loci medidos pelo núcleo obrigatório. No modelo América Latina, somente a referência alemã parcial é suplementar à tcheca. As outras fontes conservam o filtro conjunto anterior. Um HMM diploide não faseado ajusta as fontes por máxima verossimilhança, com reinício por cromossomo e retenção `exp(-8 × distância_em_Morgans)`. Dois pontos iniciais são testados; nenhuma proporção pessoal é fixada. O limite inferior numérico dos pesos é `1e-8`. A transição não data a mistura.
+Por padrão, exige 80% de cobertura nas referências obrigatórias de cada fonte e espaçamento mínimo de 0,005 cM. Referências explicitamente suplementares entram apenas nos loci em que atingem a mesma cobertura; sua ausência não descarta loci medidos pelo núcleo obrigatório. Os grupos obrigatórios e suplementares de cada modelo estão identificados no JSON. Um HMM diploide não faseado ajusta as fontes por máxima verossimilhança, com reinício por cromossomo e retenção `exp(-8 × distância_em_Morgans)`. Dois pontos iniciais são testados; nenhuma proporção pessoal é fixada. O limite inferior numérico dos pesos é `1e-8`. A transição não data a mistura.
 
 Os posteriores são integrados pela extensão física coberta com regra trapezoidal, sem extrapolar extremidades e excluindo lacunas de 2 Mb ou mais. Os parâmetros de mistura e o percentual por extensão são registrados separadamente. Falha de convergência é mostrada explicitamente. O JSON inclui filtros, fontes, tamanhos, SNPs, cobertura e diagnósticos.
 

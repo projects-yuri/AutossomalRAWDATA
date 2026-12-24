@@ -1,0 +1,126 @@
+"""Session-local reference choices, independent from the shared panel."""
+from copy import deepcopy
+import pandas as pd
+import streamlit as st
+import nomes
+import perfis as pf
+
+
+def install_options(profile='base',sizes=None,caps=None,weighting='balanced'):
+    state=st.session_state
+    state.active_profile=profile
+    state.sample_sizes=dict(sizes or {})
+    state.weight_caps=dict(caps or {})
+    state.weighting=weighting
+    state.plan_epoch=state.get('plan_epoch',0)+1
+
+
+def selected_n(panel,k):
+    return st.session_state.sample_sizes.get(k,panel.catalog_by_id[k]['n'])
+
+
+def total(panel,s):
+    return sum(selected_n(panel,k) for k in s['populations'])
+
+
+def prune(panel):
+    state=st.session_state
+    members={k for s in state.sources for k in s['populations']}
+    state.sample_sizes={k:n for k,n in state.sample_sizes.items() if k in members}
+    keep=set()
+    for s in state.sources:
+        _,plan=pf.group_plan(panel,s,state.sample_sizes,state.weighting,{})
+        for group in plan:
+            key=group['populations'][0]
+            if state.weight_caps.get(key,0)<=group['selected']:keep.add(key)
+    state.weight_caps={k:n for k,n in state.weight_caps.items() if k in keep}
+
+
+def custom():
+    st.session_state.active_profile='custom'
+
+
+def reset_weights():
+    state=st.session_state
+    state.weight_caps={}
+    state.weighting='balanced'
+    state.plan_epoch+=1
+
+
+def profile_description(panel,t):
+    state=st.session_state
+    profile=state.active_profile
+    if profile=='base':
+        st.caption(t(nomes.WHY[state.preset]))
+    else:
+        st.caption(t(nomes.DETAIL[profile]))
+    if profile!='base' and profile!='custom':
+        st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
+    relevant=(*pf_labels(),pf.ITALIAN_LABEL)
+    summary=[f"{t(s['label'])} · {total(panel,s)}" for s in state.sources if s['label'] in relevant]
+    if summary:
+        st.caption('　|　'.join(summary))
+
+
+def pf_labels():
+    from ancestralidade import INSULAR_LABELS,PENINSULAR_LABELS
+    return (*INSULAR_LABELS,*PENINSULAR_LABELS)
+
+
+def balance_editor(panel,t):
+    state=st.session_state
+    sources=state.sources
+    if not sources:return
+    epoch=str(state.editor_epoch)+'_'+str(state.plan_epoch)
+    st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
+    left,right=st.columns(2)
+    modes=['balanced','observed']
+    mode=left.selectbox(t('Distribuição por população'),modes,index=modes.index(state.weighting),
+        format_func=lambda k:t('Automática' if k=='balanced' else 'Proporcional à amostra'),key='balance_mode_'+epoch)
+    state.weighting=mode
+    labels=[t(s['label']) for s in sources]
+    index=right.selectbox(t('Fonte para ajustar'),list(range(len(sources))),
+                          format_func=lambda i:labels[i],key='balance_source_'+epoch)
+    source=sources[index]
+    if not source['populations']:return
+    def label(k):
+        return t(panel.catalog_by_id[k]['label'])
+    def group_label(g):
+        return label(g['group']) if g['group'] in panel.catalog_by_id else label(g['populations'][0])
+    _,plan=pf.group_plan(panel,source,state.sample_sizes,mode,state.weight_caps)
+    table=[{t('População'):group_label(g),
+            t('Pessoas disponíveis'):sum(panel.catalog_by_id[k]['n'] for k in g['populations']),
+            t('Pessoas selecionadas'):g['selected'],t('Peso automático'):g['automatic'],
+            t('Peso no grupo'):g['weight']} for g in plan]
+    st.dataframe(pd.DataFrame(table),hide_index=True,width='stretch')
+    st.caption(t('Os recortes usam pessoas reais. O peso ajusta a contribuição da população na frequência de alelos. Os percentuais continuam livres.'))
+    key=epoch+'_'+str(index)
+    pops=source['populations']
+    def member_label(k):
+        return label(k)+' · '+k
+    k=st.selectbox(t('População para ajustar'),pops,format_func=member_label,key='balance_pop_'+key)
+    group=next(g for g in plan if k in g['populations'])
+    cap_key=group['populations'][0]
+    if len(group['populations'])>1:
+        st.caption(t('Soma das coortes da mesma população')+' · '+group_label(group))
+    left,right=st.columns(2)
+    available=panel.catalog_by_id[k]['n']
+    choices=sorted([*panel.size_options.get(k,{}),available],reverse=True)
+    size=left.selectbox(t('Pessoas selecionadas'),choices,index=choices.index(selected_n(panel,k)),
+                        key='size_'+key+'_'+k,disabled=len(choices)==1)
+    if size!=selected_n(panel,k):
+        if size==available:state.sample_sizes.pop(k,None)
+        else:state.sample_sizes[k]=size
+        state.weight_caps.pop(cap_key,None)
+        custom()
+        st.rerun()
+    if len(choices)==1:left.caption(t('Esta população só está disponível no tamanho indicado.'))
+    values=[0,*range(1,group['selected']+1)]
+    cap=right.selectbox(t('Peso no grupo'),values,index=state.weight_caps.get(cap_key,0),
+        format_func=lambda n:str(n) if n else t('Automática')+' · '+str(group['automatic']),
+        key='cap_'+key+'_'+cap_key+'_'+str(group['selected'])+'_'+mode)
+    if cap!=state.weight_caps.get(cap_key,0):
+        if cap:state.weight_caps[cap_key]=cap
+        else:state.weight_caps.pop(cap_key,None)
+        st.rerun()
+    st.button(t('Restaurar balanceamento'),on_click=reset_weights,key='balance_restore')

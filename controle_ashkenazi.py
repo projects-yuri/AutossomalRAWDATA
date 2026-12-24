@@ -1,4 +1,5 @@
 """Ashkenazi reference controls, with no coefficient caps or selected outcomes."""
+import perfis as pf
 from copy import copy, deepcopy
 from pathlib import Path
 import hashlib, io
@@ -38,7 +39,7 @@ def compare_ashkenazi(panel, raw, config, filename='raw.txt', progress=None, mar
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
-        _,coverage,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
+        _,coverage,_=pf.analysis_panel(panel,sources,**pf.options_for(config,sources)).frequencies(sources,coverage=config['reference_min_coverage'])
         common&=(coverage[ids]>=config['reference_min_coverage']).all(1)
     if marker_ids is not None:
         common&=np.isin(ids,marker_ids)

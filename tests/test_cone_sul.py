@@ -68,10 +68,10 @@ def test_hmm_and_report_cap():
 def test_streamlit_model_selection():
     from streamlit.testing.v1 import AppTest
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=45).run()
-    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul','Turquia e Cáucaso','Caríbe']
+    assert at.selectbox(key='model_region').options==['Brasil','Cone Sul','Turquia e Cáucaso','Caribe']
     assert len(at.selectbox(key='preset').options)==6
     at.selectbox(key='model_region').select('Cone Sul').run()
-    assert at.selectbox(key='preset').options==[CONE_SUL_COLONIAL,CONE_SUL_MODERN]
+    assert at.selectbox(key='preset').options==[translate(k) for k in (CONE_SUL_COLONIAL,CONE_SUL_MODERN)]
     assert not at.exception
     p=Panel(ROOT/'referencias')
     assert at.session_state.sources==p.models[CONE_SUL_COLONIAL]
@@ -110,7 +110,11 @@ def test_modern_analysis_and_interface():
     out=analyze(p,simulated_raw(p),s)
     assert abs(sum(r['percent'] for r in out['rows'])-100)<1e-6
     assert len(out['rows'])==15
-    assert 200<=out['qc']['n_snps']<2000
+    assert out['qc']['n_snps']==3462
+    assert out['qc']['transitions']>0 and out['qc']['min_transition_native_coverage']==1
+    strict=analyze(p,simulated_raw(p),s,snp_mode='transversions')
+    assert strict['qc']['analyzed_loci_sha256']==out['qc']['transversion_loci_sha256']
+    assert out['qc']['n_snps']>strict['qc']['n_snps']
     assert out['qc']['n_chromosomes']==22
     assert {c['label'] for c in out['similarity']['sources']['Península Itálica & Mediterrâneo']['candidates']}=={'Lombardia','Campânia'}
     assert all(len(similarity_items(out,row))<=3 for row in out['rows'])

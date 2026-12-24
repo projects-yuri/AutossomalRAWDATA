@@ -8,6 +8,9 @@ import streamlit as st
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 import turquia_caucaso as tc
 import caribe as cb
+import perfis as pf
+import editor
+import nomes
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, CONE_SUL_NOTE, CONE_SUL_NATIVE_LABEL, MODERN_IMMIGRANT_POOLS
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from ancestralidade import NATIVE_AMERICAN_POPULATIONS, MAX_SOURCES
@@ -33,13 +36,21 @@ def replace_sources(sources):
     st.session_state.sources = deepcopy(sources)
     st.session_state.editor_epoch += 1
 
-def load_preset(panel):
+def load_preset(panel,profile='base'):
     st.session_state.pop('imported_snp_mode',None)
-    replace_sources(panel.models[st.session_state.preset])
+    recipe,sizes=pf.profile_sources(panel,st.session_state.preset,profile)
+    replace_sources(recipe)
+    editor.install_options(profile,sizes)
+    st.session_state.profile_choice=profile
     # Selecting a preset applies it immediately and removes obsolete reports.
     st.session_state.result = None
     st.session_state.downloads = None
     st.session_state.result_fingerprint = None
+
+def select_profile(panel):
+    profile=st.session_state.profile_choice
+    if profile!='custom':load_preset(panel,profile)
+
 
 def preset_region(preset):
     if preset in cb.PRESETS:
@@ -56,9 +67,11 @@ def select_region(panel):
     load_preset(panel)
 
 def initialize(panel):
+    if 'sample_sizes' not in st.session_state:
+        editor.install_options()
     if 'sources' not in st.session_state:
         st.session_state.sources = deepcopy(next(iter(panel.models.values())))
-    for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, european_comparison=None, european_comparison_fingerprint=None, ashkenazi_control=None, ashkenazi_control_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=0.02, generations=8, coverage=0.8, build='37').items():
+    for key, value in dict(editor_epoch=0, upload_epoch=0, result=None, downloads=None, result_fingerprint=None, european_comparison=None, european_comparison_fingerprint=None, ashkenazi_control=None, ashkenazi_control_fingerprint=None, demo_raw=None, input_mode='Meu RAW', sample_name='Minha análise', spacing_cm=pf.SPACING, generations=8, coverage=0.8, build='37').items():
         if key not in st.session_state:
             st.session_state[key] = value
     retired=st.session_state.get('preset',BRAZIL_NO_RECENT)
@@ -102,7 +115,7 @@ def load_demo(panel):
     st.session_state.sample_name = 'Demonstração simulada'
     st.session_state.preset = BRAZIL_NO_RECENT
     st.session_state.model_region = 'Brasil'
-    replace_sources(panel.models[BRAZIL_NO_RECENT])
+    load_preset(panel)
 
 def clear_session():
     for key in list(st.session_state):
@@ -253,19 +266,26 @@ def app():
             st.info(t('Haplogrupos aceitam builds 37 e 38. O cálculo autossômico requer build 37.'))
         with st.container(border=True, key='ya_setup'):
             st.subheader(t('Modelo de análise'))
-            name_col, col_model, col_load = st.columns([1.1, 2.1, .9], vertical_alignment='bottom')
+            region_col,model_col=st.columns([1,2])
+            with region_col:
+                st.selectbox(t('Regiões / Países'),['Brasil','Cone Sul',tc.REGION,cb.REGION],
+                    key='model_region',format_func=t,on_change=select_region,args=(panel,))
+            with model_col:
+                st.selectbox(t('Modelo pronto'),regional_models(panel,st.session_state.model_region),
+                    key='preset',format_func=t,on_change=load_preset,args=(panel,))
+            name_col,profile_col,load_col=st.columns([1.1,1.6,.85],vertical_alignment='bottom')
             with name_col:
-                st.text_input(t('Nome no relatório'), max_chars=100, key='sample_name')
-            with col_model:
-                st.selectbox(t('Regiões / Países'), ['Brasil','Cone Sul',tc.REGION,cb.REGION], key='model_region', format_func=t,
-                    on_change=select_region,args=(panel,))
-                st.selectbox(t('Modelo pronto'), regional_models(panel,st.session_state.model_region), key='preset', format_func=t,
-                    on_change=load_preset,args=(panel,))
-            with col_load:
-                if st.button(t('Carregar modelo'), width='stretch'):
-                    load_preset(panel)
-                    st.rerun()
-            st.caption(t('A seleção aplica o modelo imediatamente. Use a aba Modelos para editar as fontes; Carregar modelo restaura o padrão.'))
+                st.text_input(t('Nome no relatório'),max_chars=100,key='sample_name')
+            with profile_col:
+                profiles=['base'] if st.session_state.preset==tc.MODEL else list(pf.PROFILES)
+                if st.session_state.active_profile=='custom':profiles.append('custom')
+                if st.session_state.get('profile_choice')!=st.session_state.active_profile:
+                    st.session_state.profile_choice=st.session_state.active_profile
+                st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k:t(nomes.PROFILES[k]),
+                    key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
+            with load_col:
+                st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,))
+            editor.profile_description(panel,t)
         with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38'), expanded=lineage_only or st.session_state.build=='38'):
             st.caption(t('Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.'))
             lineage_key=(VERSION,hashlib.sha256(raw).hexdigest(),st.session_state.build,is_demo) if raw is not None else None
@@ -289,13 +309,14 @@ def app():
         with model_tab:
             with st.container(border=True, key='ya_sources'):
                 st.subheader(t('Personalizar modelo'))
-                sources_tab, advanced_tab = st.tabs([t('Fontes do modelo'), t('Configuração avançada')])
+                sources_tab, balance_tab, advanced_tab = st.tabs([t('Fontes do modelo'), t('Balanceamento'), t('Configuração avançada')])
                 with sources_tab:
                     epoch = f'{st.session_state.editor_epoch}_{lang}'
                     sources = st.session_state.sources
+                    before_edit=deepcopy(sources)
                     source_cols = st.columns(2)
                     for i, s in enumerate(sources):
-                        total = sum((panel.catalog_by_id[p]['n'] for p in s['populations']))
+                        total = editor.total(panel,s)
                         with source_cols[i % 2], st.expander(t('{v0} · {v1} · {v2} referências', v0=f'{i + 1:02d}', v1=f"{t(s['label'])}", v2=f'{total}')):
                             c1, c2 = st.columns([3, 2])
                             edited_label = c1.text_input(t('Nome da fonte'), value=t(s['label']), max_chars=100, key=f'e{epoch}_s{i}_label')
@@ -303,10 +324,13 @@ def app():
                                 s['label'] = edited_label
                             s['section'] = c2.selectbox(t('Categoria do relatório'), list(SECTIONS), index=list(SECTIONS).index(s['section']), key=f'e{epoch}_s{i}_section', format_func=t)
                             previous_populations = s['populations'].copy()
-                            s['populations'] = st.multiselect(t('Populações desta fonte'), options=[p['id'] for p in panel.catalog], default=s['populations'], key=f'e{epoch}_s{i}_pops', format_func=lambda p: f"{t(panel.catalog_by_id[p]['label'])} · n={panel.catalog_by_id[p]['n']} [{t(panel.catalog_by_id[p]['region'])}]", help=t('Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.'))
+                            s['populations'] = st.multiselect(t('Populações desta fonte'), options=[p['id'] for p in panel.catalog], default=s['populations'], key=f'e{epoch}_s{i}_pops', format_func=lambda p: f"{t(panel.catalog_by_id[p]['label'])} · n={editor.selected_n(panel,p)} [{t(panel.catalog_by_id[p]['region'])}]", help=t('Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.'))
                             if s['populations'] != previous_populations:
-                                s.pop('optional_populations',None)
-                            st.caption(t('{v0} populações · {v1} referências', v0=f"{len(s['populations'])}", v1=f"{sum((panel.catalog_by_id[p]['n'] for p in s['populations']))}"))
+                                # Retain the coverage policy for optional cohorts that are still present.
+                                optional=[k for k in s.get('optional_populations',[]) if k in s['populations']]
+                                if optional and len(optional)<len(s['populations']):s['optional_populations']=optional
+                                else:s.pop('optional_populations',None)
+                            st.caption(t('{v0} populações · {v1} referências', v0=f"{len(s['populations'])}", v1=f"{editor.total(panel,s)}"))
                             if s['section']=='Indígena americano' and s['populations'] and set(s['populations'])<=set(NATIVE_AMERICAN_POPULATIONS):
                                 choices=st.multiselect(t('Frequências publicadas (complementares)'), list(panel.published_catalog),
                                     default=s.get('frequency_supplements',[]), key=f'e{epoch}_s{i}_amazon',
@@ -316,11 +340,20 @@ def app():
                                 else:s.pop('frequency_supplements',None)
                             else:s.pop('frequency_supplements',None)
                             if st.button(t('Remover fonte'), key=f'e{epoch}_s{i}_remove'):
+                                editor.custom()
                                 replace_sources(sources[:i] + sources[i + 1:])
                                 st.rerun()
                     if st.button(t('＋ Adicionar fonte'), disabled=len(sources) >= MAX_SOURCES):
+                        editor.custom()
                         replace_sources(sources + [dict(label=f'Nova fonte {len(sources) + 1}', section='Outras referências', populations=[])])
                         st.rerun()
+                if sources!=before_edit:
+                    editor.custom()
+                    editor.prune(panel)
+                    st.rerun()
+                editor.prune(panel)
+                with balance_tab:
+                    editor.balance_editor(panel,t)
                 with advanced_tab:
                     with st.expander(t('Escolher uma população conhecida · opcional')):
                         st.write(t('Se você conhece uma origem familiar, pode escolher uma referência correspondente. Isso muda as fontes da comparação, sem fixar percentuais.'))
@@ -333,6 +366,7 @@ def app():
                         if apply_known:
                             try:
                                 sources = configure_population(panel, st.session_state.sources, pop, 'replace' if action == 'Substituir uma fonte' else 'add', target)
+                                editor.custom()
                                 replace_sources(sources)
                                 st.rerun()
                             except ValueError as e:
@@ -347,10 +381,13 @@ def app():
                                 config = validate_config(panel, json.loads(imported.getvalue()))
                                 replace_sources(config['sources'])
                                 st.session_state.imported_snp_mode=config.get('snp_mode',cb.EXPANDED)
-                                for name,recipe in panel.models.items():
-                                    if recipe==config['sources']:
-                                        st.session_state.pending_preset=name
-                                        break
+                                match,profile=pf.match_profile(panel,config['sources'],config['sample_sizes'])
+                                editor.install_options(profile,config['sample_sizes'],config['weight_caps'],config['weighting'])
+                                if match:st.session_state.pending_preset=match
+                                elif tc.regional_model(config['sources']):st.session_state.pending_preset=tc.MODEL
+                                elif cb.is_caribbean(config['sources']):st.session_state.pending_preset=cb.DOMINICAN if cb.is_dominican(config['sources']) else cb.COLONIAL
+                                elif any(s['label']==CONE_SUL_NATIVE_LABEL for s in config['sources']):st.session_state.pending_preset=CONE_SUL_COLONIAL
+                                else:st.session_state.pending_preset=BRAZIL_NO_RECENT
                                 st.session_state.pending_build = '37'
                                 for src, dest in [('build', 'build'), ('spacing_cm', 'spacing_cm'), ('generations', 'generations'), ('reference_min_coverage', 'coverage')]:
                                     if src != 'build':
@@ -365,13 +402,15 @@ def app():
                         c2.number_input(t('Transição do HMM'), min_value=1, max_value=30, step=1, key='generations')
                         c3.number_input(t('Cobertura mínima'), min_value=0.5, max_value=1.0, step=0.05, key='coverage')
                 with st.expander(t('Sobre o modelo selecionado')):
-                    if st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,BRAZIL_NATIVE_JEWISH_CONTROLLED):
+                    if st.session_state.active_profile=='base' and st.session_state.preset in (BRAZIL_NO_RECENT,BRAZIL_RECENT,BRAZIL_CONTROLLED,BRAZIL_OUTLIERS,BRAZIL_RESTRICTED,BRAZIL_NATIVE_JEWISH_CONTROLLED):
                         st.info(t(LATAM_REFERENCE_NOTE))
                         st.caption(t(BRAZIL_IBERIAN_NOTE))
                     if any(s['label']=='Alemanha & Europa Central' for s in st.session_state.sources) and not any(
                             s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
                         st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
-                    if st.session_state.preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN):
+                    if st.session_state.active_profile!='base':
+                        st.info(t(nomes.DETAIL[st.session_state.active_profile]))
+                    elif st.session_state.preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN):
                         if st.session_state.preset==CONE_SUL_MODERN:
                             st.info(t(CONE_SUL_MODERN_NOTE))
                         st.info(t(CONE_SUL_NOTE))
@@ -384,7 +423,9 @@ def app():
                     else:
                         st.caption(t(JEWISH_PROXY_NOTE))
         config = dict(version=VERSION, sources=deepcopy(sources), build=st.session_state.build, spacing_cm=st.session_state.spacing_cm, generations=st.session_state.generations, reference_min_coverage=st.session_state.coverage)
-        if cb.can_expand(config['sources']):
+        config.update(profile=st.session_state.active_profile,weighting=st.session_state.weighting,
+                      sample_sizes=dict(st.session_state.sample_sizes),weight_caps=dict(st.session_state.weight_caps))
+        if pf.expanded_available(config['sources']):
             config['snp_mode']=st.session_state.get('imported_snp_mode',cb.EXPANDED)
         config_error = None
         try:
@@ -443,14 +484,18 @@ def app():
             c1.download_button(t('Baixar imagem PNG'), downloads['ancestralidade.png'], 'ancestralidade.png', 'image/png', width='stretch')
             c2.download_button(t('Baixar relatório HTML'), downloads['relatorio.html'], 'relatorio.html', 'text/html', width='stretch')
             c3.download_button(t('Baixar todos os arquivos'), downloads['analise.zip'], 'ancestralidade_resultados.zip', 'application/zip', width='stretch')
-            italian_active=any(set(s['populations']) & {'Tuscany_TSI.DG','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO','Italian_North_Additional.DG'}
+            italian_active=any(s['label']==pf.ITALIAN_LABEL or set(s['populations']) & {'Tuscany_TSI.DG','Italian_North.HO','Italian_Calabria.HO','Sicilian.HO','Italian_North_Additional.DG'}
                 for s in result['config']['sources'])
             is_tc = tc.regional_model(result['config']['sources'])
             is_caribe = cb.is_caribbean(result['config']['sources'])
+            quality=result['qc']
+            markers=st.columns(3)
+            for col,label,k in zip(markers,('SNPs compatíveis','Com cobertura','SNPs usados'),('harmonized','after_core_coverage','n_snps')):
+                col.metric(t(label),format(quality[k],',').replace(',','.' if lang!='en' else ','))
+            st.caption(t('Estes SNPs passam pelos filtros de alelos, cobertura, DNA antigo e espaçamento.'))
             if is_caribe:
-                quality=result['qc']
                 is_dom=cb.is_dominican(result['config']['sources'])
-                if is_dom and 'canary_snps' in quality:
+                if 'canary_snps' in quality:
                     st.write(t(cb.CANARY_COVERAGE,v0=quality['canary_snps'],v1=quality['n_snps']))
                 st.caption(t(cb.DOM_INDEX if is_dom else cb.INDEX_NOTE))
             elif is_tc:
@@ -465,7 +510,9 @@ def app():
                         show_lineage_details(result.get('haplogroups',{}),t)
                     with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                         st.caption(t(DISPLAY_NOTE))
-                        if any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
+                        if result['config'].get('profile','base')!='base':
+                            st.caption(t(nomes.DETAIL[result['config']['profile']]))
+                        elif any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
                             if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
                                 st.caption(t(CONE_SUL_MODERN_NOTE))
                             st.caption(t(CONE_SUL_NOTE))
@@ -596,6 +643,8 @@ def app():
                                 if ASH_OMISSION_POPULATION in panel.index:
                                     alternative=deepcopy(result['config'])
                                     next(s for s in alternative['sources'] if s['label']=='Judeu Ashkenazi')['populations']=[ASH_OMISSION_POPULATION]
+                                    alternative.update(pf.options_for(alternative,alternative['sources']))
+                                    alternative['profile']='custom'
                                     alternative['version']=VERSION
                                     st.caption(t('A omissão é experimental: a referência retirada não apresentou falha de qualidade estabelecida. O resultado muda com as demais fontes; nenhum percentual é garantido.'))
                                     st.download_button(t('Baixar modelo experimental — Ashkenazi 7'),config_bytes(validate_config(panel,alternative)),
@@ -642,6 +691,8 @@ def app():
                             if european_eligible:
                                 alternative = deepcopy(result['config'])
                                 alternative['sources'] = conservative_european_sources(alternative['sources'])
+                                alternative.update(pf.options_for(alternative,alternative['sources']))
+                                alternative['profile']='custom'
                                 st.caption(t('O modelo para download mantém alemães e eslavos ampliados e restaura as sete referências italianas anteriores. Toscana e Emília ficam nos controles de sensibilidade.'))
                                 st.download_button(t('Baixar modelo de revisão europeia'), config_bytes(validate_config(panel, alternative)),
                                     'modelo_revisao_europeia.json', 'application/json')
@@ -711,10 +762,9 @@ def app():
             st.write(t('O aplicativo compara os alelos do RAW com frequências das populações selecionadas e ajusta um HMM diploide por máxima verossimilhança. As proporções são resumidas pela extensão física coberta pelos SNPs aproveitados.'))
             st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
             st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
-            if st.session_state.preset in cb.PRESETS:
-                st.write(t(cb.model_note(st.session_state.sources)))
-            else:
-                st.write(t(tc.NOTE if st.session_state.preset==tc.MODEL else JEWISH_PROXY_NOTE))
+            st.write(t(nomes.WHY[st.session_state.preset] if st.session_state.active_profile=='base'
+                       else nomes.DETAIL[st.session_state.active_profile]))
+            st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
             st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
             st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))
 if __name__ == '__main__':

@@ -5,6 +5,7 @@ Emilia describe a central/north-central Italian alternative, not all Italians.
 All broad comparisons share exactly the same loci. The German-supported pair
 is a separate experiment, because requiring German calls changes the loci.
 """
+import perfis as pf
 from copy import deepcopy
 import hashlib
 
@@ -85,7 +86,7 @@ def _compare(panel, raw, config, filename, variants, marker_ids, progress=None):
         result = analyze(panel, raw, sources, filename=filename,
                          build=config['build'], spacing_cm=config['spacing_cm'],
                          generations=config['generations'],
-                         coverage=config['reference_min_coverage'], marker_ids=marker_ids)
+                         coverage=config['reference_min_coverage'], marker_ids=marker_ids,**pf.options_for(config,sources))
         values = {r['source']: r['percent'] for r in result['rows']}
         rows.append(dict(variant=title, german=values.get(GERMAN_LABEL),
                          italian=values.get(ITALIAN_LABEL), slavic=values.get(SLAVIC_LABEL),
@@ -107,7 +108,7 @@ def compare_european(panel, raw, config, filename='raw.txt', progress=None):
     threshold = config['reference_min_coverage']
     common = np.ones(len(ids), dtype=bool)
     for _, sources in variants:
-        _, coverage, _ = panel.frequencies(sources, coverage=threshold)
+        _, coverage, _ = pf.analysis_panel(panel,sources,**pf.options_for(config,sources)).frequencies(sources, coverage=threshold)
         common &= (coverage[ids] >= threshold).all(1)
     common_ids = ids[common]
     broad = _compare(panel, raw, config, filename, variants, common_ids, progress)

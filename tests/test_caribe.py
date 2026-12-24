@@ -141,7 +141,7 @@ def test_caribbean_selector():
     assert at.session_state.result is None and at.session_state.sources==P.models[CONE_SUL_COLONIAL]
 
 
-@pytest.mark.parametrize('name,total,anchors',[(cb.COLONIAL,7735,1612),(cb.MODERN,2832,560)])
+@pytest.mark.parametrize('name,total,anchors',[(cb.COLONIAL,8228,1640),(cb.MODERN,2916,567)])
 def test_caribbean_expansion(name,total,anchors):
     recipe=P.models[name]
     raw=synthetic(recipe,56,north=.15)
@@ -264,12 +264,12 @@ def test_dominican_export_and_model_selector(tmp_path):
     result=at.session_state.result
     strict=analyze(P,raw,recipe,snp_mode=cb.STRICT)
     assert result['qc']['transversion_loci_sha256']==strict['qc']['analyzed_loci_sha256']
-    assert result['qc']['n_snps']==9786 and strict['qc']['n_snps']==2029
+    assert result['qc']['n_snps']==10611 and strict['qc']['n_snps']==2068
     assert result['qc']['n_chromosomes']==22
-    assert result['qc']['canary_snps']==1873 and strict['qc']['canary_snps']==432
+    assert result['qc']['canary_snps']==2020 and strict['qc']['canary_snps']==439
     assert result['qc']['sephardic_control']['source']==cb.JEWISH_LABEL
     assert sum(r['percent'] for r in result['rows'])==pytest.approx(100)
-    assert result['qc']['reference_metrics'][1]['populations'][2]['covered_snps']==1873
+    assert result['qc']['reference_metrics'][1]['populations'][2]['covered_snps']==2020
     sim=result['similarity']['sources']
     assert sim[cb.DOM_NATIVE]['status']==sim[cb.JEWISH_LABEL]['status']=='single_reference'
     assert sim[cb.NORTH_AFRICA]['status']=='ranked'

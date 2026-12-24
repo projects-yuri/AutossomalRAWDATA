@@ -1,4 +1,5 @@
 """Session-local Bantu reference sensitivity on identical RAW loci, without targets."""
+import perfis as pf
 from copy import deepcopy
 import hashlib
 import numpy as np
@@ -28,7 +29,7 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
-        _,coverage,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
+        _,coverage,_=pf.analysis_panel(panel,sources,**pf.options_for(config,sources)).frequencies(sources,coverage=config['reference_min_coverage'])
         common &= (coverage[ids] >= config['reference_min_coverage']).all(1)
     common_ids=ids[common]
     if len(common_ids)<200:
@@ -40,7 +41,7 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
             progress(label)
         r=analyze(panel,raw,sources,filename=filename,build=config['build'],
             spacing_cm=config['spacing_cm'],generations=config['generations'],
-            coverage=config['reference_min_coverage'],marker_ids=common_ids)
+            coverage=config['reference_min_coverage'],marker_ids=common_ids,**pf.options_for(config,sources))
         values={row['source']:row['percent'] for row in r['rows']}
         west=values['Bantos Ocidentais']; east=values['Bantos Orientais']
         rows.append(dict(variant=label,western_bantu=west,eastern_bantu=east,
@@ -87,7 +88,7 @@ def compare_jewish(panel, raw, config, filename='raw.txt', progress=None):
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
-        _,coverage,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
+        _,coverage,_=pf.analysis_panel(panel,sources,**pf.options_for(config,sources)).frequencies(sources,coverage=config['reference_min_coverage'])
         common &= (coverage[ids]>=config['reference_min_coverage']).all(1)
     common_ids=ids[common]
     if len(common_ids)<200:
@@ -97,7 +98,7 @@ def compare_jewish(panel, raw, config, filename='raw.txt', progress=None):
         if progress:progress(label)
         result=analyze(panel,raw,sources,filename=filename,build=config['build'],
             spacing_cm=config['spacing_cm'],generations=config['generations'],
-            coverage=config['reference_min_coverage'],marker_ids=common_ids)
+            coverage=config['reference_min_coverage'],marker_ids=common_ids,**pf.options_for(config,sources))
         values={r['source']:r['percent'] for r in result['rows']}
         a=values.get('Judeu Ashkenazi');s=values['Judeu Sefardita — MENA & Europa']
         rows.append(dict(variant=label,ashkenazi=a,sephardic_mizrahi=s,jewish_total=(a or 0)+s,snps=result['qc']['n_snps'],
@@ -161,7 +162,7 @@ def compare_senegambia(panel, raw, config, filename='raw.txt'):
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
-        _,cov,_=panel.frequencies(sources,coverage=config['reference_min_coverage'])
+        _,cov,_=pf.analysis_panel(panel,sources,**pf.options_for(config,sources)).frequencies(sources,coverage=config['reference_min_coverage'])
         common&=(cov[ids]>=config['reference_min_coverage']).all(1)
     common_ids=ids[common]
     if len(common_ids)<200:raise ValueError('Poucos SNPs comuns para comparar Senegâmbia.')
@@ -169,7 +170,7 @@ def compare_senegambia(panel, raw, config, filename='raw.txt'):
     for label,sources in variants:
         result=analyze(panel,raw,sources,filename=filename,build=config['build'],
             spacing_cm=config['spacing_cm'],generations=config['generations'],
-            coverage=config['reference_min_coverage'],marker_ids=common_ids)
+            coverage=config['reference_min_coverage'],marker_ids=common_ids,**pf.options_for(config,sources))
         values={r['source']:r['percent'] for r in result['rows']}
         rows.append(dict(variant=label,senegambia=values.get(SENEGAMBIA_LABEL),
             gulf_of_guinea=values.get('Golfo da Guiné',0),western_bantu=values.get('Bantos Ocidentais',0),

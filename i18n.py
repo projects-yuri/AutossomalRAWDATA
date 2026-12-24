@@ -742,3 +742,6 @@ for _id in _cb.CANARIES:
         MESSAGES['Canárias — '+_island+_suffix]={
             'pt':_island+' (Canárias)'+_suffix,'en':_island+' (Canary Islands)'+_suffix,
             'es':_island+' (Canarias)'+_suffix}
+
+from nomes import TEXT as _model_names
+MESSAGES.update(_model_names)

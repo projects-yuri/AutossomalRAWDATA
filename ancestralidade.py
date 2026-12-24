@@ -23,7 +23,10 @@ from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequenci
 import turquia_caucaso as tc
 import caribe as cb
 
-VERSION = '1.47.0'
+import perfis as pf
+from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
+
+VERSION = '1.48.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -260,7 +263,7 @@ def presets(catalog, *, previous=False):
 
 
 class Panel:
-    def __init__(self, folder):
+    def __init__(self, folder, *, load_subsets=True):
         self.folder = Path(folder)
         self.catalog = json.loads((self.folder/'populacoes.json').read_text())
         self.manifest = json.loads((self.folder/'manifesto.json').read_text())
@@ -291,6 +294,7 @@ class Panel:
         self.catalog_by_id = {p['id']:p for p in self.catalog}
         self.published_frequencies,self.published_catalog,meta=load_amazon_frequencies(self.folder,self.z,self.manifest['panel_sha256'])
         self.manifest['amazon2020_frequency_supplement']=meta
+        self.size_options = pf.load_sizes(self.folder,self.manifest) if load_subsets else {}
         self.previous_models = presets(self.catalog,previous=True)
         self.models = presets(self.catalog)
 
@@ -359,6 +363,9 @@ class Panel:
             # PLINK stores ancient pseudo-haploid calls as doubled homozygous
             # dosages; count one observed allele per person, not two.
             weight=np.array([self.catalog_by_id[x].get('ploidy',2)/2 for x in s['populations']])
+            opts=getattr(self,'reference_options',{})
+            factors,plan=pf.group_plan(self,s,{},opts.get('weighting','observed'),opts.get('weight_caps',{}))
+            weight=weight*factors
             a = np.where(use,counts,0).dot(weight)
             n = np.where(use,called,0).dot(weight)
             total = sum(self.catalog_by_id[x]['n'] for x in s['populations'])
@@ -370,7 +377,7 @@ class Panel:
             manifest.append(dict(**s,n=total,population_details=[self.catalog_by_id[x] for x in s['populations']],
                 coverage_populations=[x for x in s['populations'] if x not in s.get('optional_populations',[])],
                 frequency_estimator='observed individual counts; (A1 + 0.5) / (2 * called + 1)'))
-            if (weight!=1).any():
+            if any(self.catalog_by_id[x].get('ploidy')==1 for x in s['populations']):
                 manifest[-1]['frequency_estimator']='Observed alleles; pseudo-haploid calls count once; (A1 + 0.5) / (alleles + 1)'
             if supplements:
                 manifest[-1].update(
@@ -378,6 +385,11 @@ class Panel:
                     published_frequency_participants=sum(self.published_catalog[x]['n'] for x in supplements),
                     frequency_estimator='Observed counts plus optional published AF; 2 effective allele-weight units per measured cohort, not observed counts',
                     effective_allele_weight_per_cohort=EFFECTIVE_ALLELE_WEIGHT)
+            manifest[-1]['balance_groups']=plan
+            if (factors!=1).any():
+                manifest[-1]['frequency_estimator']=(
+                    'Within-population weight / selected N applied to observed allele counts, '
+                    'one allele for pseudo-haploid calls. Published AF supplements retain their declared weight.')
         return np.stack(p,1),np.stack(cov,1),manifest
 
     def reference_metrics(self, sources, ids, coverage=.8):
@@ -593,7 +605,8 @@ def emissions(P,g):
             np.where(g[:,None,None]==0,(1-a)*(1-b),a*(1-b)+(1-a)*b)),dtype=np.float64)
 
 def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', build='37',
-            spacing_cm=0.02, generations=8, coverage=0.8, progress=None, marker_ids=None, snp_mode=None):
+            spacing_cm=pf.SPACING, generations=8, coverage=0.8, progress=None, marker_ids=None, snp_mode=None,
+            sample_sizes=None,weight_caps=None,weighting='balanced',profile='base'):
     if not .005<=spacing_cm<=.2 or not 1<=generations<=30 or not .5<=coverage<=1:
         raise ValueError('Parâmetros avançados fora dos limites permitidos.')
     def say(s):
@@ -601,6 +614,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
             progress(s)
     say('Conferindo o RAW e harmonizando alelos…')
     sources=json.loads(json.dumps(sources))
+    panel.validate_sources(sources)
+    panel=pf.analysis_panel(panel,sources,sample_sizes=sample_sizes,weight_caps=weight_caps,weighting=weighting,profile=profile)
     P,cov,manifest=panel.frequencies(sources,coverage=coverage)
     ids,g,qc=harmonize(panel,raw,filename,build)
     strict=np.ones(len(ids),dtype=bool)
@@ -611,15 +626,19 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     qc['after_strict_reference_coverage']=int((strict & (panel.z['map_morgans'][ids]>0)).sum())
     ok=(cov[ids]>=coverage).all(axis=1)&(panel.z['map_morgans'][ids]>0)
     uses_ancient=has_ancient_sources(panel.catalog_by_id,sources)
-    mode=cb.resolve_mode(sources,snp_mode)
+    mode=pf.resolve_mode(sources,snp_mode)
+    southern=complete_southern_pool(sources)
+    qc['after_core_coverage']=int(ok.sum())
     extended=mode==cb.EXPANDED
     if uses_ancient:
         tv_mask=transversion_mask(panel.z)
         if extended:
-            if any(panel.catalog_by_id[p].get('ploidy')==1 and p not in cb.ISLANDS
+            allowed=set(CONE_SUL_NATIVE) if southern else set(cb.ISLANDS)
+            if any(panel.catalog_by_id[p].get('ploidy')==1 and p not in allowed
                    for s in sources for p in s['populations']):
                 raise ValueError(cb.MODE_ERROR)
-            ok &= tv_mask[ids] | cb.transition_filter(panel,ids,sources,cov)
+            transitions= southern_transitions(panel,ids) if southern else cb.transition_filter(panel,ids,sources,cov)
+            ok &= tv_mask[ids] | transitions
         else:
             ok &= tv_mask[ids]
     if marker_ids is not None:
@@ -689,14 +708,15 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     warnings=[]
     if uses_ancient:
         ancient_ids={k for s in sources for k in s['populations'] if panel.catalog_by_id[k].get('ploidy')==1}
-        if ancient_ids.intersection(cb.ISLANDS):
-            warnings.append(cb.marker_note(sources,mode))
+        if ancient_ids.intersection(cb.ISLANDS) or southern:
+            warnings.append((CONE_EXPANDED_NOTE if extended else CONE_SUL_ANCIENT_WARNING)
+                            if southern else cb.marker_note(sources,mode))
             anchor_ids=ids[tv_mask[ids]]
             qc.update(snp_mode=mode,transversions=len(anchor_ids),transitions=n-len(anchor_ids),
                       transversion_loci_sha256=hashlib.sha256(anchor_ids.astype('<i8').tobytes()).hexdigest())
             if extended:
-                qc['min_transition_native_coverage']=max(coverage,cb.MIN_TRANSITION_COVERAGE)
-        if 'ConeSul_Uruguay_Precolonial' in ancient_ids:
+                qc['min_transition_native_coverage']=1. if southern else max(coverage,cb.MIN_TRANSITION_COVERAGE)
+        if not southern and 'ConeSul_Uruguay_Precolonial' in ancient_ids:
             warnings.append(CONE_SUL_ANCIENT_WARNING)
         if not warnings:
             warnings.append(cb.OTHER_ANCIENT)
@@ -718,7 +738,10 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     qc.update(n_snps=n, n_chromosomes=int(len(np.unique(ch))),covered_bp_per_homolog=int(length.sum()),
               analyzed_loci_sha256=hashlib.sha256(ids.astype('<i8').tobytes()).hexdigest(),
               reference_metrics=panel.reference_metrics(sources,ids,coverage=coverage))
-    if cb.is_dominican(sources):
+    qc['spacing_cm']=spacing_cm
+    qc['weighting']=weighting
+    qc['profile']=profile
+    if cb.is_dominican(sources) or any(set(s['populations']).intersection(cb.CANARIES) for s in sources):
         canary_support=np.zeros(n,dtype=bool)
         for s in sources:
             for pop in set(s['populations']).intersection((*cb.DOM_CANARIES,*cb.CANARIES,*cb.CRI_CANARIES)):
@@ -747,8 +770,8 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
                 if r['id']==cb.DOM_JEWISH else r for r in group['population_details']]
     return dict(version=VERSION,name=str(name)[:100],haplogroups=haplogroups,method='HMM diploide não faseado; máxima verossimilhança',
                 rows=rows,similarity=similarity,qc=qc,config=dict(sources=sources,spacing_cm=spacing_cm,generations=generations,
-                reference_min_coverage=coverage,build='37',
-                **({'snp_mode':mode} if cb.can_expand(sources) else {})),reference_manifest=manifest,
+                reference_min_coverage=coverage,build='37',**panel.reference_options,
+                **({'snp_mode':mode} if pf.expanded_available(sources) else {})),reference_manifest=manifest,
                 panel=panel_info,warnings=warnings,unavailable_references=unavailable_references,chromosomes=chromosomes,
                 optimizer=dict(converged=True,log_likelihood=float(-best.fun*n),
                     mixture_parameters_percent=(100*w).tolist(),
@@ -889,6 +912,19 @@ def export_result(result, folder,language='pt'):
     if (tc.regional_model(recipe) or cb.is_caribbean(recipe) or any(s['label'] in INSULAR_LABELS for s in recipe)) and 'similarity' in result:
         table=tc.similarity_table(result,lambda text:translate(text,language))
         pd.DataFrame(table).convert_dtypes().to_csv(folder/'similaridade.csv',index=False,encoding='utf-8-sig')
+    balance=[]
+    tr=lambda key:translate(key,language)
+    for src in result.get('reference_manifest',[]):
+        details={e['id']:e for e in src.get('population_details',[])}
+        for row in src.get('balance_groups',[]):
+            entries=[details[p] for p in row['populations']]
+            balance.append({tr('Fonte'):tr(src['label']),
+                tr('População'):' / '.join(tr(e['label']) for e in entries),
+                tr('Pessoas disponíveis'):sum(e.get('available_n',e['n']) for e in entries),
+                tr('Pessoas selecionadas'):row['selected'],tr('Peso automático'):row['automatic'],
+                tr('Peso no grupo'):row['weight']})
+    if balance:
+        pd.DataFrame(balance).to_csv(folder/'balanceamento.csv',index=False,encoding='utf-8-sig')
     pd.DataFrame(result['chromosomes']).to_csv(folder/'cromossomos.csv',index=False)
     save_png(result,folder/'ancestralidade.png',language=language,show_references=False)
     archive=folder.parent/(folder.name+'.zip')

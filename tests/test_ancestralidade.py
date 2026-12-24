@@ -80,7 +80,7 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             archive=export_result(r,Path(tmp)/'result')
             with zipfile.ZipFile(archive) as z:
-                self.assertEqual(set(z.namelist()),{'relatorio.html','resultado.json','modelo.json','percentuais.csv','cromossomos.csv','ancestralidade.png'})
+                self.assertEqual(set(z.namelist()),{'relatorio.html','resultado.json','modelo.json','percentuais.csv','cromossomos.csv','ancestralidade.png','balanceamento.csv'})
                 self.assertIn(b'&lt;script&gt;',z.read('relatorio.html'))
                 self.assertNotIn(b'<script>',z.read('relatorio.html'))
         print('Synthetic end-to-end:',actual.round(3).tolist(),'SNPs:',r['qc']['n_snps'])

@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 import hashlib, json
 from ancestralidade import analyze, export_result
+from perfis import options_for
 
 _EXPORT_LOCK=Lock()  # Matplotlib's pyplot state is process-global.
 
@@ -18,7 +19,7 @@ def fingerprint(raw, config, name, simulation=False):
 def run_analysis(panel, raw, filename, name, config, simulation=False, progress=None, language='pt'):
     result=analyze(panel,raw,config['sources'],name=name,filename=filename,build=config['build'],
                    spacing_cm=config['spacing_cm'],generations=config['generations'],
-                   coverage=config['reference_min_coverage'],progress=progress,snp_mode=config.get('snp_mode'))
+                   coverage=config['reference_min_coverage'],progress=progress,snp_mode=config.get('snp_mode'),**options_for(config))
     if simulation:
         from haplogrupos import estimate_haplogroups
         result['haplogroups']=estimate_haplogroups('',simulation=True)
