@@ -53,13 +53,15 @@ def profile_description(panel,t):
     if profile=='base':
         st.caption(t(nomes.WHY[state.preset]))
     else:
-        st.caption(t(nomes.DETAIL[profile]))
+        st.caption(t(nomes.profile_detail(profile, state.sources)))
     if profile!='base' and profile!='custom':
         st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
     relevant=(*pf_labels(),pf.ITALIAN_LABEL)
     summary=[f"{t(s['label'])} · {total(panel,s)}" for s in state.sources if s['label'] in relevant]
     if summary:
         st.caption('　|　'.join(summary))
+    if any(s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations'] for s in state.sources):
+        st.caption(t(nomes.PORTUGAL_NOTE))
 
 
 def pf_labels():

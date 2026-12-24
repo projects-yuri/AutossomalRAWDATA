@@ -40,6 +40,10 @@ class StreamlitTests(unittest.TestCase):
         self.assertFalse(at.exception)
         result=at.session_state.result
         self.assertTrue(result['simulation'])
+        pt = next(p for p in result['qc']['reference_metrics'][0]['populations']
+                  if p['id'] == 'Portugal_GSE129663')
+        self.assertTrue(0 < pt['covered_snps'] < result['qc']['n_snps'])
+        self.assertTrue(any('Portugal contribuiu em' in c.value for c in at.caption))
         self.assertAlmostEqual(sum(r['percent'] for r in result['rows']),100,places=6)
         self.assertTrue(at.session_state.downloads['ancestralidade.png'].startswith(b'\x89PNG'))
         diagnostic=dict(rows=[dict(variant='Quênia + Moçambique',western_bantu=12.,eastern_bantu=18.,
@@ -113,6 +117,7 @@ class StreamlitTests(unittest.TestCase):
         old[0]=european_sources(self.panel.catalog)[0]
         old[0]['label']='Ibérico — Peninsular'
         next(s for s in old if s['label']=='Alemanha & Europa Central')['populations']=sorted(p['id'] for p in self.panel.catalog if p['region']=='Europeu' and not p.get('subset_of')
+            and p['id'] != 'Portugal_GSE129663'
             and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
             and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO'])
         old.insert(1,dict(label='Ibérico — Atlântico',section='Europeu',

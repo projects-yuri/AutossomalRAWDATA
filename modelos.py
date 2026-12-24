@@ -53,7 +53,8 @@ def validate_config(panel, payload):
     clean=[dict(label=str(s['label']).strip(),section=s['section'],populations=list(s['populations']),
         **({'optional_populations':s['optional_populations']} if 'optional_populations' in s else {}),
         **({'frequency_supplements':s['frequency_supplements']} if 'frequency_supplements' in s else {})) for s in sources]
-    clean=refresh_latam_sources(panel,clean,previous_version=payload.get('version'))
+    if not (payload.get('profile') == 'custom' and payload.get('version') in ('1.48.0', '1.48.1')):
+        clean=refresh_latam_sources(panel,clean,previous_version=payload.get('version'))
     panel.validate_sources(clean)
     build=str(payload.get('build','37'))
     if build!='37':
@@ -140,6 +141,7 @@ def _refresh_legacy_latam_sources(panel, sources):
     med_label='Península Itálica & Mediterrâneo'
     broad_labels={'Outros Europeus — Norte/Central',broad_label}
     pan={p['id'] for p in panel.catalog if p['region']=='Europeu' and not p.get('subset_of')
+        and p['id'] != pf.PORTUGAL
         and not p['id'].startswith(('Spanish_','Canary2018_','IberiaV66_','English_','EnglishV66_'))
         and p['id'] not in ['Basque_Spanish.HO','Basque.HO','IBS_CanaryIslands.HO','Jew_Ashkenazi.HO']}
     latin=any(s['label'] in broad_labels for s in cleaned)
@@ -359,7 +361,21 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 def refresh_latam_sources(panel, sources, previous_version=None):
     from copy import copy
-    if previous_version in (VERSION,'1.48.0','1.47.0') or sources in panel.models.values():
+    if previous_version == VERSION or sources in panel.models.values():
+        return deepcopy(sources)
+    if previous_version in ('1.48.1', '1.48.0', '1.47.0'):
+        # Compare the whole recipe, never just a label or the first source.
+        # A new-format custom export may intentionally omit Portugal.
+        for name, model in panel.models.items():
+            if pf.PORTUGAL not in model[0]['populations']:
+                continue
+            for profile in pf.PROFILES if previous_version != '1.47.0' else ('base',):
+                updated, _ = pf.profile_sources(panel, name, profile)
+                prior_main = deepcopy(updated[0])
+                prior_main['populations'].remove(pf.PORTUGAL)
+                prior_main.pop('optional_populations')
+                if sources == [prior_main, *updated[1:]]:
+                    return updated
         return deepcopy(sources)
     prior=copy(panel)
     prior.models=panel.previous_models

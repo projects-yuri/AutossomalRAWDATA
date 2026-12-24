@@ -18,9 +18,9 @@ class IberianRegionTests(unittest.TestCase):
         p=self.panel;sources=p.models[BRAZIL_NO_RECENT];g={s['label']:s for s in sources}
         self.assertEqual(len(sources),12)
         mainland=g[IBERIAN_PENINSULAR_LABEL]['populations']
-        self.assertEqual(set(mainland),{x for x in european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS if not x.startswith(('Spanish_Baleares','Spanish_Mallorca','Spanish_Eivissa','Spanish_Menorca'))}|{'IberiaV66_LeonExtra'})
+        self.assertEqual(set(mainland),{x for x in european_sources(p.catalog)[0]['populations']+LATAM_IBERIAN_ADDITIONS if not x.startswith(('Spanish_Baleares','Spanish_Mallorca','Spanish_Eivissa','Spanish_Menorca'))}|{'IberiaV66_LeonExtra','Portugal_GSE129663'})
         self.assertEqual(len(mainland),len(set(mainland)))
-        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in mainland),190)
+        self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in mainland),200)
         self.assertNotIn(IBERIAN_ATLANTIC_LABEL,g)
         self.assertFalse(any(x.startswith('Canary2018_') for s in sources for x in s['populations']))
 
@@ -31,7 +31,7 @@ class IberianRegionTests(unittest.TestCase):
         self.assertEqual(validate_config(p,dict(sources=old))['sources'],current)
         regional=regional_iberian_sources(p.catalog)+deepcopy(current[2:])
         self.assertEqual(validate_config(p,dict(sources=regional))['sources'],current)
-        custom=deepcopy(current);custom[0]['populations']=['Spanish_Andalucia.HO']
+        custom=deepcopy(current);custom[0]['populations']=['Spanish_Andalucia.HO'];custom[0].pop('optional_populations')
         self.assertEqual(validate_config(p,dict(sources=custom))['sources'],custom)
 
     def test_old_immigrant_pool_reduces_only_sephardic_cohorts(self):

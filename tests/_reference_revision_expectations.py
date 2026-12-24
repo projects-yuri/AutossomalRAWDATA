@@ -33,4 +33,7 @@ def expected_iberian_split(recipe):
                      'IberiaV66_Castilla_y_Leon','IberiaV66_LeonExtra'):
             if code not in mainland:
                 mainland.append(code)
+    if result[0]['label'] == 'Península Ibérica':
+        result[0]['populations'].append('Portugal_GSE129663')
+        result[0]['optional_populations'] = ['Portugal_GSE129663']
     return result

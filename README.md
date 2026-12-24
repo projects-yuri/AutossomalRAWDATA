@@ -4,6 +4,62 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Portugal nos modelos Brasil · v1.49.0
+
+A fonte **Ibérico Peninsular** reúne as populações espanholas já presentes
+e **10 participantes modernos de Portugal** em todos os seis modelos Brasil.
+O estudo de [Tamm et al. (2019)](https://doi.org/10.1038/s41598-019-49901-8)
+incluiu esses participantes como grupo de comparação em uma pesquisa sobre a
+Córsega. A seleção usa exclusivamente as dez colunas em que a região
+geográfica informada no [GEO GSE129663](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE129663)
+é Portugal. Não há subdivisão geográfica portuguesa nesta coorte.
+
+| Perfil no Brasil | Referências peninsulares selecionadas | Populações portuguesas |
+|---|---:|---|
+| Padrão ou Itália, modelo de imigração europeia ampla | 38 | Portugal (10 pessoas) |
+| Padrão ou Itália, demais modelos | 200 | Portugal (10 pessoas) |
+| Ibérico Peninsular | 61 | Portugal (10 pessoas) |
+| Ibérico Insular | 33 | Portugal (10 pessoas) |
+
+O peso automático é calculado por população. Em **Modelos → Balanceamento**,
+escolha **Ibérico Peninsular → Portugal** para ver ou alterar o peso das
+dez pessoas. O painel usa as contagens agregadas da coorte inteira.
+Os demais modelos regionais mantêm as seleções anteriores.
+
+Dos 28.228 SNPs do painel, 14.162 tinham o mesmo rsID na matriz.
+A harmonização verificou também cromossomo, posição, pares de alelos e
+orientação em GRCh37. Foram descartadas 24 sondas de intensidade,
+7 incompatibilidades de alelos e 9 loci com menos de 8 pessoas medidas.
+Os **14.122 SNPs** retidos abrangem os 22 autossomos. A referência só
+contribui onde há cobertura suficiente, sem eliminar SNPs de outros grupos.
+O relatório na tela informa a cobertura efetiva para o arquivo analisado.
+Os detalhes por população ficam em `qc.reference_metrics` no JSON.
+
+O índice compara Portugal às 11 regiões espanholas pelo mesmo conjunto de
+SNPs e com o mesmo número de alelos por locus, calculando a média sobre as
+possíveis subamostras. Se a cobertura conjunta com Portugal for insuficiente,
+o índice mantém a comparação espanhola quando houver suporte. A posição no
+índice expressa afinidade relativa entre os grupos comparados. O relatório
+continua mostrando um único percentual peninsular. Dez pessoas não cobrem
+toda a diversidade do país e não permitem inferir uma região de origem.
+
+Para reproduzir as contagens, baixe a
+[matriz do GEO](https://ftp.ncbi.nlm.nih.gov/geo/series/GSE129nnn/GSE129663/matrix/GSE129663_series_matrix.txt.gz)
+e o [manifesto CSV Human660W-Quad v1 H da Illumina](https://support.illumina.com/downloads/human660w-quad_v10_product_files.html).
+Na raiz do projeto execute
+
+```sh
+python scripts/build_portugal.py GSE129663_series_matrix.txt.gz human660w-quad_v1_h.csv
+python -m pytest -q tests/test_portugal.py
+```
+
+O arquivo `referencias/portugal_counts.json` contém contagens de alelos e de
+pessoas com chamada por locus, dados de procedência e controles de integridade.
+O campo `source_bed_sha256` identifica o painel receptor. A matriz portuguesa
+vem do GEO. Não são publicados genótipos individuais nessa extensão.
+Consulte os [termos do GEO](https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html)
+e cite o estudo original ao reutilizar os dados.
+
 ## Mais SNPs e balanceamento das populações · v1.48.0
 
 O aplicativo mantém 13 modelos regionais. Cada modelo mostra sua finalidade
@@ -26,8 +82,8 @@ pessoas da seleção original. Os demais permitem comparar hipóteses.
 | Perfil | Pessoas selecionadas antes dos filtros por SNP |
 |---|---|
 | Padrão do modelo | Mantém a composição regional da v1.47.0. |
-| Ibérico Peninsular | 51 pessoas de 12 populações peninsulares. Mantém o grupo insular do modelo, com 9, 11 ou 15 pessoas. |
-| Ibérico Insular | 35 insulares e 23 peninsulares. Quatro pessoas de cada uma das sete ilhas canárias entram apenas nos SNPs com cobertura suficiente. Baleares e Menorca fornecem o núcleo obrigatório. |
+| Ibérico Peninsular | 61 pessoas de 13 populações no Brasil ou 51 de 12 nas demais regiões latino-americanas. Mantém o grupo insular do modelo, com 9, 11 ou 15 pessoas. |
+| Ibérico Insular | 35 insulares e 33 peninsulares no Brasil ou 23 peninsulares nas demais regiões latino-americanas. Quatro pessoas de cada uma das sete ilhas canárias entram apenas nos SNPs com cobertura suficiente. Baleares e Menorca fornecem o núcleo obrigatório. |
 | Itália | 23 pessoas de Piemonte, Lombardia, Emília, Campânia, Calábria e Sicília. Cria ou substitui a fonte italiana, sem duplicá-la. |
 
 A escolha do perfil pode mudar consideravelmente a distribuição dos percentuais.
@@ -583,7 +639,7 @@ As escolhas trocam sensibilidade e atribuição cruzada, sem teto de percentual.
 
 **Druze:** removido dos três modelos prontos e de todos os cenários interativos. A população permanece no catálogo e nas receitas históricas offline para reprodutibilidade, sem entrar automaticamente nos ajustes atuais.
 
-**Referências e lacunas dos modelos Brasil:**
+**Histórico das referências e lacunas do Brasil antes da incorporação de Portugal**
 
 | Fonte | Referências efetivamente usadas | Ausências |
 |---|---|---|

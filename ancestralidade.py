@@ -26,7 +26,7 @@ import caribe as cb
 import perfis as pf
 from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
 
-VERSION = '1.48.1'
+VERSION = '1.49.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -235,6 +235,7 @@ def presets(catalog, *, previous=False):
             src['populations']=['Turkish_Jew.HO']
             src.pop('optional_populations',None)
     models={BRAZIL_NO_RECENT:without,BRAZIL_RECENT:with_recent,BRAZIL_CONTROLLED:controlled,BRAZIL_OUTLIERS:outliers,BRAZIL_RESTRICTED:restricted,BRAZIL_NATIVE_JEWISH_CONTROLLED:native_jewish}
+    brazil = set(models)
     for recipe in models.values():
         mainland=recipe[0]
         mainland['populations']=[p for p in mainland['populations'] if not p.startswith(BALEARIC_PREFIXES)]
@@ -251,6 +252,9 @@ def presets(catalog, *, previous=False):
         if not previous and sources[0]['label'] in PENINSULAR_LABELS:
             mainland=sources[0]['populations']
             mainland.extend(p for p in PENINSULAR_ADDITIONS if p not in mainland)
+            if name in brazil:
+                mainland.append(pf.PORTUGAL)
+                sources[0]['optional_populations'] = [pf.PORTUGAL]
         used=[]
         for src in sources:
             if src['label']=='Golfo da Guiné':
@@ -285,6 +289,12 @@ class Panel:
             raise ValueError('Composição insular dominicana incompatível.')
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'criollo_counts.json','criollo',cb.CRI_REFS)
         _load_counts(self.folder,self.z,self.catalog,self.manifest,'iberia_leon.json','iberia_leon',['IberiaV66_LeonExtra'])
+        _load_counts(self.folder, self.z, self.catalog, self.manifest,
+                     'portugal_counts.json', 'portugal', [pf.PORTUGAL])
+        portugal = self.manifest['portugal']
+        if ([(c['id'], c['n']) for c in portugal['cohorts']] != [(pf.PORTUGAL, 10)]
+                or portugal['data_sha256'] != '67a8bea53638dcfdeaa32ee1b20c253821ab02b8c1b108a47e4b74453d314fb5'):
+            raise ValueError('Referência portuguesa incompatível.')
         from similaridade import iberian_display_name
         for entry in self.catalog:
             entry['label']=iberian_display_name(entry)

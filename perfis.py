@@ -11,6 +11,7 @@ import caribe as cb
 import turquia_caucaso as tc
 from cone_sul import INSULAR_POPULATIONS
 
+PORTUGAL = 'Portugal_GSE129663'
 SPACING = .005
 PROFILES = ('base','peninsular','insular','italy')
 ITALY = ('Italian_Piedmont.HO','Italian_Lombardy.HO','Italian_Emilia.HO',
@@ -133,6 +134,10 @@ def profile_sources(panel,preset,profile):
                 sizes[k]=4
     if profile in ('peninsular','insular'):
         recipe[0]['populations']=list(MAINLAND if profile=='peninsular' else CORE)
+        # Portugal supplements only Brazilian presets. It does not constrain
+        # the required array intersection when its chip has no data.
+        if PORTUGAL in recipe[0].get('optional_populations', []):
+            recipe[0]['populations'].append(PORTUGAL)
         compact(recipe[0]['populations'])
         if profile=='insular':
             recipe[1].update(populations=list(ISLANDS),optional_populations=list(cb.CANARIES))

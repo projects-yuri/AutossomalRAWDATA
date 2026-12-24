@@ -73,7 +73,10 @@ def load_preset(panel, profile='base', *, changed=False):
 
 def select_profile(panel):
     state = st.session_state
-    profile = selection_id(state.profile_choice, nomes.PROFILES, nomes.PROFILES)
+    labels = nomes.BR_PROFILES if state.model_region == 'Brasil' else nomes.PROFILES
+    profile = selection_id(state.profile_choice, labels, labels)
+    if profile is None and labels is nomes.BR_PROFILES:
+        profile = selection_id(state.profile_choice, nomes.PROFILES, nomes.PROFILES)
     if profile == state.active_profile:
         state.profile_choice = profile
         return
@@ -126,6 +129,9 @@ def initialize(panel):
     st.session_state.model_region=preset_region(st.session_state.preset)
     if st.session_state.get('model_version') != VERSION:
         updated = migrate_preset_sources(panel, st.session_state.sources, st.session_state.get('preset',BRAZIL_NO_RECENT), st.session_state.get('model_version'))
+        if (st.session_state.active_profile == 'custom'
+                and st.session_state.get('model_version') in ('1.48.0', '1.48.1')):
+            updated = st.session_state.sources
         if updated != st.session_state.sources:
             st.session_state.sources = updated
             st.session_state.editor_epoch += 1
@@ -321,7 +327,8 @@ def app():
                 if st.session_state.active_profile=='custom':profiles.append('custom')
                 # Resend the active ID even when only its translated label changed.
                 st.session_state.profile_choice = st.session_state.active_profile
-                st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k:t(nomes.PROFILES[k]),
+                labels = nomes.BR_PROFILES if st.session_state.model_region == 'Brasil' else nomes.PROFILES
+                st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k, names=labels:t(names[k]),
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
                 st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,))
@@ -370,6 +377,9 @@ def app():
                             if s['populations'] != previous_populations:
                                 # Retain the coverage policy for optional cohorts that are still present.
                                 optional=[k for k in s.get('optional_populations',[]) if k in s['populations']]
+                                if (s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations']
+                                        and pf.PORTUGAL not in optional):
+                                    optional.append(pf.PORTUGAL)
                                 if optional and len(optional)<len(s['populations']):s['optional_populations']=optional
                                 else:s.pop('optional_populations',None)
                             st.caption(t('{v0} populações · {v1} referências', v0=f"{len(s['populations'])}", v1=f"{editor.total(panel,s)}"))
@@ -451,7 +461,7 @@ def app():
                             s['label']=='Península Itálica & Mediterrâneo' for s in st.session_state.sources):
                         st.caption(t('Modelo sem fonte italiana: a ausência foi definida na seleção de referências; não é uma estimativa de 0% de origem italiana.'))
                     if st.session_state.active_profile!='base':
-                        st.info(t(nomes.DETAIL[st.session_state.active_profile]))
+                        st.info(t(nomes.profile_detail(st.session_state.active_profile, st.session_state.sources)))
                     elif st.session_state.preset in (CONE_SUL_COLONIAL,CONE_SUL_MODERN):
                         if st.session_state.preset==CONE_SUL_MODERN:
                             st.info(t(CONE_SUL_MODERN_NOTE))
@@ -535,6 +545,10 @@ def app():
             for col,label,k in zip(markers,('SNPs compatíveis','Com cobertura','SNPs usados'),('harmonized','after_core_coverage','n_snps')):
                 col.metric(t(label),format(quality[k],',').replace(',','.' if lang!='en' else ','))
             st.caption(t('Estes SNPs passam pelos filtros de alelos, cobertura, DNA antigo e espaçamento.'))
+            for metric in quality.get('reference_metrics', []):
+                for pop in metric['populations']:
+                    if pop['id'] == pf.PORTUGAL and not pop['required']:
+                        st.caption(t(nomes.PORTUGAL_COVERAGE, v0=pop['covered_snps'], v1=quality['n_snps']))
             if is_caribe:
                 is_dom=cb.is_dominican(result['config']['sources'])
                 if 'canary_snps' in quality:
@@ -553,7 +567,7 @@ def app():
                     with st.expander(t('Valores, qualidade e arquivos de auditoria')):
                         st.caption(t(DISPLAY_NOTE))
                         if result['config'].get('profile','base')!='base':
-                            st.caption(t(nomes.DETAIL[result['config']['profile']]))
+                            st.caption(t(nomes.profile_detail(result['config']['profile'], result['config']['sources'])))
                         elif any(s['label']==CONE_SUL_NATIVE_LABEL for s in result['config']['sources']):
                             if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
                                 st.caption(t(CONE_SUL_MODERN_NOTE))
@@ -805,7 +819,7 @@ def app():
             st.write(t('As fontes definem a comparação. Elas não confirmam etnia, religião, país ou origem familiar. Não há validação externa de acurácia nem intervalos de confiança.'))
             st.write(t('O painel usa 28.228 loci autossômicos de base e reúne referências AADR v66, Canárias 2018 e Angola/Moçambique 2019. O número de SNPs compartilhados varia entre estudos. As novas fontes foram harmonizadas por rsID, cromossomo, posição e alelos em build 37.'))
             st.write(t(nomes.WHY[st.session_state.preset] if st.session_state.active_profile=='base'
-                       else nomes.DETAIL[st.session_state.active_profile]))
+                       else nomes.profile_detail(st.session_state.active_profile, st.session_state.sources)))
             st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
             st.caption(t('O RAW e os resultados ficam associados à sua sessão. O código não os envia a serviços de ancestralidade, não registra genótipos em logs e não os adiciona ao repositório. O arquivo ZIP exportado contém o relatório e auditoria, sem o RAW.'))
             st.markdown(th('[Código e instruções](https://github.com/projects-yuri/AutossomalRAWDATA) · [Fonte atribuída ao painel: AADR](https://doi.org/10.7910/DVN/FFIDCW)'))

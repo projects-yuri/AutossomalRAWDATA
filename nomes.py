@@ -144,3 +144,32 @@ for pt,en,es in [
     ('Extremadura — adicionais','Extremadura — additional references','Extremadura — adicionales'),
     ('Estes SNPs passam pelos filtros de alelos, cobertura, DNA antigo e espaçamento.','These SNPs pass allele, coverage, ancient DNA and spacing filters.','Estos SNP pasan los filtros de alelos, cobertura, ADN antiguo y distancia genética.')]:
     text(pt,en,es)
+
+# Counts refer to the cohorts in the profile, before coverage filtering.
+BR_PROFILES = dict(PROFILES, peninsular=text(
+    'Ibérico Peninsular — 13 populações',
+    'Peninsular Iberian — 13 populations',
+    'Ibérico peninsular — 13 poblaciones'))
+BR_DETAIL = dict(DETAIL, peninsular=text(
+    'Compara Portugal e 12 populações da Espanha com o painel insular original.',
+    'Compares Portugal and 12 populations from Spain with the original island panel.',
+    'Compara Portugal y 12 poblaciones de España con el panel insular original.'),
+    insular=text(
+    'Compara sete ilhas canárias, Baleares e Menorca com Portugal e cinco grupos da Espanha. As Canárias entram nos SNPs com cobertura suficiente.',
+    'Compares seven Canary Islands, the Balearic Islands and Menorca with Portugal and five groups from Spain. Canary samples contribute at covered sites.',
+    'Compara siete islas Canarias, Baleares y Menorca con Portugal y cinco grupos de España. Canarias participa en los SNP con cobertura suficiente.'))
+PORTUGAL_NOTE = text(
+    'Portugal · 10 pessoas incluídas em Ibérico Peninsular nos SNPs com cobertura suficiente. O estudo identifica apenas o país.',
+    'Portugal · 10 people contribute to Peninsular Iberian at sufficiently covered SNPs. The study identifies only the country.',
+    'Portugal · 10 personas en Ibérico peninsular en los SNP con cobertura suficiente. El estudio solo identifica el país.')
+
+
+def profile_detail(profile, sources):
+    from perfis import PORTUGAL
+    return (BR_DETAIL if sources and PORTUGAL in sources[0]['populations'] else DETAIL)[profile]
+
+
+PORTUGAL_COVERAGE = text(
+    'Portugal contribuiu em {v0} dos {v1} SNPs usados no cálculo.',
+    'Portugal contributed to {v0} of the {v1} SNPs used in the estimate.',
+    'Portugal contribuyó en {v0} de los {v1} SNP utilizados en el cálculo.')

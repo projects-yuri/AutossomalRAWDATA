@@ -33,7 +33,7 @@ class EuropeanReviewTests(unittest.TestCase):
                          {GERMAN_LABEL:32,ITALIAN_LABEL:15,SLAVIC_LABEL:26})
         self.assertFalse(any(s['label']=='Judeu Ashkenazi' for s in variants[-1][1]))
 
-    def test_imported_alternatives_keep_all_190_mainland_iberians_and_custom_choices(self):
+    def test_imported_alternatives_keep_all_200_mainland_iberians_and_custom_choices(self):
         p=self.panel
         candidates=[expanded_european_sources(p.models[BRAZIL_CONTROLLED],balanced=x) for x in [False,True]]
         candidates.append(conservative_european_sources(p.models[BRAZIL_CONTROLLED]))
@@ -43,7 +43,7 @@ class EuropeanReviewTests(unittest.TestCase):
             self.assertEqual(restored['sources'],src)
             self.assertEqual(restored['spacing_cm'],.03)
             ib=next(s for s in restored['sources'] if s['label']=='Península Ibérica')
-            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in ib['populations']),190)
+            self.assertEqual(sum(p.catalog_by_id[x]['n'] for x in ib['populations']),200)
 
     def test_restricted_recipe_restores_italian_references_without_changing_other_sources(self):
         p=self.panel;baseline=p.models[BRAZIL_CONTROLLED]

@@ -9,6 +9,7 @@ import numpy as np
 
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
 from cone_sul import CONE_SUL_IBERIAN_LABEL
+from perfis import PORTUGAL
 import turquia_caucaso as tc
 import caribe as cb
 
@@ -149,8 +150,11 @@ def candidate_groups(panel, sources, j):
     if s['label']==cb.NORTH_AFRICA and set(s['populations'])=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}:
         return [('Marrocos',['ConeSul_Moroccan4']),('Argélia',['Algerian_Controlled3.HO'])]
     if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL,cb.DOM_MAINLAND):
-        return [(label,[p]) for p,label in SPAIN_REGIONS
-                if p in panel.index and root(p) not in occupied]
+        groups = [(label,[p]) for p,label in SPAIN_REGIONS
+                  if p in panel.index and root(p) not in occupied]
+        if PORTUGAL in s['populations'] and root(PORTUGAL) not in occupied:
+            groups.append(('Portugal', [PORTUGAL]))
+        return groups
     if brazil_native(s):
         groups=[('Tupi · Suruí',['Surui.HO']),('Tupi · Karitiana',['Karitiana.HO'])]
         if all(p in panel.index and root(p) not in occupied for p in PIAPOCO):
@@ -241,7 +245,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         dominican_islands=cb.is_dominican(sources) and set(s['populations']) in (
             set(cb.INSULAR_SUBSETS),{*cb.DOM_BALEARIC,*cb.CRI_CANARIES},{*cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'})
         canary_pool=set(cb.CANARIES).issubset(s['populations'])
-        match_depth=cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
+        portuguese = s['label'] == IBERIAN and PORTUGAL in s['populations']
+        match_depth=portuguese or cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
             s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:
@@ -280,6 +285,20 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                     counts.append((count.astype(int),(2*effective_called).astype(int)))
         info=dict(status='single_reference' if len(records)==1 else 'insufficient_support',
                   candidates=records)
+        # Sparse chip overlap must not erase a supported Spanish comparison.
+        pt_index = next((i for i, r in enumerate(eligible) if r['populations'] == [PORTUGAL]), None)
+        if portuguese and pt_index is not None:
+            common = np.logical_and.reduce(masks)
+            mass = context[:,j,:].sum(1) + context[:,:,j].sum(1) - context[:,j,j]
+            common &= mass > 1e-12
+            if common.sum() < MIN_COMMON_SNPS or mass[common].sum() < MIN_EFFECTIVE_SNPS:
+                eligible.pop(pt_index)['reason'] = 'insufficient_common_support'
+                masks.pop(pt_index)
+                af.pop(pt_index)
+                counts.pop(pt_index)
+                pt_index = None
+        if portuguese:
+            match_depth = pt_index is not None
         if any(c.get('singleton_island') for c in records):
             info['singleton_islands']=True
         if len(records)>1 and len(eligible)>1:

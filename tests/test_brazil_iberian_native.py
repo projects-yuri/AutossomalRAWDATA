@@ -35,7 +35,7 @@ def test_split_migration_and_user_edits():
         assert sources[1]['populations']==PANEL.models[CONE_SUL_COLONIAL][1]['populations']
         assert not set(sources[0]['populations']) & set(sources[1]['populations'])
         assert [sum(PANEL.catalog_by_id[p]['n'] for p in s['populations']) for s in sources[:2]]==[
-            28 if name==BRAZIL_RECENT else 190,9]
+            38 if name==BRAZIL_RECENT else 200,9]
         for _,variant in senegambia_variants(sources):
             PANEL.validate_sources(variant)
     assert len(PANEL.models[BRAZIL_OUTLIERS])==16
@@ -71,7 +71,7 @@ def test_published_groups_on_shared_markers_and_island_labels():
         'Tupi-Guarani':21,'Macro-Jê · Kayapó/Xikrin':8,'Karib · Arara':6}
     assert sim['sources']['Insular Ibérico']['status']=='ranked'
     assert {r['label'] for r in sim['sources']['Insular Ibérico']['candidates']}=={'Canárias','Menorca','Baleares'}
-    assert {r['label'] for r in sim['sources']['Península Ibérica']['candidates']}=={name for _,name in SPAIN_REGIONS}
+    assert {r['label'] for r in sim['sources']['Península Ibérica']['candidates']}=={name for _,name in SPAIN_REGIONS}|{'Portugal'}
     rows=[dict(source=s['label'],section=s['section'],percent=p) for s,p in zip(sources,[60,20,20])]
     result=dict(name='Demo',similarity=sim,rows=rows,reference_manifest=manifest,warnings=[])
     assert all(len(similarity_items(result,r))==3 for r in rows)

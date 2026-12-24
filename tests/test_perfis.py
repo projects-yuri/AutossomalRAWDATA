@@ -38,6 +38,7 @@ def test_catalog_and_all_profiles():
         if model==tc.MODEL:
             with pytest.raises(ValueError):pf.profile_sources(P,model,'italy')
             continue
+        extra = 10 if model in list(P.models)[:6] else 0
         for profile in pf.PROFILES[1:]:
             recipe,sizes=pf.profile_sources(P,model,profile)
             view=pf.analysis_panel(P,recipe,sample_sizes=sizes,profile=profile)
@@ -45,11 +46,11 @@ def test_catalog_and_all_profiles():
             if profile=='italy':
                 assert [size(s) for s in recipe if s['label']==pf.ITALIAN_LABEL]==[23]
             elif profile=='insular':
-                assert list(map(size,recipe[:2]))==[23,35]
+                assert list(map(size,recipe[:2]))==[23+extra,35]
                 assert all(view.catalog_by_id[k]['n']==4 for k in cb.CANARIES)
                 assert set(recipe[1]['optional_populations'])==set(cb.CANARIES)
             else:
-                assert size(recipe[0])==51 and size(recipe[1])<=15
+                assert size(recipe[0])==51+extra and size(recipe[1])<=15
             assert pf.match_profile(P,recipe,sizes)==(model,profile)
             cfg=validate_config(P,dict(sources=recipe,sample_sizes=sizes,profile=profile,version=VERSION))
             assert validate_config(P,json.loads(json.dumps(cfg)))==cfg
