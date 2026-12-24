@@ -26,7 +26,7 @@ import caribe as cb
 import perfis as pf
 from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
 
-VERSION = '1.48.0'
+VERSION = '1.48.1'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()

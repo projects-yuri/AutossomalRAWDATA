@@ -84,6 +84,10 @@ text('Caribe','Caribbean','Caribe',key=cb.REGION)
 text(CONE_EXPANDED_NOTE,
      'The Southern Cone includes transitions only when all ten Chilean and Argentine references have calls. Ancient DNA can be damaged. Estimates are exploratory.',
      'El Cono Sur incluye transiciones solo si las diez referencias de Chile y Argentina tienen datos. El ADN antiguo puede estar dañado. Las estimaciones son exploratorias.')
+SELECTION_WARNING=text(
+    'Seleção desatualizada. A configuração anterior foi mantida. Selecione novamente.',
+    'Outdated selection. Your previous settings were kept. Please select again.',
+    'Selección desactualizada. Se mantuvo la configuración anterior. Vuelve a seleccionar.')
 PROFILES={
     'base':text('Padrão do modelo','Model default','Predeterminado del modelo'),
     'peninsular':text('Ibérico Peninsular — 12 populações','Peninsular Iberian — 12 populations','Ibérico peninsular — 12 poblaciones'),

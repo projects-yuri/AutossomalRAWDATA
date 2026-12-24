@@ -743,5 +743,22 @@ for _id in _cb.CANARIES:
             'pt':_island+' (Canárias)'+_suffix,'en':_island+' (Canary Islands)'+_suffix,
             'es':_island+' (Canarias)'+_suffix}
 
-from nomes import TEXT as _model_names
+from nomes import TEXT as _model_names, WHY as _model_ids
+# A tab opened before the catalog rename can still submit a previous label.
+_OLD_LABELS = {key: tuple(MESSAGES.get(key, {}).values()) for key in _model_ids}
 MESSAGES.update(_model_names)
+
+
+def selection_id(value, options, labels=None):
+    """Resolve a Streamlit selection only within the allowed options."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if value in options:
+        return value
+    matches = []
+    for key in options:
+        label = key if labels is None else labels[key]
+        if value in _OLD_LABELS.get(key, ()) or any(value == translate(label, lang) for lang in LANGUAGES):
+            matches.append(key)
+    return matches[0] if len(matches) == 1 else None

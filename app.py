@@ -19,9 +19,10 @@ from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_v
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
 from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
 from haplogrupos import estimate_haplogroups, haplogroup_line
-from i18n import (LANGUAGES, translate, html_translation, BRAZIL_IBERIAN_NOTE,
+from i18n import (LANGUAGES, translate, selection_id, html_translation, BRAZIL_IBERIAN_NOTE,
                   AMAZON_INDEX_NOTE, NATIVE_INDEX_NOTE)
 from interface import APP_STYLE, brand_header, sidebar_brand, upload_note
+REGIONS = ['Brasil', 'Cone Sul', tc.REGION, cb.REGION]
 ROOT = Path(__file__).resolve().parent
 st.set_page_config(page_title='yAdmixture · Ancestralidade', page_icon='🧬', layout='wide')
 
@@ -36,20 +37,47 @@ def replace_sources(sources):
     st.session_state.sources = deepcopy(sources)
     st.session_state.editor_epoch += 1
 
-def load_preset(panel,profile='base'):
-    st.session_state.pop('imported_snp_mode',None)
-    recipe,sizes=pf.profile_sources(panel,st.session_state.preset,profile)
+def restore_selection(panel):
+    # The widget value is already replaced when Streamlit runs a callback.
+    state = st.session_state
+    previous = state.get('last_valid_preset')
+    if previous not in panel.models:
+        previous = next((key for key, sources in panel.models.items()
+                         if sources == state.get('sources')), BRAZIL_NO_RECENT)
+    state.preset = previous
+    state.model_region = preset_region(previous)
+    state.profile_choice = state.get('active_profile', 'base')
+    state.selection_recovered = True
+
+
+def load_preset(panel, profile='base', *, changed=False):
+    state = st.session_state
+    region = selection_id(state.get('model_region'), REGIONS)
+    preset = selection_id(state.get('preset'), regional_models(panel, region))
+    if preset is None or profile not in pf.PROFILES or (preset == tc.MODEL and profile != 'base'):
+        return restore_selection(panel)
+    state.preset, state.model_region = preset, region
+    # Replayed labels must not reset manual edits. The explicit Load button still can.
+    if changed and preset == state.get('last_valid_preset'):
+        return
+    recipe, sizes = pf.profile_sources(panel, preset, profile)
+    state.pop('imported_snp_mode', None)
     replace_sources(recipe)
-    editor.install_options(profile,sizes)
-    st.session_state.profile_choice=profile
-    # Selecting a preset applies it immediately and removes obsolete reports.
-    st.session_state.result = None
-    st.session_state.downloads = None
-    st.session_state.result_fingerprint = None
+    editor.install_options(profile, sizes)
+    state.profile_choice = profile
+    state.last_valid_preset = preset
+    state.result = None
+    state.downloads = None
+    state.result_fingerprint = None
+
 
 def select_profile(panel):
-    profile=st.session_state.profile_choice
-    if profile!='custom':load_preset(panel,profile)
+    state = st.session_state
+    profile = selection_id(state.profile_choice, nomes.PROFILES, nomes.PROFILES)
+    if profile == state.active_profile:
+        state.profile_choice = profile
+        return
+    load_preset(panel, profile)
 
 
 def preset_region(preset):
@@ -63,7 +91,15 @@ def regional_models(panel,region):
     return [name for name in panel.models if preset_region(name)==region]
 
 def select_region(panel):
-    st.session_state.preset=regional_models(panel,st.session_state.model_region)[0]
+    state = st.session_state
+    region = selection_id(state.get('model_region'), REGIONS)
+    models = regional_models(panel, region)
+    if not models:
+        return restore_selection(panel)
+    state.model_region = region
+    if state.get('last_valid_preset') in models:
+        return
+    state.preset = models[0]
     load_preset(panel)
 
 def initialize(panel):
@@ -75,15 +111,18 @@ def initialize(panel):
         if key not in st.session_state:
             st.session_state[key] = value
     retired=st.session_state.get('preset',BRAZIL_NO_RECENT)
-    if retired not in panel.models:
+    resolved = selection_id(retired, panel.models)
+    if resolved is not None:
+        st.session_state.preset = resolved
+    elif st.session_state.get('last_valid_preset') in panel.models:
+        restore_selection(panel)
+    else:
         st.session_state.preset=BRAZIL_RECENT if any(s['label'] in IMMIGRANT_SOURCE_LABELS for s in st.session_state.sources) else BRAZIL_NO_RECENT
         if retired=='América Latina — sem fonte italiana':
             st.session_state.preset=BRAZIL_NO_RECENT
             replace_sources(panel.models[BRAZIL_NO_RECENT])
         elif retired in ('Norte da África','Oriente Médio — experimental'):
             replace_sources(panel.models[st.session_state.preset])
-    if 'preset' not in st.session_state:
-        st.session_state.preset=BRAZIL_NO_RECENT
     st.session_state.model_region=preset_region(st.session_state.preset)
     if st.session_state.get('model_version') != VERSION:
         updated = migrate_preset_sources(panel, st.session_state.sources, st.session_state.get('preset',BRAZIL_NO_RECENT), st.session_state.get('model_version'))
@@ -218,6 +257,7 @@ def app():
     if 'pending_preset' in st.session_state:
         st.session_state.preset=st.session_state.pop('pending_preset')
         st.session_state.model_region=preset_region(st.session_state.preset)
+    st.session_state.last_valid_preset = st.session_state.preset
     if 'pending_build' in st.session_state:
         st.session_state.build = st.session_state.pop('pending_build')
     st.markdown(APP_STYLE, unsafe_allow_html=True)
@@ -268,11 +308,11 @@ def app():
             st.subheader(t('Modelo de análise'))
             region_col,model_col=st.columns([1,2])
             with region_col:
-                st.selectbox(t('Regiões / Países'),['Brasil','Cone Sul',tc.REGION,cb.REGION],
+                st.selectbox(t('Regiões / Países'),REGIONS,
                     key='model_region',format_func=t,on_change=select_region,args=(panel,))
             with model_col:
                 st.selectbox(t('Modelo pronto'),regional_models(panel,st.session_state.model_region),
-                    key='preset',format_func=t,on_change=load_preset,args=(panel,))
+                    key='preset',format_func=t,on_change=load_preset,args=(panel,),kwargs={'changed':True})
             name_col,profile_col,load_col=st.columns([1.1,1.6,.85],vertical_alignment='bottom')
             with name_col:
                 st.text_input(t('Nome no relatório'),max_chars=100,key='sample_name')
@@ -285,6 +325,8 @@ def app():
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
                 st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,))
+            if st.session_state.pop('selection_recovered', False):
+                st.warning(t(nomes.SELECTION_WARNING))
             editor.profile_description(panel,t)
         with st.expander(t('Analisar somente haplogrupos · GRCh37/GRCh38'), expanded=lineage_only or st.session_state.build=='38'):
             st.caption(t('Use RAW ou VCF de uma pessoa com chamadas explícitas de Y ou MT. A linhagem materna usa coordenadas rCRS. Posições ausentes ficam sem leitura.'))

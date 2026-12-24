@@ -359,7 +359,7 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 def refresh_latam_sources(panel, sources, previous_version=None):
     from copy import copy
-    if previous_version in (VERSION,'1.47.0') or sources in panel.models.values():
+    if previous_version in (VERSION,'1.48.0','1.47.0') or sources in panel.models.values():
         return deepcopy(sources)
     prior=copy(panel)
     prior.models=panel.previous_models
