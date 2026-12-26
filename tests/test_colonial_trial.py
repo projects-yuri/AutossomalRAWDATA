@@ -93,7 +93,9 @@ def test_holdout_excludes_target_from_training_counts():
 
 def test_profile_selection_load_and_import():
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=100).run()
-    at.selectbox(key='profile_choice').select(TRIAL).run()
+    assert nomes.BR_PROFILES[TRIAL] not in at.selectbox(key='profile_choice').options
+    at.file_uploader(key='model_upload').set_value(('old.json',config_bytes(recipe()),'application/json')).run()
+    next(b for b in at.button if b.label=='Aplicar modelo importado').click().run()
     next(b for b in at.button if b.label=='Carregar modelo').click().run()
     for loc in ('en','es','pt'):
         at.selectbox(key='language').select(loc).run()
@@ -116,7 +118,9 @@ def test_profile_selection_load_and_import():
 
 def test_same_snp_comparison_only_for_matching_result():
     at=AppTest.from_file(str(ROOT/'app.py'),default_timeout=240).run()
-    at.selectbox(key='profile_choice').select(TRIAL).run()
+    assert nomes.BR_PROFILES[TRIAL] not in at.selectbox(key='profile_choice').options
+    at.file_uploader(key='model_upload').set_value(('old.json',config_bytes(recipe()),'application/json')).run()
+    next(b for b in at.button if b.label=='Aplicar modelo importado').click().run()
     for name in ['Carregar demonstração','Analisar DNA']:
         next(b for b in at.button if b.label==name).click().run()
         assert not at.exception and not at.error

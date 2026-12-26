@@ -4,9 +4,71 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Brasil · Base ibérica regional balanceada · v1.51.0
+
+Em **Brasil**, escolha **Colonial — Base ibérica** ou **Moderno — Base ibérica
+ampla e imigração reduzida**. Em **Perfil de referências**, selecione
+**Experimental — Base ibérica regional balanceada**. Os perfis padrão preservam
+as seleções anteriores. Na linha de comando use `--perfil iberian_regional`.
+
+### Como interpretar o índice experimental
+
+O índice compara as amostras da última coluna sobre SNPs em comum, com igual
+número de alelos por marcador dentro de cada comparação. Os nomes portugueses
+são hipóteses geográficas. Não há dados portugueses com subdivisão regional
+para validar correspondências ou identificar a origem de um antepassado.
+
+| Fonte | Hipótese no índice | Amostras que o cálculo compara |
+|---|---|---|
+| Ibérico Peninsular | Norte de Portugal | Galícia (5) |
+| Ibérico Peninsular | Centro de Portugal | Extremadura espanhola (5) |
+| Ibérico Peninsular | Sul de Portugal | Andaluzia (4) |
+| Ibérico Insular | Madeira, por proximidade geográfica | Canárias (2) |
+| Ibérico Insular | Baleares e Menorca, separadamente | Baleares (4) e Menorca (3) |
+| Judeus sefarditas | Ibérico, aproximação pela diáspora | Turquia (2) e Bulgária (2), juntas |
+| Judeus sefarditas | Norte da África | Duas coortes judaicas de Marrocos (2 + 2) |
+
+As 10 pessoas de Portugal entram no ajuste peninsular nos SNPs disponíveis.
+O estudo só identifica o país, então elas ficam fora da classificação
+regional. A distribuição automática atribui o mesmo peso inicial (4) à
+Galícia, Extremadura, Andaluzia e Portugal. A falta de dados portugueses
+em um SNP não exclui as referências espanholas com cobertura suficiente.
+Os percentuais continuam livres. Os nomes exibidos não alteram os cálculos.
+
+A [relação entre Galícia e norte de Portugal](https://doi.org/10.1038/s41598-019-44121-6)
+tem apoio em estudos populacionais. A Extremadura faz fronteira com a Beira
+Baixa, e a Andaluzia com o Algarve. A [localização da Madeira](https://cultura.madeira.gov.pt/onde-estamos)
+motivou a associação às Canárias. Não há base neste painel para determinar
+qual arquipélago é geneticamente mais próximo. Não foram atribuídas amostras
+das Baleares ou de Menorca aos Açores.
+
+[Kopelman et al.](https://doi.org/10.1038/s41431-019-0542-y) descrevem três
+participantes judeus da Península. Não obtivemos seus genótipos para este
+painel. As [amostras medievais de Tàrrega](https://doi.org/10.3390/genes17030358)
+usam chamadas pseudo-haploides de DNA antigo e ficaram fora da comparação
+moderna. Os dois grupos sefarditas de quatro pessoas são aproximações.
+O relatório indica as populações observadas e omite a classificação se
+faltarem SNPs em comum ou suporte estatístico.
+
+### Composição e carregamento
+
+O Colonial soma 118 pessoas em 12 fontes. O Moderno acrescenta Alemanha e
+Europa Central (8), Itália (7) e grupos eslavos (4), totalizando 137 pessoas
+em 15 fontes. As demais populações mantêm os recortes da v1.50.0. Frequências
+amazônicas complementares ficam fora dessas contagens. **Modelos →
+Balanceamento** mostra amostras e pesos. Uma alteração nas populações ou
+no número de pessoas transforma o perfil em personalizado.
+
+A página inicial carrega o motor numérico somente ao iniciar uma análise.
+O catálogo passa a diferenciar opções com nome e tamanho iguais para evitar
+substituições durante a atualização da tela. O aplicativo recupera seleções
+incompatíveis de abas antigas. Testes de referência e interface podem ser
+executados com `python -m pytest -q tests/test_regional_trial.py tests/test_selecao.py`.
+
 ## Brasil Colonial com Portugal como única referência peninsular · v1.50.0
 
-Selecione **Brasil → Colonial — Base ibérica → Perfil de referências → Experimental — Só Portugal na Península**.
+O perfil **Experimental — Só Portugal na Península** foi arquivado na v1.51.0.
+Ele permanece acessível por importação do JSON salvo ou pela linha de comando.
 O Colonial padrão continua disponível com a seleção original. O experimental
 usa os 10 participantes de Portugal do GSE129663 e exige cobertura portuguesa
 em cada SNP usado no ajuste. A fonte insular continua separada. Sem um grupo
@@ -144,8 +206,9 @@ válidos em arquivos JSON e na linha de comando.
 
 ### Perfil de referências
 
-Os 12 modelos latino-americanos compartilham quatro perfis. Com o experimental
-do Brasil Colonial e o modelo da Turquia e do Cáucaso, há 50 combinações. O perfil padrão usa todas as
+Os 12 modelos latino-americanos compartilham quatro perfis. Com os dois
+experimentais regionais e o modelo da Turquia e do Cáucaso, há 51 combinações
+no menu. O perfil padrão usa todas as
 pessoas da seleção original. Os demais permitem comparar hipóteses.
 
 | Perfil | Pessoas selecionadas antes dos filtros por SNP |

@@ -9,7 +9,8 @@ import numpy as np
 
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
 from cone_sul import CONE_SUL_IBERIAN_LABEL
-from perfis import PORTUGAL, PORTUGAL_TRIAL, SAME_GROUP
+from perfis import (PORTUGAL, REGIONAL_TRIAL, TRIALS, SAME_GROUP,
+                    REGIONAL_MAINLAND, EAST_SEPHARDIC, MAGHREB_JEWISH)
 import turquia_caucaso as tc
 import caribe as cb
 
@@ -140,8 +141,27 @@ def rank_candidates(info, eligible, scores):
     info['candidates'].sort(key=lambda r:-r.get('log_likelihood_per_effective_snp',-float('inf')))
 
 
+def regional_comparison(s):
+    """Keep sampled IDs explicit. A nationwide cohort cannot identify a region."""
+    if s['label'] == IBERIAN:
+        return [('Norte de Portugal (aprox. via Galícia)', [REGIONAL_MAINLAND[0]]),
+                ('Centro de Portugal (aprox. via Extremadura)', [REGIONAL_MAINLAND[1]]),
+                ('Sul de Portugal (aprox. via Andaluzia)', [REGIONAL_MAINLAND[2]])]
+    if 'IBS_CanaryIslands.HO' in s['populations']:
+        return [('Madeira (aprox. geográfica via Canárias)', ['IBS_CanaryIslands.HO']),
+                ('Baleares', ['Spanish_Baleares.HO']), ('Menorca', ['Spanish_Menorca.HO'])]
+    if set(s['populations']) == set(EAST_SEPHARDIC + MAGHREB_JEWISH):
+        return [('Sefardita ibérico (aprox. via Turquia e Bálcãs)', list(EAST_SEPHARDIC)),
+                ('Sefardita do Norte da África (Marrocos)', list(MAGHREB_JEWISH))]
+
+
 def candidate_groups(panel, sources, j):
     s = sources[j]
+    profile = getattr(panel, 'reference_options', {}).get('profile')
+    if profile == REGIONAL_TRIAL:
+        comparison = regional_comparison(s)
+        if comparison:
+            return comparison
     def root(x):
         while panel.catalog_by_id[x].get('subset_of'):
             x=panel.catalog_by_id[x]['subset_of']
@@ -186,7 +206,7 @@ def candidate_groups(panel, sources, j):
             label='Judeu Ashkenazi'
         # Labels are disambiguated; a population name is not inferred from
         # another country or substituted for an unavailable cohort.
-        if getattr(panel, 'reference_options', {}).get('profile') == PORTUGAL_TRIAL:
+        if profile in TRIALS:
             group = SAME_GROUP.get(p, p)
             previous = next((members for _, members in groups
                              if SAME_GROUP.get(members[0], members[0]) == group), None)
@@ -256,8 +276,10 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         dominican_islands=cb.is_dominican(sources) and set(s['populations']) in (
             set(cb.INSULAR_SUBSETS),{*cb.DOM_BALEARIC,*cb.CRI_CANARIES},{*cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'})
         canary_pool=set(cb.CANARIES).issubset(s['populations'])
-        portuguese = s['label'] == IBERIAN and PORTUGAL in s['populations'] and len(groups)>1
-        match_depth=portuguese or cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
+        regional = (getattr(panel, 'reference_options', {}).get('profile') == REGIONAL_TRIAL
+                    and regional_comparison(s) is not None)
+        portuguese = s['label'] == IBERIAN and PORTUGAL in s['populations'] and len(groups)>1 and not regional
+        match_depth=regional or portuguese or cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
             s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
         for label,pops in groups:
@@ -296,6 +318,8 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                     counts.append((count.astype(int),(2*effective_called).astype(int)))
         info=dict(status='single_reference' if len(records)==1 else 'insufficient_support',
                   candidates=records)
+        if regional:
+            info['experimental_proxies'] = True
         # Sparse chip overlap must not erase a supported Spanish comparison.
         pt_index = next((i for i, r in enumerate(eligible) if r['populations'] == [PORTUGAL]), None)
         if portuguese and pt_index is not None:
@@ -354,5 +378,8 @@ def similarity_items(result, row):
         return []
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
+    candidates = info['candidates']
+    if info.get('experimental_proxies'):
+        candidates = [c for c in candidates if 'log_likelihood_per_effective_snp' in c]
     return [(c['label']+(' · n=1' if c.get('singleton_island') else ''),c['tier'])
-            for c in info['candidates'][:MAX_DISPLAY_POPULATIONS]]
+            for c in candidates[:MAX_DISPLAY_POPULATIONS]]

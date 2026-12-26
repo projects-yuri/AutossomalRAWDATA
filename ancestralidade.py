@@ -9,8 +9,6 @@ from collections import Counter
 import csv, gzip, hashlib, html, io, json, re, zipfile
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize
-from numba import njit
 from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from leitura_linhagens import file_header, is_vcf, declared_builds
@@ -26,7 +24,7 @@ import caribe as cb
 import perfis as pf
 from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
 
-VERSION = '1.50.0'
+VERSION = '1.51.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -557,57 +555,21 @@ def harmonize(panel, raw, filename='raw.txt', build='37'):
         raise ValueError(f'Apenas {len(ids)} SNPs compatíveis. Verifique formato, rsIDs e build 37; mínimo técnico: 200.')
     return np.array(ids,dtype=int),np.array(dosage,dtype=np.int8),qc
 
-@njit(cache=True)
+# Keep the public API without loading LLVM or SciPy on the landing page.
 def hmm_forward(E, retention, w):
-    n,k,_=E.shape
-    a=np.zeros((k,k)); ll=0.0
-    for t in range(n):
-        r=a.sum(axis=1); c=a.sum(axis=0)
-        x=retention[t]; y=1-x
-        b=np.empty((k,k)); total=0.0
-        for i in range(k):
-            for j in range(k):
-                prior=w[i]*w[j] if t==0 else x*x*a[i,j]+x*y*(r[i]*w[j]+w[i]*c[j])+y*y*w[i]*w[j]
-                b[i,j]=prior*E[t,i,j]; total+=b[i,j]
-        if total<=0 or not np.isfinite(total):
-            return -1e300
-        ll+=np.log(total); a=b/total
-    return ll
+    from motor_hmm import hmm_forward as forward
+    return forward(E, retention, w)
 
-@njit(cache=True)
+
 def hmm_posterior_context(E, retention, w):
-    n,k,_=E.shape
-    hist=np.empty((n,k,k)); scales=np.empty(n); a=np.zeros((k,k))
-    for t in range(n):
-        r=a.sum(axis=1); c=a.sum(axis=0)
-        x=retention[t]; y=1-x
-        b=np.empty((k,k)); total=0.0
-        for i in range(k):
-            for j in range(k):
-                prior=w[i]*w[j] if t==0 else x*x*a[i,j]+x*y*(r[i]*w[j]+w[i]*c[j])+y*y*w[i]*w[j]
-                b[i,j]=prior*E[t,i,j]; total+=b[i,j]
-        a=b/total; scales[t]=total; hist[t]=a
-    b=np.ones((k,k)); q=np.empty((n,k))
-    for t in range(n-1,-1,-1):
-        post=hist[t]*b; post/=post.sum(); q[t]=post.sum(axis=1)
-        # Reuse the forward buffer for the predictive state distribution.
-        # E is strictly positive for smoothed allele frequencies.
-        predictive=post/np.maximum(E[t],1e-300)
-        hist[t]=predictive/predictive.sum()
-        if t==0:
-            break
-        v=b*E[t]/scales[t]
-        r=v@w; c=w@v; total=w@v@w
-        x=retention[t]; y=1-x
-        for i in range(k):
-            for j in range(k):
-                b[i,j]=x*x*v[i,j]+x*y*(r[i]+c[j])+y*y*total
-    return q,hist
+    from motor_hmm import hmm_posterior_context as posterior
+    return posterior(E, retention, w)
 
-@njit(cache=True)
+
 def hmm_posterior(E, retention, w):
-    q,_=hmm_posterior_context(E,retention,w)
-    return q
+    from motor_hmm import hmm_posterior as posterior
+    return posterior(E, retention, w)
+
 
 def emissions(P,g):
     a=P[:,:,None]; b=P[:,None,:]
@@ -679,6 +641,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     def indep(w):
         f=P@w
         return -np.mean(g*np.log(f)+(2-g)*np.log1p(-f))
+    from scipy.optimize import minimize
     init=minimize(indep,np.ones(k)/k,method='SLSQP',bounds=bounds,constraints=constraint,
                   options={'maxiter':200,'ftol':1e-10})
     starts=[np.ones(k)/k, init.x if init.success else np.linspace(1,2,k)/np.linspace(1,2,k).sum()]

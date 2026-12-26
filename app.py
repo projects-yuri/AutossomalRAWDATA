@@ -3,8 +3,15 @@ from pathlib import Path
 from copy import deepcopy
 import json
 import hashlib
-import pandas as pd
 import streamlit as st
+
+st.set_page_config(page_title='yAdmixture · Ancestralidade', page_icon='🧬', layout='wide')
+# Send feedback to a new visitor before the data libraries and catalog load.
+startup = st.empty()
+if 'model_version' not in st.session_state:
+    startup.info('yAdmixture · Carregando referências…')
+
+import pandas as pd
 from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_RECENT, BRAZIL_CONTROLLED, BRAZIL_OUTLIERS, BRAZIL_RESTRICTED, BRAZIL_NATIVE_JEWISH_CONTROLLED, IMMIGRANT_SOURCE_LABELS, SEPHARDIC_MENA_EUROPE_LABEL, SEPHARDIC_IBERIA_LABEL, SEPHARDIC_IBERIA_REASON, SEPHARDIC_BALKAN_LABEL, LATAM_REFERENCE_NOTE, DISPLAY_NOTE, JEWISH_PROXY_NOTE, report_rows, Panel, SECTIONS, VERSION, simulated_raw, render_html, unpack_raw
 import turquia_caucaso as tc
 import caribe as cb
@@ -24,9 +31,8 @@ from i18n import (LANGUAGES, translate, selection_id, html_translation, BRAZIL_I
 from interface import APP_STYLE, brand_header, sidebar_brand, upload_note
 REGIONS = ['Brasil', 'Cone Sul', tc.REGION, cb.REGION]
 ROOT = Path(__file__).resolve().parent
-st.set_page_config(page_title='yAdmixture · Ancestralidade', page_icon='🧬', layout='wide')
 
-@st.cache_resource(show_spinner='Carregando referências…')
+@st.cache_resource(show_spinner=False, max_entries=1)
 def load_panel(version):
     panel = Panel(ROOT / 'referencias')
     for array in panel.z.values():
@@ -107,7 +113,7 @@ def select_region(panel):
     load_preset(panel)
 
 def initialize(panel):
-    if 'sample_sizes' not in st.session_state:
+    if 'sample_sizes' not in st.session_state or 'active_profile' not in st.session_state:
         editor.install_options()
     if 'sources' not in st.session_state:
         st.session_state.sources = deepcopy(next(iter(panel.models.values())))
@@ -159,7 +165,7 @@ def load_demo(panel):
     st.session_state.demo_raw = simulated_raw(panel)
     st.session_state.input_mode = 'Demonstração'
     st.session_state.sample_name = 'Demonstração simulada'
-    if st.session_state.get('active_profile') == pf.PORTUGAL_TRIAL:
+    if st.session_state.get('active_profile') in pf.TRIALS:
         # Loading simulated data should retain the experiment.
         st.session_state.result = st.session_state.downloads = None
         st.session_state.result_fingerprint = None
@@ -290,12 +296,26 @@ def show_portugal_comparison(panel, raw, filename, result, current, t):
 
 
 def app():
-    panel = load_panel(VERSION)
+    try:
+        panel = load_panel(VERSION)
+    except (OSError, ValueError, KeyError):
+        startup.error('Não foi possível carregar o painel de referências. Confira se a atualização do site terminou.')
+        st.button('Tentar novamente')
+        return
+    startup.empty()
     initialize(panel)
-    if 'pending_preset' in st.session_state:
-        st.session_state.preset=st.session_state.pop('pending_preset')
+    pending = st.session_state.pop('pending_preset', None)
+    if pending in panel.models:
+        st.session_state.preset=pending
         st.session_state.model_region=preset_region(st.session_state.preset)
-    st.session_state.last_valid_preset = st.session_state.preset
+    # A cached tab can send a profile from another region after a deploy.
+    state = st.session_state
+    state.last_valid_preset = state.preset
+    if (state.active_profile not in (*pf.available_profiles(state.preset),'custom')
+            or (state.active_profile in pf.TRIALS and
+                (state.sources,state.sample_sizes) != pf.profile_sources(panel,state.preset,state.active_profile))):
+        load_preset(panel)
+        state.selection_recovered = True
     if 'pending_build' in st.session_state:
         st.session_state.build = st.session_state.pop('pending_build')
     st.markdown(APP_STYLE, unsafe_allow_html=True)
@@ -355,7 +375,9 @@ def app():
             with name_col:
                 st.text_input(t('Nome no relatório'),max_chars=100,key='sample_name')
             with profile_col:
-                profiles=list(pf.available_profiles(st.session_state.preset))
+                # The Portugal-only experiment remains reproducible from saved JSON.
+                profiles=[k for k in pf.available_profiles(st.session_state.preset)
+                          if k != pf.PORTUGAL_TRIAL or k == st.session_state.active_profile]
                 if st.session_state.active_profile=='custom':profiles.append('custom')
                 # Resend the active ID even when only its translated label changed.
                 st.session_state.profile_choice = st.session_state.active_profile
@@ -363,7 +385,7 @@ def app():
                 st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k, names=labels:t(names[k]),
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
-                reload_profile = pf.PORTUGAL_TRIAL if st.session_state.active_profile == pf.PORTUGAL_TRIAL else 'base'
+                reload_profile = state.active_profile if state.active_profile in pf.TRIALS else 'base'
                 st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,reload_profile))
             if st.session_state.pop('selection_recovered', False):
                 st.warning(t(nomes.SELECTION_WARNING))
@@ -396,6 +418,10 @@ def app():
                     epoch = f'{st.session_state.editor_epoch}_{lang}'
                     sources = st.session_state.sources
                     before_edit=deepcopy(sources)
+                    # Format the shared catalog once per rerun, not once per source.
+                    population_labels = editor.unique_labels({
+                        p['id']: f"{t(p['label'])} · n={editor.selected_n(panel,p['id'])} [{t(p['region'])}]"
+                        for p in panel.catalog})
                     source_cols = st.columns(2)
                     for i, s in enumerate(sources):
                         total = editor.total(panel,s)
@@ -406,7 +432,7 @@ def app():
                                 s['label'] = edited_label
                             s['section'] = c2.selectbox(t('Categoria do relatório'), list(SECTIONS), index=list(SECTIONS).index(s['section']), key=f'e{epoch}_s{i}_section', format_func=t)
                             previous_populations = s['populations'].copy()
-                            s['populations'] = st.multiselect(t('Populações desta fonte'), options=[p['id'] for p in panel.catalog], default=s['populations'], key=f'e{epoch}_s{i}_pops', format_func=lambda p: f"{t(panel.catalog_by_id[p]['label'])} · n={editor.selected_n(panel,p)} [{t(panel.catalog_by_id[p]['region'])}]", help=t('Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.'))
+                            s['populations'] = st.multiselect(t('Populações desta fonte'), options=[p['id'] for p in panel.catalog], default=s['populations'], key=f'e{epoch}_s{i}_pops', format_func=population_labels.__getitem__, help=t('Digite para buscar. Várias populações selecionadas serão agrupadas em uma única fonte.'))
                             if s['populations'] != previous_populations:
                                 # Retain the coverage policy for optional cohorts that are still present.
                                 optional=[k for k in s.get('optional_populations',[]) if k in s['populations']]
@@ -443,7 +469,8 @@ def app():
                     with st.expander(t('Escolher uma população conhecida · opcional')):
                         st.write(t('Se você conhece uma origem familiar, pode escolher uma referência correspondente. Isso muda as fontes da comparação, sem fixar percentuais.'))
                         with st.form('known_population'):
-                            pop = st.selectbox(t('População conhecida'), [p['id'] for p in panel.catalog], format_func=lambda p: f"{t(panel.catalog_by_id[p]['label'])} · n={panel.catalog_by_id[p]['n']}", key='known_pop')
+                            known = editor.unique_labels({p['id']: f"{t(p['label'])} · n={p['n']}" for p in panel.catalog})
+                            pop = st.selectbox(t('População conhecida'), list(known), format_func=known.__getitem__, key='known_pop')
                             action = st.radio(t('Como usar'), ['Substituir uma fonte', 'Adicionar fonte separada'], horizontal=True, key='known_action', format_func=t)
                             labels = tuple((t(s['label']) for s in st.session_state.sources))
                             target = st.selectbox(t('Fonte para substituir'), range(len(labels)), format_func=lambda i, labels=labels: labels[i], key='known_target', help=t('Usada apenas quando a ação for substituir uma fonte.')) if st.session_state.sources else None
@@ -585,6 +612,8 @@ def app():
                         st.caption(t(nomes.PORTUGAL_COVERAGE, v0=pop['covered_snps'], v1=quality['n_snps']))
             if quality.get('profile') == pf.PORTUGAL_TRIAL:
                 st.info(t(nomes.TRIAL_LIMIT))
+            elif quality.get('profile') == pf.REGIONAL_TRIAL:
+                st.info(t(nomes.REGIONAL_LIMIT))
             if is_caribe:
                 is_dom=cb.is_dominican(result['config']['sources'])
                 if 'canary_snps' in quality:
@@ -649,7 +678,7 @@ def app():
                         with st.expander(t('Comparar referências bantu')):
                             st.caption(t('Compara Quênia + Moçambique, Quênia somente e Moçambique somente, com os mesmos SNPs. O relatório principal permanece independente dessa comparação.'))
                             st.caption(t('A comparação refaz os três ajustes nos SNPs comuns; o cenário completo pode diferir do relatório principal.'))
-                            if result['config'].get('profile') != pf.PORTUGAL_TRIAL:
+                            if result['config'].get('profile') not in pf.TRIALS:
                                 st.caption(t('O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.'))
                             try:
                                 bantu_variants(result['config']['sources'])
@@ -738,7 +767,7 @@ def app():
                                 if ASH_OMISSION_POPULATION in panel.index:
                                     alternative=deepcopy(result['config'])
                                     next(s for s in alternative['sources'] if s['label']=='Judeu Ashkenazi')['populations']=[ASH_OMISSION_POPULATION]
-                                    alternative.update(pf.options_for(alternative,alternative['sources']))
+                                    alternative.update(pf.options_for(result['config'],alternative['sources']))
                                     alternative['profile']='custom'
                                     alternative['version']=VERSION
                                     st.caption(t('A omissão é experimental: a referência retirada não apresentou falha de qualidade estabelecida. O resultado muda com as demais fontes; nenhum percentual é garantido.'))
@@ -786,7 +815,7 @@ def app():
                             if european_eligible:
                                 alternative = deepcopy(result['config'])
                                 alternative['sources'] = conservative_european_sources(alternative['sources'])
-                                alternative.update(pf.options_for(alternative,alternative['sources']))
+                                alternative.update(pf.options_for(result['config'],alternative['sources']))
                                 alternative['profile']='custom'
                                 st.caption(t('O modelo para download mantém alemães e eslavos ampliados e restaura as sete referências italianas anteriores. Toscana e Emília ficam nos controles de sensibilidade.'))
                                 st.download_button(t('Baixar modelo de revisão europeia'), config_bytes(validate_config(panel, alternative)),
@@ -796,7 +825,7 @@ def app():
                                 if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
                                     st.caption(t(CONE_SUL_MODERN_NOTE))
                                 st.caption(t(CONE_SUL_NOTE))
-                            elif (result['config'].get('profile') != pf.PORTUGAL_TRIAL and
+                            elif (result['config'].get('profile') not in pf.TRIALS and
                                   any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources'])):
                                 st.caption(t(JEWISH_PROXY_NOTE))
                             else:

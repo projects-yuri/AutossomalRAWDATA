@@ -1,5 +1,6 @@
 """Session-local reference choices, independent from the shared panel."""
 from copy import deepcopy
+from collections import Counter
 import pandas as pd
 import streamlit as st
 import nomes
@@ -8,6 +9,13 @@ from i18n import selection_id
 
 
 WEIGHT_LABELS = {'balanced': 'Automática', 'observed': 'Proporcional à amostra'}
+
+
+def unique_labels(labels):
+    """Streamlit round-trips displayed text. Keep equal-size cohorts distinct."""
+    counts = Counter(labels.values())
+    return {key: label if counts[label] == 1 else f'{label} · {key}'
+            for key, label in labels.items()}
 
 
 def _weight_id(value):
@@ -71,7 +79,11 @@ def profile_description(panel,t):
         st.caption(t(nomes.WHY[state.preset]))
     else:
         st.caption(t(nomes.profile_detail(profile, state.sources)))
-    if profile == pf.PORTUGAL_TRIAL:
+    if profile == pf.REGIONAL_TRIAL:
+        st.caption(t(nomes.REGIONAL_LIMIT))
+        if any(s['label']==pf.ITALIAN_LABEL for s in state.sources):
+            st.caption(t(nomes.REGIONAL_MIGRANTS))
+    elif profile == pf.PORTUGAL_TRIAL:
         st.caption(t(nomes.TRIAL_LIMIT))
     elif profile!='base' and profile!='custom':
         st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
@@ -79,7 +91,7 @@ def profile_description(panel,t):
     summary=[f"{t(s['label'])} · {total(panel,s)}" for s in state.sources if s['label'] in relevant]
     if summary:
         st.caption('　|　'.join(summary))
-    if profile != pf.PORTUGAL_TRIAL and any(s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations'] for s in state.sources):
+    if profile not in pf.TRIALS and any(s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations'] for s in state.sources):
         st.caption(t(nomes.PORTUGAL_NOTE))
 
 
@@ -93,7 +105,7 @@ def balance_editor(panel,t):
     sources=state.sources
     if not sources:return
     epoch=str(state.editor_epoch)+'_'+str(state.plan_epoch)
-    if state.active_profile == pf.PORTUGAL_TRIAL:
+    if state.active_profile in pf.TRIALS:
         st.caption(t(nomes.TRIAL_BALANCE))
     else:
         st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
@@ -113,6 +125,8 @@ def balance_editor(panel,t):
     def label(k):
         return t(panel.catalog_by_id[k]['label'])
     def group_label(g):
+        if g['group']=='Turquia e Bálcãs':
+            return t(g['group'])
         return label(g['group']) if g['group'] in panel.catalog_by_id else label(g['populations'][0])
     _,plan=pf.group_plan(panel,source,state.sample_sizes,mode,state.weight_caps,profile=state.active_profile)
     table=[{t('População'):group_label(g),

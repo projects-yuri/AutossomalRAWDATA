@@ -79,7 +79,7 @@ def jewish_variants(sources, *, profile=None):
     without_ash=[deepcopy(s) for s in clean if s['label']!='Judeu Ashkenazi']
     variants=[('Padrão sem Druze',clean),('Referência judaica ampla' if recent or intermediate else 'Referência judaica mediterrânea',mediterranean),('Sem referência Ashkenazi',without_ash)]
     if intermediate:
-        reduced = 'Núcleo sefardita reduzido' if profile == pf.PORTUGAL_TRIAL else 'Núcleo sefardita reduzido (14)'
+        reduced = 'Núcleo sefardita reduzido' if profile in pf.TRIALS else 'Núcleo sefardita reduzido (14)'
         variants.append((reduced,[jewish_source(recent=True) if s['label']==label else deepcopy(s) for s in clean]))
     return variants
 

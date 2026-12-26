@@ -13,6 +13,11 @@ from cone_sul import INSULAR_POPULATIONS
 
 PORTUGAL = 'Portugal_GSE129663'
 PORTUGAL_TRIAL = 'portugal_only'
+REGIONAL_TRIAL = 'iberian_regional'
+TRIALS = (REGIONAL_TRIAL, PORTUGAL_TRIAL)
+REGIONAL_MAINLAND = ('Spanish_Galicia.HO', 'Spanish_Extremadura.HO', 'Spanish_Andalucia.HO')
+EAST_SEPHARDIC = ('Turkish_Jew.HO', 'Sephardic_Bulgaria_GSE21478')
+MAGHREB_JEWISH = ('Moroccan_Jew.HO', 'Jew_Moroccan.HO')
 # Subsets of the Colonial baseline. Preserve all other populations and
 # complementary Amazonian frequencies, without creating synthetic individuals.
 TRIAL_SIZES = {
@@ -64,12 +69,30 @@ def load_sizes(folder,manifest):
 
 
 def available_profiles(preset):
-    from ancestralidade import BRAZIL_NO_RECENT
+    from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_CONTROLLED
     if preset == tc.MODEL:
         return ('base',)
     if preset == BRAZIL_NO_RECENT:
-        return ('base', PORTUGAL_TRIAL, *PROFILES[1:])
+        return ('base', REGIONAL_TRIAL, *PROFILES[1:], PORTUGAL_TRIAL)
+    if preset == BRAZIL_CONTROLLED:
+        return ('base', REGIONAL_TRIAL, *PROFILES[1:])
     return PROFILES
+
+
+def regional_trial(panel, preset):
+    from ancestralidade import BRAZIL_CONTROLLED, BRAZIL_NO_RECENT, jewish_source
+    if preset not in (BRAZIL_NO_RECENT, BRAZIL_CONTROLLED):
+        raise ValueError('Perfil incompatível com a região.')
+    recipe = deepcopy(panel.models[preset])
+    # Keep the national cohort supplemental, never part of a regional rank.
+    recipe[0].update(populations=[*REGIONAL_MAINLAND, PORTUGAL],
+                     optional_populations=[PORTUGAL])
+    jewish = jewish_source(intermediate=True)
+    recipe = [jewish if s['label']==jewish['label'] else s for s in recipe]
+    sizes = {**TRIAL_SIZES, 'Turkish_Jew.HO': 2}
+    if preset == BRAZIL_CONTROLLED:
+        sizes['Czech.HO'] = 4
+    return recipe, sizes
 
 
 def portugal_trial(panel):
@@ -82,17 +105,20 @@ def portugal_trial(panel):
 
 def group_plan(panel, source, sizes, weighting, caps, *, profile=None):
     """Per-cohort multipliers. An absent observation always contributes zero."""
+    if profile is None:
+        profile = getattr(panel, 'reference_options', {}).get('profile')
     groups={}
     pops=source['populations']
     for k in pops:
-        groups.setdefault(SAME_GROUP.get(k,k),[]).append(k)
+        group = SAME_GROUP.get(k,k)
+        if profile == REGIONAL_TRIAL and k in EAST_SEPHARDIC:
+            group = 'Turquia e Bálcãs'
+        groups.setdefault(group,[]).append(k)
     totals={g:sum(sizes.get(k,panel.catalog_by_id[k]['n']) for k in members)
             for g,members in groups.items()}
     # The Portuguese trial gives each population in a source the same
     # nominal weight, even alongside a singleton. No individual is upweighted.
-    if profile is None:
-        profile = getattr(panel, 'reference_options', {}).get('profile')
-    floor = 1 if profile == PORTUGAL_TRIAL else 2
+    floor = 1 if profile in TRIALS else 2
     limit=max(floor,min(totals.values())) if len(groups)>1 else None
     factors={}
     plan=[]
@@ -110,12 +136,17 @@ def group_plan(panel, source, sizes, weighting, caps, *, profile=None):
 def settings(panel,sources,*,sample_sizes=None,weight_caps=None,weighting='balanced',profile='base'):
     sizes={} if sample_sizes is None else sample_sizes
     caps={} if weight_caps is None else weight_caps
-    if weighting not in ('balanced','observed') or profile not in (*PROFILES,PORTUGAL_TRIAL,'custom'):
+    if weighting not in ('balanced','observed') or profile not in (*PROFILES,*TRIALS,'custom'):
         raise ValueError('Perfil ou balanceamento inválido.')
     if not isinstance(sizes,dict) or not isinstance(caps,dict):
         raise ValueError('Configuração de referências inválida.')
     if profile == PORTUGAL_TRIAL and (sources, sizes) != portugal_trial(panel):
         raise ValueError('Perfil ou balanceamento inválido.')
+    if profile == REGIONAL_TRIAL:
+        from ancestralidade import BRAZIL_NO_RECENT, BRAZIL_CONTROLLED
+        if not any((sources, sizes) == regional_trial(panel, preset)
+                   for preset in (BRAZIL_NO_RECENT, BRAZIL_CONTROLLED)):
+            raise ValueError('Perfil ou balanceamento inválido.')
     members={p for s in sources for p in s['populations']}
     for k,n in sizes.items():
         if k not in members or type(n) is not int or n not in panel.size_options.get(k,{}):
@@ -161,6 +192,8 @@ def profile_sources(panel,preset,profile):
         raise ValueError('Perfil incompatível com a região.')
     if profile == PORTUGAL_TRIAL:
         recipe, sizes = portugal_trial(panel)
+    elif profile == REGIONAL_TRIAL:
+        recipe, sizes = regional_trial(panel,preset)
     else:
         recipe, sizes = deepcopy(panel.models[preset]), {}
     if profile=='base':return recipe,sizes
@@ -204,7 +237,7 @@ def options_for(config,sources=None):
     opts={k:config[k] for k in ('sample_sizes','weight_caps','weighting','profile') if k in config}
     if sources is not None:
         members={p for s in sources for p in s['populations']}
-        if opts.get('profile') == PORTUGAL_TRIAL and sources != config['sources']:
+        if opts.get('profile') in TRIALS and sources != config['sources']:
             # When a diagnostic substitutes other sources, carry over the
             # singleton-based ceiling on unchanged Western Bantu groups.
             opts['profile'] = 'custom'
@@ -214,6 +247,17 @@ def options_for(config,sources=None):
                     if 'Kongo.DG' in s['populations'] and s in config['sources']:
                         for k in s['populations']:
                             caps.setdefault(k, 1)
+                    if 'Polish.DG' in s['populations'] and s in config['sources']:
+                        for k in s['populations']:
+                            caps.setdefault(k, 1)
+                    if (config['profile']==REGIONAL_TRIAL and s in config['sources']
+                            and set(s['populations'])==set(EAST_SEPHARDIC+MAGHREB_JEWISH)):
+                        # An auxiliary fit with a different recipe uses independent
+                        # group keys. Retain the two pooled weights where supported.
+                        total=caps.pop(EAST_SEPHARDIC[0],4)
+                        caps[EAST_SEPHARDIC[0]]=max(1,total//2)
+                        caps[EAST_SEPHARDIC[1]]=max(1,total-total//2)
+                        caps.setdefault(MAGHREB_JEWISH[0],4)
                 opts['weight_caps'] = caps
         for k in ('sample_sizes','weight_caps'):
             if k in opts:opts[k]={p:n for p,n in opts[k].items() if p in members}

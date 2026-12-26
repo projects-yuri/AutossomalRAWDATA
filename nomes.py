@@ -2,7 +2,7 @@
 import caribe as cb
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_EXPANDED_NOTE
 import turquia_caucaso as tc
-from perfis import PORTUGAL_TRIAL
+from perfis import PORTUGAL_TRIAL, REGIONAL_TRIAL
 
 TEXT={}
 WHY={}
@@ -215,3 +215,31 @@ TRIAL_COMMON = text(
 TRIAL_SHORT = text('Poucos SNPs em comum para comparar os painéis peninsulares.',
                    'Too few shared SNPs to compare mainland panels.',
                    'Hay pocos SNP en común para comparar los paneles peninsulares.')
+
+# Regional hypotheses stay paired with the sampled populations in every export.
+BR_PROFILES[REGIONAL_TRIAL] = text(
+    'Experimental — Base ibérica regional balanceada',
+    'Experimental — Balanced regional Iberian panel',
+    'Experimental — Base ibérica regional equilibrada')
+BR_DETAIL[REGIONAL_TRIAL] = text(
+    'A Península reúne Galícia (5), Extremadura (5), Andaluzia (4) e Portugal (10). Cada grupo tem peso inicial 4. Portugal complementa o cálculo nos SNPs disponíveis e fica fora da classificação regional.',
+    'The mainland panel includes Galicia (5), Extremadura (5), Andalusia (4) and Portugal (10). Each group starts with weight 4. Portugal contributes at covered SNPs and is excluded from the regional ranking.',
+    'La península reúne Galicia (5), Extremadura (5), Andalucía (4) y Portugal (10). Cada grupo tiene un peso inicial de 4. Portugal contribuye en los SNP disponibles y queda fuera de la clasificación regional.')
+REGIONAL_LIMIT = text(
+    'Os nomes portugueses indicam aproximações geográficas. As amostras regionais são espanholas. Não há amostras da Madeira ou dos Açores. A comparação sefardita usa Turquia e Bulgária (4 pessoas) e judeus do Marrocos (4).',
+    'Portuguese place names are geographic proxies. Regional samples come from Spain. There are no samples from Madeira or the Azores. The Sephardic comparison uses Turkey and Bulgaria (4 people) and Moroccan Jews (4).',
+    'Los nombres portugueses son aproximaciones geográficas. Las muestras regionales son españolas. No hay muestras de Madeira ni de las Azores. La comparación sefardí usa Turquía y Bulgaria (4 personas) y judíos de Marruecos (4).')
+REGIONAL_MIGRANTS = text(
+    'Imigração reduzida · Alemanha e Europa Central (8), Itália (7) e grupos eslavos (4).',
+    'Reduced immigration · Germany and Central Europe (8), Italy (7) and Slavic groups (4).',
+    'Inmigración reducida · Alemania y Europa Central (8), Italia (7) y grupos eslavos (4).')
+text('Turquia e Bálcãs','Turkey and the Balkans','Turquía y los Balcanes')
+for row in [
+    ('Norte de Portugal (aprox. via Galícia)', 'Northern Portugal (Galicia proxy)', 'Norte de Portugal (aprox. por Galicia)'),
+    ('Centro de Portugal (aprox. via Extremadura)', 'Central Portugal (Extremadura proxy)', 'Centro de Portugal (aprox. por Extremadura)'),
+    ('Sul de Portugal (aprox. via Andaluzia)', 'Southern Portugal (Andalusia proxy)', 'Sur de Portugal (aprox. por Andalucía)'),
+    ('Madeira (aprox. geográfica via Canárias)', 'Madeira (Canary Islands geographic proxy)', 'Madeira (aprox. geográfica por Canarias)'),
+    ('Sefardita ibérico (aprox. via Turquia e Bálcãs)', 'Iberian Sephardic (Turkey and Balkans proxy)', 'Sefardí ibérico (aprox. por Turquía y los Balcanes)'),
+    ('Sefardita do Norte da África (Marrocos)', 'North African Sephardic (Morocco)', 'Sefardí del norte de África (Marruecos)'),
+]:
+    text(*row)
