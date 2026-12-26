@@ -78,7 +78,7 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
             sim=None
             sim_height=0.
             if items:
-                heading=wrap([('✦ '+t(similarity_title(row))+':',muted)],8.42,sim_font,'normal')
+                heading=wrap([('✦ '+t(similarity_title(row,result))+':',muted)],8.42,sim_font,'normal')
                 candidates=[(SIMILARITY_COLORS[tier],wrap([(t(name),SIMILARITY_COLORS[tier])],8.05,sim_font,'normal'))
                             for name,tier in items]
                 sim=(heading,candidates)

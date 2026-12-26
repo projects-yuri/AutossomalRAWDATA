@@ -24,7 +24,7 @@ import caribe as cb
 import perfis as pf
 from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
 
-VERSION = '1.51.0'
+VERSION = '1.52.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -578,7 +578,7 @@ def emissions(P,g):
 
 def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', build='37',
             spacing_cm=pf.SPACING, generations=8, coverage=0.8, progress=None, marker_ids=None, snp_mode=None,
-            sample_sizes=None,weight_caps=None,weighting='balanced',profile='base'):
+            sample_sizes=None,weight_caps=None,weighting='balanced',profile='base',regional_preset=None):
     if not .005<=spacing_cm<=.2 or not 1<=generations<=30 or not .5<=coverage<=1:
         raise ValueError('Parâmetros avançados fora dos limites permitidos.')
     def say(s):
@@ -587,7 +587,7 @@ def analyze(panel, raw, sources, name='Minha análise', filename='raw.txt', buil
     say('Conferindo o RAW e harmonizando alelos…')
     sources=json.loads(json.dumps(sources))
     panel.validate_sources(sources)
-    panel=pf.analysis_panel(panel,sources,sample_sizes=sample_sizes,weight_caps=weight_caps,weighting=weighting,profile=profile)
+    panel=pf.analysis_panel(panel,sources,sample_sizes=sample_sizes,weight_caps=weight_caps,weighting=weighting,profile=profile,regional_preset=regional_preset)
     P,cov,manifest=panel.frequencies(sources,coverage=coverage)
     ids,g,qc=harmonize(panel,raw,filename,build)
     strict=np.ones(len(ids),dtype=bool)
@@ -819,7 +819,7 @@ def _similarity_markup(row,result,language):
     esc=html.escape
     names=''.join(
         f'<li class="aa-sim-{tier}">{esc(translate(label,language))}</li>' for label,tier in items)
-    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(similarity_title(row),language))}:</span><ul class="aa-sim-list">{names}</ul></div>'
+    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(similarity_title(row,result),language))}:</span><ul class="aa-sim-list">{names}</ul></div>'
 
 
 def _render_html_pt(result,language='pt',show_references=True):

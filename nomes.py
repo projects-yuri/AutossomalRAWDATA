@@ -167,6 +167,8 @@ PORTUGAL_NOTE = text(
 
 def profile_detail(profile, sources):
     from perfis import PORTUGAL
+    if profile == REGIONAL_TRIAL:
+        return BR_DETAIL[REGIONAL_TRIAL]
     return (BR_DETAIL if sources and PORTUGAL in sources[0]['populations'] else DETAIL)[profile]
 
 
@@ -216,30 +218,35 @@ TRIAL_SHORT = text('Poucos SNPs em comum para comparar os painéis peninsulares.
                    'Too few shared SNPs to compare mainland panels.',
                    'Hay pocos SNP en común para comparar los paneles peninsulares.')
 
-# Regional hypotheses stay paired with the sampled populations in every export.
 BR_PROFILES[REGIONAL_TRIAL] = text(
     'Experimental — Base ibérica regional balanceada',
     'Experimental — Balanced regional Iberian panel',
     'Experimental — Base ibérica regional equilibrada')
 BR_DETAIL[REGIONAL_TRIAL] = text(
-    'A Península reúne Galícia (5), Extremadura (5), Andaluzia (4) e Portugal (10). Cada grupo tem peso inicial 4. Portugal complementa o cálculo nos SNPs disponíveis e fica fora da classificação regional.',
-    'The mainland panel includes Galicia (5), Extremadura (5), Andalusia (4) and Portugal (10). Each group starts with weight 4. Portugal contributes at covered SNPs and is excluded from the regional ranking.',
-    'La península reúne Galicia (5), Extremadura (5), Andalucía (4) y Portugal (10). Cada grupo tiene un peso inicial de 4. Portugal contribuye en los SNP disponibles y queda fuera de la clasificación regional.')
+    'Você pode editar fontes, quantidades e pesos em Modelos sem sair do perfil experimental. Ao analisar novamente, o índice usa as referências selecionadas.',
+    'Edit sources, counts and weights under Models without leaving the experimental profile. Run the analysis again to update the index with the selected references.',
+    'Puedes editar fuentes, cantidades y pesos en Modelos sin salir del perfil experimental. Vuelve a analizar para actualizar el índice con las referencias seleccionadas.')
 REGIONAL_LIMIT = text(
-    'Os nomes portugueses indicam aproximações geográficas. As amostras regionais são espanholas. Não há amostras da Madeira ou dos Açores. A comparação sefardita usa Turquia e Bulgária (4 pessoas) e judeus do Marrocos (4).',
-    'Portuguese place names are geographic proxies. Regional samples come from Spain. There are no samples from Madeira or the Azores. The Sephardic comparison uses Turkey and Bulgaria (4 people) and Moroccan Jews (4).',
-    'Los nombres portugueses son aproximaciones geográficas. Las muestras regionales son españolas. No hay muestras de Madeira ni de las Azores. La comparación sefardí usa Turquía y Bulgaria (4 personas) y judíos de Marruecos (4).')
+    'Os nomes regionais são hipóteses do modelo. Norte, Centro e Sul usam Galícia, Extremadura e Andaluzia. Madeira usa Canárias. O índice sefardita compara Turquia e Bulgária com judeus do Marrocos.',
+    'Regional names are model hypotheses. North, Central and South use Galicia, Extremadura and Andalusia. Madeira uses the Canary Islands. The Sephardic index compares Turkey and Bulgaria with Moroccan Jews.',
+    'Los nombres regionales son hipótesis del modelo. Norte, Centro y Sur usan Galicia, Extremadura y Andalucía. Madeira usa Canarias. El índice sefardí compara Turquía y Bulgaria con judíos de Marruecos.')
+REGIONAL_RESTORE = text('Restaurar modelo original','Restore original model','Restaurar modelo original')
 REGIONAL_MIGRANTS = text(
-    'Imigração reduzida · Alemanha e Europa Central (8), Itália (7) e grupos eslavos (4).',
-    'Reduced immigration · Germany and Central Europe (8), Italy (7) and Slavic groups (4).',
-    'Inmigración reducida · Alemania y Europa Central (8), Italia (7) y grupos eslavos (4).')
+    'Os grupos de imigração também podem ser ajustados em Balanceamento.',
+    'Immigrant groups can also be adjusted under Balancing.',
+    'Los grupos de inmigración también pueden ajustarse en Equilibrio.')
+REGIONAL_BALANCE = text(
+    'O índice regional continua ativo após a edição. Escolha a fonte e a população para alterar o número de pessoas ou o peso. O cálculo automático limita a contribuição judaica marroquina a 3 dentro da fonte sefardita.',
+    'The regional index stays active after edits. Choose a source and population to adjust counts or weights. Automatic weighting caps the Moroccan Jewish contribution at 3 within the Sephardic source.',
+    'El índice regional sigue activo tras la edición. Elige la fuente y la población para ajustar la cantidad o el peso. La ponderación automática limita la contribución judía marroquí a 3 dentro de la fuente sefardí.')
+REGIONAL_WEIGHT = text(
+    'Marrocos começa com 4 pessoas e peso 3. Turquia e Bulgária juntas começam com 4 pessoas e peso 4. Ajuste o peso de cada grupo em «Peso no grupo». Isso não altera a fonte Norte da África.',
+    'Morocco starts with 4 people and weight 3. Turkey and Bulgaria together start with 4 people and weight 4. Adjust each group under “Weight within source”. The North African source is separate.',
+    'Marruecos empieza con 4 personas y peso 3. Turquía y Bulgaria juntas empiezan con 4 personas y peso 4. Ajusta cada grupo en «Peso dentro de la fuente». La fuente norteafricana sigue separada.')
 text('Turquia e Bálcãs','Turkey and the Balkans','Turquía y los Balcanes')
-for row in [
-    ('Norte de Portugal (aprox. via Galícia)', 'Northern Portugal (Galicia proxy)', 'Norte de Portugal (aprox. por Galicia)'),
-    ('Centro de Portugal (aprox. via Extremadura)', 'Central Portugal (Extremadura proxy)', 'Centro de Portugal (aprox. por Extremadura)'),
-    ('Sul de Portugal (aprox. via Andaluzia)', 'Southern Portugal (Andalusia proxy)', 'Sur de Portugal (aprox. por Andalucía)'),
-    ('Madeira (aprox. geográfica via Canárias)', 'Madeira (Canary Islands geographic proxy)', 'Madeira (aprox. geográfica por Canarias)'),
-    ('Sefardita ibérico (aprox. via Turquia e Bálcãs)', 'Iberian Sephardic (Turkey and Balkans proxy)', 'Sefardí ibérico (aprox. por Turquía y los Balcanes)'),
-    ('Sefardita do Norte da África (Marrocos)', 'North African Sephardic (Morocco)', 'Sefardí del norte de África (Marruecos)'),
-]:
-    text(*row)
+text('Índice de semelhança experimental','Experimental similarity index','Índice de semejanza experimental')
+text('Norte de Portugal','Northern Portugal','Norte de Portugal')
+text('Centro de Portugal','Central Portugal','Centro de Portugal')
+text('Sul de Portugal','Southern Portugal','Sur de Portugal')
+text('Sefardita ibérico','Iberian Sephardic','Sefardí ibérico')
+text('Sefardita do Norte da África','North African Sephardic','Sefardí del norte de África')

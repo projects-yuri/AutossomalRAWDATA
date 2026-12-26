@@ -141,18 +141,27 @@ def rank_candidates(info, eligible, scores):
     info['candidates'].sort(key=lambda r:-r.get('log_likelihood_per_effective_snp',-float('inf')))
 
 
+REGIONAL_CANDIDATES = (
+    ('Norte de Portugal', (REGIONAL_MAINLAND[0], 'IberiaV66_Galicia')),
+    ('Centro de Portugal', (REGIONAL_MAINLAND[1], 'IberiaV66_Extremadura')),
+    ('Sul de Portugal', (REGIONAL_MAINLAND[2],)),
+    ('Madeira', ('IBS_CanaryIslands.HO', *cb.CANARIES)),
+    ('Baleares', ('Spanish_Baleares.HO',)),
+    ('Menorca', ('Spanish_Menorca.HO',)),
+    ('Sefardita ibérico', EAST_SEPHARDIC),
+    ('Sefardita do Norte da África', MAGHREB_JEWISH),
+)
+
+
 def regional_comparison(s):
-    """Keep sampled IDs explicit. A nationwide cohort cannot identify a region."""
-    if s['label'] == IBERIAN:
-        return [('Norte de Portugal (aprox. via Galícia)', [REGIONAL_MAINLAND[0]]),
-                ('Centro de Portugal (aprox. via Extremadura)', [REGIONAL_MAINLAND[1]]),
-                ('Sul de Portugal (aprox. via Andaluzia)', [REGIONAL_MAINLAND[2]])]
-    if 'IBS_CanaryIslands.HO' in s['populations']:
-        return [('Madeira (aprox. geográfica via Canárias)', ['IBS_CanaryIslands.HO']),
-                ('Baleares', ['Spanish_Baleares.HO']), ('Menorca', ['Spanish_Menorca.HO'])]
-    if set(s['populations']) == set(EAST_SEPHARDIC + MAGHREB_JEWISH):
-        return [('Sefardita ibérico (aprox. via Turquia e Bálcãs)', list(EAST_SEPHARDIC)),
-                ('Sefardita do Norte da África (Marrocos)', list(MAGHREB_JEWISH))]
+    """Match the actual selected cohorts, independent of user-edited labels."""
+    selected = set(s['populations'])
+    groups = []
+    for name, ids in REGIONAL_CANDIDATES:
+        members = [p for p in ids if p in selected]
+        if members:
+            groups.append((name,members))
+    return groups or None
 
 
 def candidate_groups(panel, sources, j):
@@ -162,6 +171,9 @@ def candidate_groups(panel, sources, j):
         comparison = regional_comparison(s)
         if comparison:
             return comparison
+        if s['label']==IBERIAN:
+            # Never silently reintroduce all Spanish regions after editing.
+            return [(LABELS.get(k, panel.catalog_by_id[k]['label']), [k]) for k in s['populations']]
     def root(x):
         while panel.catalog_by_id[x].get('subset_of'):
             x=panel.catalog_by_id[x]['subset_of']
@@ -360,7 +372,10 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
                 min_common_snps=MIN_COMMON_SNPS,min_effective_snps=MIN_EFFECTIVE_SNPS,
                 min_reference_n=MIN_REFERENCE_N,sources=result)
 
-def similarity_title(row):
+def similarity_title(row, result=None):
+    info=(result or {}).get('similarity',{}).get('sources',{}).get(row['source'],{})
+    if info.get('experimental_proxies'):
+        return 'Índice de semelhança experimental'
     if row['source'] == IBERIAN and row.get('populations') == [PORTUGAL]:
         return 'Referência peninsular única'
     return TITLE
@@ -379,7 +394,7 @@ def similarity_items(result, row):
     if info['status']=='insufficient_support':
         return [(NO_SUPPORT,'neutral')]
     candidates = info['candidates']
-    if info.get('experimental_proxies'):
+    if info.get('experimental_proxies') and info['status']!='single_reference':
         candidates = [c for c in candidates if 'log_likelihood_per_effective_snp' in c]
     return [(c['label']+(' · n=1' if c.get('singleton_island') else ''),c['tier'])
             for c in candidates[:MAX_DISPLAY_POPULATIONS]]

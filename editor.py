@@ -30,9 +30,10 @@ def _recover_choice(key, options, default):
     return key
 
 
-def install_options(profile='base',sizes=None,caps=None,weighting='balanced'):
+def install_options(profile='base',sizes=None,caps=None,weighting='balanced',regional_preset=None):
     state=st.session_state
     state.active_profile=profile
+    state.regional_preset=(regional_preset or state.preset) if profile==pf.REGIONAL_TRIAL else None
     state.sample_sizes=dict(sizes or {})
     state.weight_caps=dict(caps or {})
     state.weighting=weighting
@@ -62,7 +63,9 @@ def prune(panel):
 
 
 def custom():
-    st.session_state.active_profile='custom'
+    # An edited regional panel keeps the parent model and ranking rules.
+    if st.session_state.active_profile != pf.REGIONAL_TRIAL:
+        st.session_state.active_profile='custom'
 
 
 def reset_weights():
@@ -104,8 +107,11 @@ def balance_editor(panel,t):
     state=st.session_state
     sources=state.sources
     if not sources:return
+    regional=state.active_profile == pf.REGIONAL_TRIAL
     epoch=str(state.editor_epoch)+'_'+str(state.plan_epoch)
-    if state.active_profile in pf.TRIALS:
+    if regional:
+        st.info(t(nomes.REGIONAL_BALANCE))
+    elif state.active_profile in pf.TRIALS:
         st.caption(t(nomes.TRIAL_BALANCE))
     else:
         st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
@@ -126,7 +132,9 @@ def balance_editor(panel,t):
         return t(panel.catalog_by_id[k]['label'])
     def group_label(g):
         if g['group']=='Turquia e Bálcãs':
-            return t(g['group'])
+            return t(g['group']) if len(g['populations'])>1 else label(g['populations'][0])
+        if regional and g['group']==pf.MAGHREB_JEWISH[0]:
+            return t('Sefardita do Norte da África')
         return label(g['group']) if g['group'] in panel.catalog_by_id else label(g['populations'][0])
     _,plan=pf.group_plan(panel,source,state.sample_sizes,mode,state.weight_caps,profile=state.active_profile)
     table=[{t('População'):group_label(g),
@@ -134,10 +142,17 @@ def balance_editor(panel,t):
             t('Pessoas selecionadas'):g['selected'],t('Peso automático'):g['automatic'],
             t('Peso no grupo'):g['weight']} for g in plan]
     st.dataframe(pd.DataFrame(table),hide_index=True,width='stretch')
+    if regional and any(g['group']==pf.MAGHREB_JEWISH[0] for g in plan):
+        st.caption(t(nomes.REGIONAL_WEIGHT))
     st.caption(t('Os recortes usam pessoas reais. O peso ajusta a contribuição da população na frequência de alelos. Os percentuais continuam livres.'))
     key=epoch+'_'+str(index)
     pops=source['populations']
     def member_label(k):
+        if regional:
+            if k in pf.MAGHREB_JEWISH:
+                return t('Sefardita do Norte da África')+' · '+k
+            if k in pf.EAST_SEPHARDIC:
+                return t('Sefardita ibérico')+' · '+k
         return label(k)+' · '+k
     k=st.selectbox(t('População para ajustar'),pops,format_func=member_label,
                    key=_recover_choice('balance_pop_'+key,pops,pops[0]))
@@ -150,10 +165,13 @@ def balance_editor(panel,t):
     choices=sorted([*panel.size_options.get(k,{}),available],reverse=True)
     size=left.selectbox(t('Pessoas selecionadas'),choices,index=choices.index(selected_n(panel,k)),
                         key=_recover_choice('size_'+key+'_'+k,choices,selected_n(panel,k)),disabled=len(choices)==1)
-    if size!=selected_n(panel,k):
+    selected_before=selected_n(panel,k)
+    if size!=selected_before:
         if size==available:state.sample_sizes.pop(k,None)
         else:state.sample_sizes[k]=size
-        state.weight_caps.pop(cap_key,None)
+        if (not regional or
+                state.weight_caps.get(cap_key,0) > group['selected'] - selected_before + size):
+            state.weight_caps.pop(cap_key,None)
         custom()
         st.rerun()
     if len(choices)==1:left.caption(t('Esta população só está disponível no tamanho indicado.'))

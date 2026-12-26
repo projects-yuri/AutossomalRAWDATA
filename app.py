@@ -312,10 +312,15 @@ def app():
     state = st.session_state
     state.last_valid_preset = state.preset
     if (state.active_profile not in (*pf.available_profiles(state.preset),'custom')
-            or (state.active_profile in pf.TRIALS and
-                (state.sources,state.sample_sizes) != pf.profile_sources(panel,state.preset,state.active_profile))):
+            or (state.active_profile == pf.PORTUGAL_TRIAL and
+                (state.sources,state.sample_sizes) != pf.portugal_trial(panel))
+            or (state.active_profile == pf.REGIONAL_TRIAL and
+                state.get('regional_preset') != state.preset and
+                state.sources != pf.regional_trial(panel,state.preset)[0])):
         load_preset(panel)
         state.selection_recovered = True
+    if state.active_profile == pf.REGIONAL_TRIAL:
+        state.regional_preset=state.preset
     if 'pending_build' in st.session_state:
         st.session_state.build = st.session_state.pop('pending_build')
     st.markdown(APP_STYLE, unsafe_allow_html=True)
@@ -386,7 +391,11 @@ def app():
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
                 reload_profile = state.active_profile if state.active_profile in pf.TRIALS else 'base'
-                st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,reload_profile))
+                edited = (reload_profile==pf.REGIONAL_TRIAL and
+                          (state.weight_caps or state.weighting!='balanced' or
+                           (state.sources,state.sample_sizes)!=pf.regional_trial(panel,state.preset)))
+                st.button(t(nomes.REGIONAL_RESTORE if edited else 'Carregar modelo'),
+                          width='stretch',on_click=load_preset,args=(panel,reload_profile))
             if st.session_state.pop('selection_recovered', False):
                 st.warning(t(nomes.SELECTION_WARNING))
             editor.profile_description(panel,t)
@@ -436,7 +445,8 @@ def app():
                             if s['populations'] != previous_populations:
                                 # Retain the coverage policy for optional cohorts that are still present.
                                 optional=[k for k in s.get('optional_populations',[]) if k in s['populations']]
-                                if (s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations']
+                                if ((s['label'] == 'Península Ibérica' or state.active_profile==pf.REGIONAL_TRIAL)
+                                        and pf.PORTUGAL in s['populations']
                                         and pf.PORTUGAL not in optional):
                                     optional.append(pf.PORTUGAL)
                                 if optional and len(optional)<len(s['populations']):s['optional_populations']=optional
@@ -493,8 +503,11 @@ def app():
                                 config = validate_config(panel, json.loads(imported.getvalue()))
                                 replace_sources(config['sources'])
                                 st.session_state.imported_snp_mode=config.get('snp_mode',cb.EXPANDED)
-                                match,profile=pf.match_profile(panel,config['sources'],config['sample_sizes'])
-                                editor.install_options(profile,config['sample_sizes'],config['weight_caps'],config['weighting'])
+                                if config['profile']==pf.REGIONAL_TRIAL:
+                                    match,profile=config['regional_preset'],pf.REGIONAL_TRIAL
+                                else:
+                                    match,profile=pf.match_profile(panel,config['sources'],config['sample_sizes'])
+                                editor.install_options(profile,config['sample_sizes'],config['weight_caps'],config['weighting'],match)
                                 if match:st.session_state.pending_preset=match
                                 elif tc.regional_model(config['sources']):st.session_state.pending_preset=tc.MODEL
                                 elif cb.is_caribbean(config['sources']):st.session_state.pending_preset=cb.DOMINICAN if cb.is_dominican(config['sources']) else cb.COLONIAL
@@ -537,6 +550,8 @@ def app():
         config = dict(version=VERSION, sources=deepcopy(sources), build=st.session_state.build, spacing_cm=st.session_state.spacing_cm, generations=st.session_state.generations, reference_min_coverage=st.session_state.coverage)
         config.update(profile=st.session_state.active_profile,weighting=st.session_state.weighting,
                       sample_sizes=dict(st.session_state.sample_sizes),weight_caps=dict(st.session_state.weight_caps))
+        if state.active_profile == pf.REGIONAL_TRIAL:
+            config['regional_preset']=state.preset
         if pf.expanded_available(config['sources']):
             config['snp_mode']=st.session_state.get('imported_snp_mode',cb.EXPANDED)
         config_error = None
@@ -768,7 +783,8 @@ def app():
                                     alternative=deepcopy(result['config'])
                                     next(s for s in alternative['sources'] if s['label']=='Judeu Ashkenazi')['populations']=[ASH_OMISSION_POPULATION]
                                     alternative.update(pf.options_for(result['config'],alternative['sources']))
-                                    alternative['profile']='custom'
+                                    if alternative['profile'] != pf.REGIONAL_TRIAL:
+                                        alternative['profile']='custom'
                                     alternative['version']=VERSION
                                     st.caption(t('A omissão é experimental: a referência retirada não apresentou falha de qualidade estabelecida. O resultado muda com as demais fontes; nenhum percentual é garantido.'))
                                     st.download_button(t('Baixar modelo experimental — Ashkenazi 7'),config_bytes(validate_config(panel,alternative)),
@@ -816,7 +832,8 @@ def app():
                                 alternative = deepcopy(result['config'])
                                 alternative['sources'] = conservative_european_sources(alternative['sources'])
                                 alternative.update(pf.options_for(result['config'],alternative['sources']))
-                                alternative['profile']='custom'
+                                if alternative['profile'] != pf.REGIONAL_TRIAL:
+                                    alternative['profile']='custom'
                                 st.caption(t('O modelo para download mantém alemães e eslavos ampliados e restaura as sete referências italianas anteriores. Toscana e Emília ficam nos controles de sensibilidade.'))
                                 st.download_button(t('Baixar modelo de revisão europeia'), config_bytes(validate_config(panel, alternative)),
                                     'modelo_revisao_europeia.json', 'application/json')

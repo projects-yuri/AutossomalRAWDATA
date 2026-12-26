@@ -4,12 +4,30 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
-## Brasil · Base ibérica regional balanceada · v1.51.0
+## Brasil · Base ibérica regional balanceada · v1.52.0
 
 Em **Brasil**, escolha **Colonial — Base ibérica** ou **Moderno — Base ibérica
 ampla e imigração reduzida**. Em **Perfil de referências**, selecione
 **Experimental — Base ibérica regional balanceada**. Os perfis padrão preservam
 as seleções anteriores. Na linha de comando use `--perfil iberian_regional`.
+
+### Editar o perfil experimental
+
+1. Em **Modelos → Balanceamento**, selecione **Judeus Sefarditas** e escolha
+   uma das coortes de **Sefardita do Norte da África**. O controle **Peso no
+   grupo** vale para as duas coortes marroquinas juntas. A seleção inicial
+   mantém quatro pessoas e reduz o peso automático de 4 para 3. Turquia e
+   Bulgária continuam com quatro pessoas e peso 4. A fonte geral de Norte
+   da África mantém os pesos anteriores.
+2. Ajuste amostras em **Pessoas selecionadas** ou altere a composição em
+   **Fontes do modelo**. O perfil continua experimental. Clique em **Analisar
+   DNA** para recalcular o índice com as referências disponíveis. O peso da
+   fonte influencia o ajuste e não predetermina a ordem ou os percentuais.
+3. **Restaurar balanceamento** apaga os pesos manuais e mantém os recortes.
+   **Restaurar modelo original** desfaz também as mudanças de composição.
+   Para reutilizar as edições, salve **Baixar meu modelo JSON** em
+   **Configuração avançada**. A importação recupera o modelo de origem, o
+   índice experimental, as fontes, os recortes e os pesos.
 
 ### Como interpretar o índice experimental
 
@@ -47,8 +65,9 @@ participantes judeus da Península. Não obtivemos seus genótipos para este
 painel. As [amostras medievais de Tàrrega](https://doi.org/10.3390/genes17030358)
 usam chamadas pseudo-haploides de DNA antigo e ficaram fora da comparação
 moderna. Os dois grupos sefarditas de quatro pessoas são aproximações.
-O relatório indica as populações observadas e omite a classificação se
-faltarem SNPs em comum ou suporte estatístico.
+O relatório usa nomes curtos sob **Índice de semelhança experimental**.
+O editor e o JSON identificam as populações de referência. O índice omite
+a classificação quando faltam SNPs em comum ou suporte estatístico.
 
 ### Composição e carregamento
 
@@ -56,8 +75,7 @@ O Colonial soma 118 pessoas em 12 fontes. O Moderno acrescenta Alemanha e
 Europa Central (8), Itália (7) e grupos eslavos (4), totalizando 137 pessoas
 em 15 fontes. As demais populações mantêm os recortes da v1.50.0. Frequências
 amazônicas complementares ficam fora dessas contagens. **Modelos →
-Balanceamento** mostra amostras e pesos. Uma alteração nas populações ou
-no número de pessoas transforma o perfil em personalizado.
+Balanceamento** mostra amostras e pesos. Os totais mudam com a edição.
 
 A página inicial carrega o motor numérico somente ao iniciar uma análise.
 O catálogo passa a diferenciar opções com nome e tamanho iguais para evitar
