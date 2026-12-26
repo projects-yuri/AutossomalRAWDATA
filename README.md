@@ -4,6 +4,75 @@ Desde a versão 1.40.0, o resultado inclui abaixo do nome, **em negrito no aplic
 
 Aplicativo Streamlit para análise exploratória de RAW autossômico, com referências incluídas e relatório em tema escuro, faixas coloridas por ancestralidade e percentuais à direita.
 
+## Brasil Colonial com Portugal como única referência peninsular · v1.50.0
+
+Selecione **Brasil → Colonial — Base ibérica → Perfil de referências → Experimental — Só Portugal na Península**.
+O Colonial padrão continua disponível com a seleção original. O experimental
+usa os 10 participantes de Portugal do GSE129663 e exige cobertura portuguesa
+em cada SNP usado no ajuste. A fonte insular continua separada. Sem um grupo
+espanhol na fonte peninsular, o perfil não distingue as duas origens.
+
+| Fonte | Colonial padrão | Experimental |
+|---|---:|---:|
+| Ibérico Peninsular | 200 | 10 |
+| Ibérico Insular | 9 | 9 |
+| Judeus asquenazes | 8 | 8 |
+| Golfo da Guiné | 34 | 9 |
+| Senegâmbia e mandingas | 8 | 8 |
+| Bantos ocidentais | 40 | 10 |
+| Bantos orientais | 14 | 9 |
+| Caçadores-coletores da África Central | 10 | 10 |
+| Caçadores-coletores da África Austral | 5 | 5 |
+| Indígenas americanos | 20 | 8 |
+| Norte da África | 16 | 10 |
+| Judeus sefarditas | 20 | 10 |
+| **Total de pessoas genotipadas** | **384** | **106** |
+
+As outras 11 fontes conservam todas as populações. As seis frequências
+amazônicas complementares continuam separadas das contagens da tabela.
+Por padrão, cada população da mesma fonte recebe o peso da menor população
+da fonte, inclusive quando há um único indivíduo. O cálculo agrupa coortes
+da mesma população e considera a cobertura de cada SNP. Os percentuais são
+estimados livremente. Veja os pesos em **Modelos → Balanceamento**.
+
+### Comparação nos mesmos SNPs
+
+Depois de analisar o arquivo, abra **Comparações de referência → Comparar
+painéis peninsulares → Comparar nos mesmos SNPs**. O aplicativo seleciona
+os SNPs comuns antes do filtro de espaçamento e confere se os três ajustes
+usaram os mesmos marcadores. O relatório principal permanece intacto.
+
+No teste interno, cada participante de Portugal foi retirado das referências
+dos três cenários antes de ser analisado. Os outros nove ficaram no painel
+português. As dez rodadas usaram entre 11.013 e 11.019 SNPs cada.
+
+| Cenário | Mediana peninsular | Mediana da soma peninsular e insular |
+|---|---:|---:|
+| Só Portugal, demais fontes reduzidas | 32,85% | 56,54% |
+| Portugal e Espanha, mesmas fontes reduzidas | 85,73% | 90,03% |
+| Colonial padrão | 82,45% | 88,17% |
+
+A troca da referência peninsular alterou bastante as estimativas mesmo
+mantendo as outras fontes iguais. A coorte é pequena, vem de um único estudo
+e não tem percentuais de ancestralidade conhecidos. As medianas medem a
+sensibilidade à escolha das referências. A acurácia em brasileiros continua
+sem validação. Recomendamos o Colonial padrão para a análise principal.
+
+### Reprodução
+
+Para reconstruir os quatro recortes adicionais após `build_sample_sizes.py`,
+use o [arquivo PLINK de E-MTAB-8450](https://ftp.ebi.ac.uk/biostudies/fire/E-MTAB-/450/E-MTAB-8450/Files/plinkformat.gzip)
+e uma pasta com os arquivos SOFT de [GSE21478](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE21478)
+de `GSM536658.soft` a `GSM536663.soft`. O script confere a integridade dos
+arquivos e reproduz as contagens completas antes de selecionar os recortes.
+O teste interno usa a matriz e o manifesto descritos na seção seguinte.
+
+```sh
+python scripts/build_colonial_sizes.py CAMINHO/plinkformat.gzip CAMINHO/GEO_SOFT
+python scripts/audit_portugal_trial.py GSE129663_series_matrix.txt.gz human660w-quad_v1_h.csv
+python -m pytest -q tests/test_colonial_trial.py
+```
+
 ## Portugal nos modelos Brasil · v1.49.0
 
 A fonte **Ibérico Peninsular** reúne as populações espanholas já presentes
@@ -75,8 +144,8 @@ válidos em arquivos JSON e na linha de comando.
 
 ### Perfil de referências
 
-Cada um dos 12 modelos latino-americanos aceita quatro perfis. Com o modelo
-da Turquia e do Cáucaso, há 49 combinações. O perfil padrão usa todas as
+Os 12 modelos latino-americanos compartilham quatro perfis. Com o experimental
+do Brasil Colonial e o modelo da Turquia e do Cáucaso, há 50 combinações. O perfil padrão usa todas as
 pessoas da seleção original. Os demais permitem comparar hipóteses.
 
 | Perfil | Pessoas selecionadas antes dos filtros por SNP |
@@ -95,7 +164,7 @@ sensibilidade e não confirma a origem ou a geração de um antepassado.
 1. Escolha uma fonte e confira as colunas de pessoas disponíveis, pessoas
    selecionadas, peso automático e peso aplicado.
 2. Para mudar a contagem física, escolha a população e o número de pessoas
-   selecionadas. Há 222 recortes pré-calculados de 82 populações. Onde só há
+   selecionadas. Há 226 recortes pré-calculados de 86 populações. Onde só há
    uma contagem disponível, o tamanho fica fixo.
 3. Para mudar a contribuição à frequência de alelos, escolha o peso da
    população. O valor máximo é o número de pessoas selecionadas. A opção
@@ -143,7 +212,8 @@ dos alelos. A seleção prioriza a cobertura no painel, com desempate por
 hash estável. O armazenamento contém contagens agregadas. A seleção não
 consulta o RAW analisado. Execute `python -m pytest -q tests` para verificar
 a implementação. Na linha de comando, `--perfil` aceita `base`, `peninsular`,
-`insular` e `italy`. A opção `--modelo-json` permite reproduzir ajustes manuais.
+`insular` e `italy`. O Brasil Colonial também aceita `--perfil portugal_only`.
+A opção `--modelo-json` permite reproduzir ajustes manuais.
 
 ## Histórico de versões
 

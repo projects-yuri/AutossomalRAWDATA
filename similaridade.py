@@ -9,7 +9,7 @@ import numpy as np
 
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, EFFECTIVE_ALLELE_WEIGHT
 from cone_sul import CONE_SUL_IBERIAN_LABEL
-from perfis import PORTUGAL
+from perfis import PORTUGAL, PORTUGAL_TRIAL, SAME_GROUP
 import turquia_caucaso as tc
 import caribe as cb
 
@@ -150,6 +150,8 @@ def candidate_groups(panel, sources, j):
     if s['label']==cb.NORTH_AFRICA and set(s['populations'])=={cb.DOM_MOROCCO,cb.DOM_ALGERIA}:
         return [('Marrocos',['ConeSul_Moroccan4']),('Argélia',['Algerian_Controlled3.HO'])]
     if s['label'] in (IBERIAN,CONE_SUL_IBERIAN_LABEL,cb.DOM_MAINLAND):
+        if s['populations'] == [PORTUGAL]:
+            return [('Portugal', [PORTUGAL])]
         groups = [(label,[p]) for p,label in SPAIN_REGIONS
                   if p in panel.index and root(p) not in occupied]
         if PORTUGAL in s['populations'] and root(PORTUGAL) not in occupied:
@@ -184,6 +186,15 @@ def candidate_groups(panel, sources, j):
             label='Judeu Ashkenazi'
         # Labels are disambiguated; a population name is not inferred from
         # another country or substituted for an unavailable cohort.
+        if getattr(panel, 'reference_options', {}).get('profile') == PORTUGAL_TRIAL:
+            group = SAME_GROUP.get(p, p)
+            previous = next((members for _, members in groups
+                             if SAME_GROUP.get(members[0], members[0]) == group), None)
+            if previous is not None:
+                previous.append(p)
+                continue
+            if group != p:
+                label = LABELS.get(group, panel.catalog_by_id[group]['label'])
         if label=='Mende' and any(name=='Mende' for name,_ in groups):
             next(pops for name,pops in groups if name=='Mende').append(p)
         else:
@@ -245,7 +256,7 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
         dominican_islands=cb.is_dominican(sources) and set(s['populations']) in (
             set(cb.INSULAR_SUBSETS),{*cb.DOM_BALEARIC,*cb.CRI_CANARIES},{*cb.CANARIES,'Spanish_Baleares.HO','Spanish_Menorca.HO'})
         canary_pool=set(cb.CANARIES).issubset(s['populations'])
-        portuguese = s['label'] == IBERIAN and PORTUGAL in s['populations']
+        portuguese = s['label'] == IBERIAN and PORTUGAL in s['populations'] and len(groups)>1
         match_depth=portuguese or cb.is_native(s) or maghreb or dominican_islands or canary_pool or (
             s['label'] in tc.POOLS and set(s['populations'])<=set(tc.POOLS[s['label']]))
         counts=[]
@@ -324,6 +335,12 @@ def compute_similarity(panel, sources, ids, g, P, context, coverage):
     return dict(method='conditional_predictive_log_likelihood; focal emission omitted from HMM state context; fixed fitted weights; common SNPs within source',
                 min_common_snps=MIN_COMMON_SNPS,min_effective_snps=MIN_EFFECTIVE_SNPS,
                 min_reference_n=MIN_REFERENCE_N,sources=result)
+
+def similarity_title(row):
+    if row['source'] == IBERIAN and row.get('populations') == [PORTUGAL]:
+        return 'Referência peninsular única'
+    return TITLE
+
 
 def similarity_items(result, row):
     info=result.get('similarity',{}).get('sources',{}).get(row['source'])

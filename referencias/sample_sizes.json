@@ -5,7 +5,16 @@
   "bim": "6330a538f0e95230c97654b009fce6c938335d0a612cae228e43a84c1cb539c4",
   "fam": "63435fc7d723423df31c6a60e9a7b6f9a4f57028041fb811769cf14dfa303451",
   "janno": "f7f88a791a8ab13e9c09b46276fca62eebbbb2b0e66f7f758376b59304649410",
-  "canary": "9e05fbf8673680151372c018778a4df09a51b3c649e29bf17a9a1d58bed6f7f1"
+  "canary": "9e05fbf8673680151372c018778a4df09a51b3c649e29bf17a9a1d58bed6f7f1",
+  "E-MTAB-8450": "bae5741e13dc3304f5974e0688e3446131c637cd47760781eb6b76a6a910a3a1",
+  "GSE21478": {
+   "GSM536658": "8ae1b3f7838987d049042564173e29ed411d7a1bff89d5ff1a4bb24d0d535b55",
+   "GSM536659": "bb6513a7370fd120573ab46db5dd83f66343ac487b47827174f9ffc60756c17e",
+   "GSM536660": "0faf03246638854a0504d7abb3c0733a2c33dbc32c8580f3b5e5272805926429",
+   "GSM536661": "d77bff436d77108bcd16c158c13e043c147d13bfcea35f471f095df46f8715de",
+   "GSM536662": "8e9e6a6bde486ac96c248157baed0711cd359da7ec45edc4234bc261ac9ab53d",
+   "GSM536663": "9d0043a219fd89633c4dabdc0f4e83f70e42246c9b7deed87912c7f3d2511f6d"
+  }
  },
  "selection": "Descending observed calls on panel, then SHA256(sizes-v1:population:ID)",
  "encoding": "zlib, uint8 A1 then uint8 called",
@@ -37,6 +46,11 @@
   {
    "path": "sizes_06.bin",
    "sha256": "99e73710cee73e9b463f864a971e205cebb5f94f8bcfd87b2444e21fa668582c"
+  },
+  {
+   "path": "sizes_07.bin",
+   "sha256": "2d3b106207978eb4f814b9becdbcab83330994d853af62f4e43c5cdc1d677cd5",
+   "study": "E-MTAB-8450 + GSE21478"
   }
  ],
  "variants": [
@@ -1815,6 +1829,38 @@
    "start": 64521,
    "length": 20176,
    "selected_ids_sha256": "47b34cc800231e66f329a0b9aa011ebf939ec976bae137f7add2e2903575da85"
+  },
+  {
+   "population": "Semo2019_Umbundu",
+   "n": 3,
+   "chunk": 7,
+   "start": 0,
+   "length": 15150,
+   "selected_ids_sha256": "6d5774c7c49d5a063e9bf272df17de7f3fbc0281f66bad218e7edf1d00f6636b"
+  },
+  {
+   "population": "Semo2019_Nyaneka",
+   "n": 3,
+   "chunk": 7,
+   "start": 15150,
+   "length": 15061,
+   "selected_ids_sha256": "16e8c8a400053787e4839ee9ee22f5a074b05896158fb36ad61d35604c35e69d"
+  },
+  {
+   "population": "Semo2019_Ganguela",
+   "n": 3,
+   "chunk": 7,
+   "start": 30211,
+   "length": 15103,
+   "selected_ids_sha256": "a2009553f7cb29109067e7e1a0ba8a81de9c906d25653b91ed63d56ba477ef7d"
+  },
+  {
+   "population": "Sephardic_Bulgaria_GSE21478",
+   "n": 2,
+   "chunk": 7,
+   "start": 45314,
+   "length": 11451,
+   "selected_ids_sha256": "1c18df32a035470b7b1777eaabb14d49065769213512866a126a37173147ba3c"
   }
  ]
 }

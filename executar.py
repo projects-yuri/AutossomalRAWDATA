@@ -10,7 +10,7 @@ def main():
     parser.add_argument('raw',type=Path)
     parser.add_argument('--nome',default='Minha análise')
     parser.add_argument('--modelo',default=BRAZIL_NO_RECENT)
-    parser.add_argument('--perfil',choices=pf.PROFILES,default='base')
+    parser.add_argument('--perfil',choices=pf.available_profiles(BRAZIL_NO_RECENT),default='base')
     parser.add_argument('--modelo-json',type=Path)
     parser.add_argument('--saida',type=Path,default=Path('resultados/minha_analise'))
     args=parser.parse_args()
@@ -19,6 +19,8 @@ def main():
         payload=json.loads(args.modelo_json.read_text(encoding='utf-8-sig'))
     else:
         if args.modelo not in panel.models:parser.error('Modelos disponíveis\n'+'\n'.join(panel.models))
+        if args.perfil not in pf.available_profiles(args.modelo):
+            parser.error('Perfil incompatível com o modelo selecionado.')
         recipe,sizes=pf.profile_sources(panel,args.modelo,args.perfil)
         payload=dict(sources=recipe,sample_sizes=sizes,profile=args.perfil)
     config=validate_config(panel,payload)

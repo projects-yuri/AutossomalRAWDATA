@@ -46,7 +46,7 @@ def prune(panel):
     state.sample_sizes={k:n for k,n in state.sample_sizes.items() if k in members}
     keep=set()
     for s in state.sources:
-        _,plan=pf.group_plan(panel,s,state.sample_sizes,state.weighting,{})
+        _,plan=pf.group_plan(panel,s,state.sample_sizes,state.weighting,{},profile=state.active_profile)
         for group in plan:
             key=group['populations'][0]
             if state.weight_caps.get(key,0)<=group['selected']:keep.add(key)
@@ -71,13 +71,15 @@ def profile_description(panel,t):
         st.caption(t(nomes.WHY[state.preset]))
     else:
         st.caption(t(nomes.profile_detail(profile, state.sources)))
-    if profile!='base' and profile!='custom':
+    if profile == pf.PORTUGAL_TRIAL:
+        st.caption(t(nomes.TRIAL_LIMIT))
+    elif profile!='base' and profile!='custom':
         st.caption(t('Comparar perfis pode alterar os percentuais. Mais referências ou SNPs próximos não garantem maior precisão.'))
     relevant=(*pf_labels(),pf.ITALIAN_LABEL)
     summary=[f"{t(s['label'])} · {total(panel,s)}" for s in state.sources if s['label'] in relevant]
     if summary:
         st.caption('　|　'.join(summary))
-    if any(s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations'] for s in state.sources):
+    if profile != pf.PORTUGAL_TRIAL and any(s['label'] == 'Península Ibérica' and pf.PORTUGAL in s['populations'] for s in state.sources):
         st.caption(t(nomes.PORTUGAL_NOTE))
 
 
@@ -91,7 +93,10 @@ def balance_editor(panel,t):
     sources=state.sources
     if not sources:return
     epoch=str(state.editor_epoch)+'_'+str(state.plan_epoch)
-    st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
+    if state.active_profile == pf.PORTUGAL_TRIAL:
+        st.caption(t(nomes.TRIAL_BALANCE))
+    else:
+        st.caption(t('O peso automático limita a influência das populações maiores dentro da fonte. Com 9, 4 e 5 pessoas, os pesos são 4, 4 e 4. Quem tem só uma pessoa continua com peso 1.'))
     left,right=st.columns(2)
     modes=list(WEIGHT_LABELS)
     mode_key='balance_mode_'+epoch
@@ -109,7 +114,7 @@ def balance_editor(panel,t):
         return t(panel.catalog_by_id[k]['label'])
     def group_label(g):
         return label(g['group']) if g['group'] in panel.catalog_by_id else label(g['populations'][0])
-    _,plan=pf.group_plan(panel,source,state.sample_sizes,mode,state.weight_caps)
+    _,plan=pf.group_plan(panel,source,state.sample_sizes,mode,state.weight_caps,profile=state.active_profile)
     table=[{t('População'):group_label(g),
             t('Pessoas disponíveis'):sum(panel.catalog_by_id[k]['n'] for k in g['populations']),
             t('Pessoas selecionadas'):g['selected'],t('Peso automático'):g['automatic'],

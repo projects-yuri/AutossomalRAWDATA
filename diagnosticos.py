@@ -56,7 +56,7 @@ def compare_bantu(panel, raw, config, filename='raw.txt', progress=None):
         panel_sha256=panel.manifest['panel_sha256'],rows=rows,analyses=results)
 
 
-def jewish_variants(sources):
+def jewish_variants(sources, *, profile=None):
     """Compare Jewish pools and an Ashkenazi omission control, without Druze."""
     from ancestralidade import (SEPHARDIC_MENA_EUROPE_POPULATIONS as JEWISH_POPULATIONS,
         SEPHARDIC_RECENT_POPULATIONS,SEPHARDIC_INTERMEDIATE_POPULATIONS,jewish_source)
@@ -79,12 +79,13 @@ def jewish_variants(sources):
     without_ash=[deepcopy(s) for s in clean if s['label']!='Judeu Ashkenazi']
     variants=[('Padrão sem Druze',clean),('Referência judaica ampla' if recent or intermediate else 'Referência judaica mediterrânea',mediterranean),('Sem referência Ashkenazi',without_ash)]
     if intermediate:
-        variants.append(('Núcleo sefardita reduzido (14)',[jewish_source(recent=True) if s['label']==label else deepcopy(s) for s in clean]))
+        reduced = 'Núcleo sefardita reduzido' if profile == pf.PORTUGAL_TRIAL else 'Núcleo sefardita reduzido (14)'
+        variants.append((reduced,[jewish_source(recent=True) if s['label']==label else deepcopy(s) for s in clean]))
     return variants
 
 
 def compare_jewish(panel, raw, config, filename='raw.txt', progress=None):
-    variants=jewish_variants(config['sources'])
+    variants=jewish_variants(config['sources'],profile=config.get('profile'))
     ids,_,_=harmonize(panel,raw,filename,config['build'])
     common=np.ones(len(ids),dtype=bool)
     for _,sources in variants:
@@ -182,3 +183,49 @@ def compare_senegambia(panel, raw, config, filename='raw.txt'):
     return dict(method='Same-locus reference sensitivity; Mende is a small experimental cohort, not a validated regional ancestry estimate. No coefficients are capped or transferred.',
         raw_sha256=hashlib.sha256(raw).hexdigest(),panel_sha256=panel.manifest['panel_sha256'],rows=rows,analyses=analyses,
         reference_loci_sha256=hashlib.sha256(np.sort(common_ids).astype('<i8').tobytes()).hexdigest())
+
+
+def portugal_variants(panel, config):
+    """First change the mainland alone, then restore the other colonial sources."""
+    from ancestralidade import BRAZIL_NO_RECENT
+    if (config.get('profile') != pf.PORTUGAL_TRIAL
+            or (config['sources'], config['sample_sizes']) != pf.portugal_trial(panel)):
+        raise ValueError('Perfil ou balanceamento inválido.')
+    trial = config['sources']
+    baseline = panel.models[BRAZIL_NO_RECENT]
+    mixed = [deepcopy(baseline[0]), *deepcopy(trial[1:])]
+    mixed_options = pf.options_for(config, mixed)
+    mixed_options.setdefault('weight_caps', {}).pop(pf.PORTUGAL, None)
+    return [('portugal', trial, pf.options_for(config)),
+            ('mixed', mixed, mixed_options), ('baseline', baseline, {})]
+
+
+def compare_portugal(panel, raw, config, filename='raw.txt', progress=None):
+    """Intersect before thinning and require identical fitted SNP IDs across fits."""
+    from nomes import TRIAL_SHORT
+    variants = portugal_variants(panel, config)
+    ids, _, _ = harmonize(panel, raw, filename, config['build'])
+    threshold = config['reference_min_coverage']
+    for _, sources, options in variants:
+        view = pf.analysis_panel(panel, sources, **options)
+        _, coverage, _ = view.frequencies(sources, coverage=threshold)
+        ids = ids[(coverage[ids] >= threshold).all(axis=1)]
+    if len(ids) < 200:
+        raise ValueError(TRIAL_SHORT)
+    estimates = {}
+    loci = set()
+    for key, sources, options in variants:
+        if progress:
+            progress(key)
+        fit = analyze(panel, raw, sources, filename=filename, build=config['build'],
+                      spacing_cm=config['spacing_cm'], generations=config['generations'],
+                      coverage=threshold, marker_ids=ids, **options)
+        qc = fit['qc']
+        loci.add((qc['n_snps'], qc['analyzed_loci_sha256']))
+        estimates[key] = {row['source']: row['percent'] for row in fit['rows']}
+    if len(loci) != 1:
+        raise RuntimeError('As comparações não usaram os mesmos SNPs.')
+    n, digest = loci.pop()
+    return dict(n_snps=n, analyzed_loci_sha256=digest, rows=[
+        dict(source=source, **{key: values[source] for key, values in estimates.items()})
+        for source in estimates['portugal']])

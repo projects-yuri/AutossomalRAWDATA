@@ -12,6 +12,17 @@ import turquia_caucaso as tc
 from cone_sul import INSULAR_POPULATIONS
 
 PORTUGAL = 'Portugal_GSE129663'
+PORTUGAL_TRIAL = 'portugal_only'
+# Subsets of the Colonial baseline. Preserve all other populations and
+# complementary Amazonian frequencies, without creating synthetic individuals.
+TRIAL_SIZES = {
+    'Yoruba.HO': 2, 'ESN.HO': 2,
+    'Semo2019_Umbundu': 3, 'Semo2019_Nyaneka': 3, 'Semo2019_Ganguela': 3,
+    'BantuKenya.HO': 4, 'LWK.HO': 4,
+    'Surui.HO': 4, 'Karitiana.HO': 4,
+    'Moroccan.HO': 4, 'Turkish_Jew.HO': 4,
+    'Sephardic_Bulgaria_GSE21478': 2, 'Moroccan_Jew.HO': 2,
+}
 SPACING = .005
 PROFILES = ('base','peninsular','insular','italy')
 ITALY = ('Italian_Piedmont.HO','Italian_Lombardy.HO','Italian_Emilia.HO',
@@ -52,7 +63,24 @@ def load_sizes(folder,manifest):
     return choices
 
 
-def group_plan(panel, source, sizes, weighting, caps):
+def available_profiles(preset):
+    from ancestralidade import BRAZIL_NO_RECENT
+    if preset == tc.MODEL:
+        return ('base',)
+    if preset == BRAZIL_NO_RECENT:
+        return ('base', PORTUGAL_TRIAL, *PROFILES[1:])
+    return PROFILES
+
+
+def portugal_trial(panel):
+    from ancestralidade import BRAZIL_NO_RECENT
+    recipe = deepcopy(panel.models[BRAZIL_NO_RECENT])
+    recipe[0]['populations'] = [PORTUGAL]
+    recipe[0].pop('optional_populations', None)
+    return recipe, TRIAL_SIZES.copy()
+
+
+def group_plan(panel, source, sizes, weighting, caps, *, profile=None):
     """Per-cohort multipliers. An absent observation always contributes zero."""
     groups={}
     pops=source['populations']
@@ -60,9 +88,12 @@ def group_plan(panel, source, sizes, weighting, caps):
         groups.setdefault(SAME_GROUP.get(k,k),[]).append(k)
     totals={g:sum(sizes.get(k,panel.catalog_by_id[k]['n']) for k in members)
             for g,members in groups.items()}
-    # Keep the support of a singleton at one, without reducing every larger
-    # group to the influence of a single person.
-    limit=max(2,min(totals.values())) if totals and len(groups)>1 else None
+    # The Portuguese trial gives each population in a source the same
+    # nominal weight, even alongside a singleton. No individual is upweighted.
+    if profile is None:
+        profile = getattr(panel, 'reference_options', {}).get('profile')
+    floor = 1 if profile == PORTUGAL_TRIAL else 2
+    limit=max(floor,min(totals.values())) if len(groups)>1 else None
     factors={}
     plan=[]
     for g,members in groups.items():
@@ -79,17 +110,19 @@ def group_plan(panel, source, sizes, weighting, caps):
 def settings(panel,sources,*,sample_sizes=None,weight_caps=None,weighting='balanced',profile='base'):
     sizes={} if sample_sizes is None else sample_sizes
     caps={} if weight_caps is None else weight_caps
-    if weighting not in ('balanced','observed') or profile not in (*PROFILES,'custom'):
+    if weighting not in ('balanced','observed') or profile not in (*PROFILES,PORTUGAL_TRIAL,'custom'):
         raise ValueError('Perfil ou balanceamento inválido.')
     if not isinstance(sizes,dict) or not isinstance(caps,dict):
         raise ValueError('Configuração de referências inválida.')
+    if profile == PORTUGAL_TRIAL and (sources, sizes) != portugal_trial(panel):
+        raise ValueError('Perfil ou balanceamento inválido.')
     members={p for s in sources for p in s['populations']}
     for k,n in sizes.items():
         if k not in members or type(n) is not int or n not in panel.size_options.get(k,{}):
             raise ValueError('Tamanho de amostra indisponível para a população.')
     allowed=set()
     for s in sources:
-        _,plan=group_plan(panel,s,sizes,weighting,caps)
+        _,plan=group_plan(panel,s,sizes,weighting,caps,profile=profile)
         allowed.update(row['populations'][0] for row in plan)
     if caps.keys()-allowed:
         raise ValueError('Peso sem população correspondente.')
@@ -124,10 +157,13 @@ def analysis_panel(panel,sources,**kwargs):
 
 def profile_sources(panel,preset,profile):
     """Generate a recipe and real size choices. Source shares are never fixed."""
-    recipe=deepcopy(panel.models[preset])
-    sizes={}
+    if preset not in panel.models or profile not in available_profiles(preset):
+        raise ValueError('Perfil incompatível com a região.')
+    if profile == PORTUGAL_TRIAL:
+        recipe, sizes = portugal_trial(panel)
+    else:
+        recipe, sizes = deepcopy(panel.models[preset]), {}
     if profile=='base':return recipe,sizes
-    if preset==tc.MODEL or profile not in PROFILES:raise ValueError('Perfil incompatível com a região.')
     def compact(keys):
         for k in keys:
             if 4 in panel.size_options.get(k,{}):
@@ -157,7 +193,7 @@ def profile_sources(panel,preset,profile):
 
 def match_profile(panel,sources,sizes):
     for name in panel.models:
-        for profile in PROFILES[:1] if name==tc.MODEL else PROFILES:
+        for profile in available_profiles(name):
             expected,n=profile_sources(panel,name,profile)
             if sources==expected and sizes==n:return name,profile
     return None,'custom'
@@ -168,6 +204,17 @@ def options_for(config,sources=None):
     opts={k:config[k] for k in ('sample_sizes','weight_caps','weighting','profile') if k in config}
     if sources is not None:
         members={p for s in sources for p in s['populations']}
+        if opts.get('profile') == PORTUGAL_TRIAL and sources != config['sources']:
+            # When a diagnostic substitutes other sources, carry over the
+            # singleton-based ceiling on unchanged Western Bantu groups.
+            opts['profile'] = 'custom'
+            if opts.get('weighting', 'balanced') == 'balanced':
+                caps = dict(opts.get('weight_caps', {}))
+                for s in sources:
+                    if 'Kongo.DG' in s['populations'] and s in config['sources']:
+                        for k in s['populations']:
+                            caps.setdefault(k, 1)
+                opts['weight_caps'] = caps
         for k in ('sample_sizes','weight_caps'):
             if k in opts:opts[k]={p:n for p,n in opts[k].items() if p in members}
     return opts

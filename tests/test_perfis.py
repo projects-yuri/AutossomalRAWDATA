@@ -21,7 +21,7 @@ P=Panel(ROOT/'referencias')
 
 def test_catalog_and_all_profiles():
     assert len(P.models)==13 and set(WHY)==set(P.models)
-    assert len(P.size_options)==82 and sum(map(len,P.size_options.values()))==222
+    assert len(P.size_options)==86 and sum(map(len,P.size_options.values()))==226
     original=deepcopy(P.models)
     for model,sources in P.models.items():
         for lang in ('pt','en','es'):

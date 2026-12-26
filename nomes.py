@@ -2,6 +2,7 @@
 import caribe as cb
 from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_EXPANDED_NOTE
 import turquia_caucaso as tc
+from perfis import PORTUGAL_TRIAL
 
 TEXT={}
 WHY={}
@@ -173,3 +174,44 @@ PORTUGAL_COVERAGE = text(
     'Portugal contribuiu em {v0} dos {v1} SNPs usados no cálculo.',
     'Portugal contributed to {v0} of the {v1} SNPs used in the estimate.',
     'Portugal contribuyó en {v0} de los {v1} SNP utilizados en el cálculo.')
+
+
+BR_PROFILES[PORTUGAL_TRIAL] = text(
+    'Experimental — Só Portugal na Península',
+    'Experimental — Portugal only on the mainland',
+    'Experimental — Solo Portugal en la península')
+BR_DETAIL[PORTUGAL_TRIAL] = text(
+    'A fonte Ibérico Peninsular usa apenas 10 pessoas de Portugal. As outras 11 fontes têm de 5 a 10 pessoas cada. O grupo insular continua separado. Só entram SNPs com cobertura em Portugal.',
+    'Peninsular Iberian uses only 10 people from Portugal. The other 11 sources have 5 to 10 people each. The island group stays separate. Only SNPs covered in Portugal are used.',
+    'Ibérico peninsular usa solo 10 personas de Portugal. Las otras 11 fuentes tienen de 5 a 10 personas cada una. El grupo insular sigue separado. Solo se usan SNP con cobertura en Portugal.')
+TRIAL_BALANCE = text(
+    'No modo automático, as populações de cada fonte recebem o mesmo peso inicial. Grupos da mesma população contam juntos. Os percentuais são estimados livremente.',
+    'Automatic weighting assigns the same initial weight to each population within a source. Cohorts from the same population count together. Percentages are freely estimated.',
+    'En el modo automático, las poblaciones de cada fuente reciben el mismo peso inicial. Los grupos de una misma población cuentan juntos. Los porcentajes se estiman libremente.')
+TRIAL_LIMIT = text(
+    'Este perfil não distingue Portugal da Espanha. Nos testes internos, a estimativa peninsular variou muito com a escolha das referências. Use o perfil para comparação.',
+    'This profile cannot distinguish Portugal from Spain. Internal tests showed large changes in the mainland estimate across reference panels. Use this profile for comparison.',
+    'Este perfil no distingue Portugal de España. En las pruebas internas, la estimación peninsular varió mucho según las referencias. Usa este perfil para comparar.')
+TRIAL_AUDIT = text(
+    'Em um teste interno com 10 participantes de Portugal, retiramos cada pessoa do painel antes de analisá-la. A mediana peninsular foi de 32,85% no experimental e 82,45% no Colonial padrão. Esses valores não medem a acurácia.',
+    'In an internal test of 10 participants from Portugal, we excluded each person from the panel before analyzing their sample. Median mainland estimates were 32.85% for the trial and 82.45% for the default Colonial model. These values do not measure accuracy.',
+    'En una prueba interna con 10 participantes de Portugal, excluimos a cada persona del panel antes de analizar su muestra. La mediana peninsular fue del 32,85% en el experimental y del 82,45% en el Colonial predeterminado. Estos valores no miden la exactitud.')
+text('Núcleo sefardita reduzido','Reduced Sephardic panel','Núcleo sefardí reducido')
+text('Referência peninsular única','Sole mainland reference','Única referencia peninsular')
+TRIAL_COMPARE = text('Comparar painéis peninsulares','Compare mainland panels','Comparar paneles peninsulares')
+TRIAL_RUN = text('Comparar nos mesmos SNPs','Compare on the same SNPs','Comparar con los mismos SNP')
+TRIAL_COMPARE_NOTE = text(
+    'A primeira estimativa usa só Portugal. A segunda inclui também a Espanha e mantém as demais fontes reduzidas. A terceira restaura o modelo colonial padrão. A comparação mede quanto os resultados variam com as referências.',
+    'The first estimate uses Portugal alone. The second adds Spain and keeps the other sources reduced. The third restores the default colonial model. The comparison measures sensitivity to the reference choices.',
+    'La primera estimación usa solo Portugal. La segunda añade España y mantiene reducidas las demás fuentes. La tercera recupera el modelo colonial predeterminado. La comparación mide la sensibilidad a las referencias.')
+TRIAL_COLUMNS = [
+    text('Só Portugal (%)','Portugal only (%)','Solo Portugal (%)'),
+    text('Portugal e Espanha (%)','Portugal and Spain (%)','Portugal y España (%)'),
+    text('Colonial padrão (%)','Colonial default (%)','Colonial predeterminado (%)')]
+TRIAL_COMMON = text(
+    'Os três cálculos usaram os mesmos {v0} SNPs. Com essa restrição, os percentuais podem mudar em relação ao relatório principal.',
+    'All three estimates used the same {v0} SNPs. This restriction can change percentages compared with the main report.',
+    'Los tres cálculos usaron los mismos {v0} SNP. Esta restricción puede cambiar los porcentajes respecto al informe principal.')
+TRIAL_SHORT = text('Poucos SNPs em comum para comparar os painéis peninsulares.',
+                   'Too few shared SNPs to compare mainland panels.',
+                   'Hay pocos SNP en común para comparar los paneles peninsulares.')

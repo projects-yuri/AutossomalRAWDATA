@@ -361,7 +361,7 @@ def _refresh_latam_sources_pre137(panel, sources, previous_version=None):
 
 def refresh_latam_sources(panel, sources, previous_version=None):
     from copy import copy
-    if previous_version == VERSION or sources in panel.models.values():
+    if previous_version in (VERSION, '1.49.0') or sources in panel.models.values():
         return deepcopy(sources)
     if previous_version in ('1.48.1', '1.48.0', '1.47.0'):
         # Compare the whole recipe, never just a label or the first source.

@@ -15,7 +15,7 @@ from i18n import translate, html_translation
 from haplogrupos import estimate_haplogroups, haplogroup_line
 from leitura_linhagens import file_header, is_vcf, declared_builds
 from interface import BRAND_PURPLE, REPORT_COLORS, TRACE_COLOR, DARK_REPORT, SIMILARITY_COLORS
-from similaridade import compute_similarity, similarity_items, TITLE as SIMILARITY_TITLE
+from similaridade import compute_similarity, similarity_items, similarity_title
 from north_africa import load_north_africa, NORTH_AFRICAN_POPULATIONS, CONTROLLED_NORTH_AFRICAN
 from cone_sul import (CONE_SUL_IBERIAN_LABEL, CONE_SUL_INSULAR_LABEL, INSULAR_POPULATIONS, CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_ANCIENT_WARNING, colonial_sources, modern_sources, load_cone_sul, _load_counts, has_ancient_sources, transversion_mask)
 from amazon_frequencies import DEFAULT_AMAZON_FREQUENCIES, load_amazon_frequencies, mix_published_frequencies, EFFECTIVE_ALLELE_WEIGHT
@@ -26,7 +26,7 @@ import caribe as cb
 import perfis as pf
 from cone_sul import CONE_SUL_NATIVE, CONE_EXPANDED_NOTE, complete_southern_pool, southern_transitions
 
-VERSION = '1.49.0'
+VERSION = '1.50.0'
 MAX_SOURCES = 17
 MAX_RAW_BYTES = 64_000_000
 SECTIONS = REPORT_COLORS.copy()
@@ -856,7 +856,7 @@ def _similarity_markup(row,result,language):
     esc=html.escape
     names=''.join(
         f'<li class="aa-sim-{tier}">{esc(translate(label,language))}</li>' for label,tier in items)
-    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(SIMILARITY_TITLE,language))}:</span><ul class="aa-sim-list">{names}</ul></div>'
+    return f'<div class="aa-similarity"><span class="aa-sim-prefix">✦ {esc(translate(similarity_title(row),language))}:</span><ul class="aa-sim-list">{names}</ul></div>'
 
 
 def _render_html_pt(result,language='pt',show_references=True):

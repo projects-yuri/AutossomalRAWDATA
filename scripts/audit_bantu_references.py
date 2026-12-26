@@ -20,7 +20,7 @@ from ancestralidade import Panel
 from diagnosticos import KENYA, MOZAMBIQUE
 
 
-def verify_original_counts(panel, prefix):
+def verify_original_counts(panel, prefix, *, on_verified=None):
     """Independently reconstruct every Semo count on the included SNP panel."""
     prefix=Path(prefix)
     fam=pd.read_csv(prefix.with_suffix('.fam'),sep=r'\s+',header=None,dtype=str)
@@ -65,6 +65,8 @@ def verify_original_counts(panel, prefix):
         i=panel.index[record['id']]
         if not (np.array_equal(ac,z['ac'][:,i]) and np.array_equal(nn,z['called'][:,i])):
             raise ValueError('Imported counts mismatch: '+record['id'])
+        if on_verified is not None:
+            on_verified(record['id'], fam.loc[ids,1].tolist(), targets, dosage, called)
         checked.append(dict(population=record['id'],n=len(ids)))
     return dict(compatible_snps=len(targets),populations=checked,unique_individuals=fam[1].nunique(),
                 result='All 15 Semo population count columns exactly reproduce the original PLINK, including zero calls outside typed markers')

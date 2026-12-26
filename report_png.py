@@ -3,7 +3,7 @@ import re
 from i18n import translate
 from haplogrupos import haplogroup_line
 from interface import DARK_REPORT, SIMILARITY_COLORS
-from similaridade import similarity_items, TITLE
+from similaridade import similarity_items, similarity_title
 
 def render_png(result,path,language,show_references,report_sections,percent,reference_description):
     import matplotlib
@@ -78,7 +78,7 @@ def render_png(result,path,language,show_references,report_sections,percent,refe
             sim=None
             sim_height=0.
             if items:
-                heading=wrap([('✦ '+t(TITLE)+':',muted)],8.42,sim_font,'normal')
+                heading=wrap([('✦ '+t(similarity_title(row))+':',muted)],8.42,sim_font,'normal')
                 candidates=[(SIMILARITY_COLORS[tier],wrap([(t(name),SIMILARITY_COLORS[tier])],8.05,sim_font,'normal'))
                             for name,tier in items]
                 sim=(heading,candidates)

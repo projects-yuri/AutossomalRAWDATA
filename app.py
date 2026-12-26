@@ -15,7 +15,7 @@ from cone_sul import CONE_SUL_COLONIAL, CONE_SUL_MODERN, CONE_SUL_MODERN_NOTE, C
 from modelos import configure_population, validate_config, config_bytes, refresh_latam_sources, migrate_preset_sources
 from ancestralidade import NATIVE_AMERICAN_POPULATIONS, MAX_SOURCES
 from servico import run_analysis, fingerprint, prepare_downloads
-from diagnosticos import compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
+from diagnosticos import compare_portugal, compare_bantu, bantu_variants, compare_jewish, jewish_variants, compare_senegambia, senegambia_variants
 from revisao_europeia import compare_european, european_variants, conservative_european_sources
 from controle_ashkenazi import compare_ashkenazi, ashkenazi_variants
 from haplogrupos import estimate_haplogroups, haplogroup_line
@@ -54,7 +54,7 @@ def load_preset(panel, profile='base', *, changed=False):
     state = st.session_state
     region = selection_id(state.get('model_region'), REGIONS)
     preset = selection_id(state.get('preset'), regional_models(panel, region))
-    if preset is None or profile not in pf.PROFILES or (preset == tc.MODEL and profile != 'base'):
+    if preset is None or profile not in pf.available_profiles(preset):
         return restore_selection(panel)
     state.preset, state.model_region = preset, region
     # Replayed labels must not reset manual edits. The explicit Load button still can.
@@ -66,6 +66,7 @@ def load_preset(panel, profile='base', *, changed=False):
     editor.install_options(profile, sizes)
     state.profile_choice = profile
     state.last_valid_preset = preset
+    state.pop('portugal_comparison', None)
     state.result = None
     state.downloads = None
     state.result_fingerprint = None
@@ -158,11 +159,18 @@ def load_demo(panel):
     st.session_state.demo_raw = simulated_raw(panel)
     st.session_state.input_mode = 'Demonstração'
     st.session_state.sample_name = 'Demonstração simulada'
+    if st.session_state.get('active_profile') == pf.PORTUGAL_TRIAL:
+        # Loading simulated data should retain the experiment.
+        st.session_state.result = st.session_state.downloads = None
+        st.session_state.result_fingerprint = None
+        st.session_state.pop('portugal_comparison', None)
+        return
     st.session_state.preset = BRAZIL_NO_RECENT
     st.session_state.model_region = 'Brasil'
     load_preset(panel)
 
 def clear_session():
+    st.session_state.pop('portugal_comparison', None)
     for key in list(st.session_state):
         if key.startswith('raw_upload_'):
             del st.session_state[key]
@@ -257,6 +265,30 @@ def show_regional_similarity(result, t):
     st.dataframe(pd.DataFrame(tc.similarity_table(result,t)).convert_dtypes(), hide_index=True, width='stretch')
 
 
+def show_portugal_comparison(panel, raw, filename, result, current, t):
+    state = st.session_state
+    valid = raw is not None and current == state.result_fingerprint
+    with st.expander(t(nomes.TRIAL_COMPARE), expanded=True):
+        st.caption(t(nomes.TRIAL_COMPARE_NOTE))
+        st.caption(t(nomes.TRIAL_AUDIT))
+        if st.button(t(nomes.TRIAL_RUN), disabled=not valid, key='compare_portugal'):
+            state.pop('portugal_comparison', None)
+            try:
+                with st.spinner(t(nomes.TRIAL_COMPARE)+'…'):
+                    comparison = compare_portugal(panel, raw, result['config'], filename)
+                state.portugal_comparison = (current, comparison)
+            except (ValueError, RuntimeError) as exc:
+                st.error(t(str(exc)))
+        saved = state.get('portugal_comparison')
+        if valid and saved and saved[0] == current:
+            comparison = saved[1]
+            st.caption(t(nomes.TRIAL_COMMON, v0=comparison['n_snps']))
+            columns = dict(zip(('portugal','mixed','baseline'),map(t,nomes.TRIAL_COLUMNS)))
+            table = [{t('Fonte'):t(r['source']), **{label:round(r[key],2)
+                     for key,label in columns.items()}} for r in comparison['rows']]
+            st.dataframe(pd.DataFrame(table),hide_index=True,width='stretch')
+
+
 def app():
     panel = load_panel(VERSION)
     initialize(panel)
@@ -323,7 +355,7 @@ def app():
             with name_col:
                 st.text_input(t('Nome no relatório'),max_chars=100,key='sample_name')
             with profile_col:
-                profiles=['base'] if st.session_state.preset==tc.MODEL else list(pf.PROFILES)
+                profiles=list(pf.available_profiles(st.session_state.preset))
                 if st.session_state.active_profile=='custom':profiles.append('custom')
                 # Resend the active ID even when only its translated label changed.
                 st.session_state.profile_choice = st.session_state.active_profile
@@ -331,7 +363,8 @@ def app():
                 st.selectbox(t('Perfil de referências'),profiles,format_func=lambda k, names=labels:t(names[k]),
                     key='profile_choice',on_change=select_profile,args=(panel,),disabled=len(profiles)==1)
             with load_col:
-                st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,))
+                reload_profile = pf.PORTUGAL_TRIAL if st.session_state.active_profile == pf.PORTUGAL_TRIAL else 'base'
+                st.button(t('Carregar modelo'),width='stretch',on_click=load_preset,args=(panel,reload_profile))
             if st.session_state.pop('selection_recovered', False):
                 st.warning(t(nomes.SELECTION_WARNING))
             editor.profile_description(panel,t)
@@ -496,6 +529,7 @@ def app():
             with action_cta:
                 run_clicked = st.button(t('Analisar DNA'), type='primary', width='stretch', disabled=raw is None or lineage_only or config_error is not None)
             if run_clicked:
+                st.session_state.pop('portugal_comparison', None)
                 st.session_state.bantu_comparison = None
                 st.session_state.bantu_comparison_fingerprint = None
                 st.session_state.jewish_comparison = None
@@ -547,8 +581,10 @@ def app():
             st.caption(t('Estes SNPs passam pelos filtros de alelos, cobertura, DNA antigo e espaçamento.'))
             for metric in quality.get('reference_metrics', []):
                 for pop in metric['populations']:
-                    if pop['id'] == pf.PORTUGAL and not pop['required']:
+                    if pop['id'] == pf.PORTUGAL:
                         st.caption(t(nomes.PORTUGAL_COVERAGE, v0=pop['covered_snps'], v1=quality['n_snps']))
+            if quality.get('profile') == pf.PORTUGAL_TRIAL:
+                st.info(t(nomes.TRIAL_LIMIT))
             if is_caribe:
                 is_dom=cb.is_dominican(result['config']['sources'])
                 if 'canary_snps' in quality:
@@ -606,12 +642,15 @@ def app():
                         show_regional_similarity(result, t)
                 else:
                     with comparisons_tab:
+                        if result['config'].get('profile') == pf.PORTUGAL_TRIAL:
+                            show_portugal_comparison(panel,raw,filename,result,current,t)
                         with st.expander(t('Índice de semelhança')):
                             show_regional_similarity(result,t)
                         with st.expander(t('Comparar referências bantu')):
                             st.caption(t('Compara Quênia + Moçambique, Quênia somente e Moçambique somente, com os mesmos SNPs. O relatório principal permanece independente dessa comparação.'))
                             st.caption(t('A comparação refaz os três ajustes nos SNPs comuns; o cenário completo pode diferir do relatório principal.'))
-                            st.caption(t('O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.'))
+                            if result['config'].get('profile') != pf.PORTUGAL_TRIAL:
+                                st.caption(t('O padrão oriental usa somente 14 referências do Quênia. Moçambique participa apenas dos cenários opcionais desta comparação; o teste mede sensibilidade, não acurácia.'))
                             try:
                                 bantu_variants(result['config']['sources'])
                                 eligible = True
@@ -757,7 +796,8 @@ def app():
                                 if any(x['label'] in MODERN_IMMIGRANT_POOLS for x in result['config']['sources']):
                                     st.caption(t(CONE_SUL_MODERN_NOTE))
                                 st.caption(t(CONE_SUL_NOTE))
-                            elif any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources']):
+                            elif (result['config'].get('profile') != pf.PORTUGAL_TRIAL and
+                                  any(s['label']==SEPHARDIC_MENA_EUROPE_LABEL for s in result['config']['sources'])):
                                 st.caption(t(JEWISH_PROXY_NOTE))
                             else:
                                 st.caption(t('Compara o padrão, referências judaicas mediterrâneas e um controle sem Ashkenazi. Nenhum cenário inclui Druze. Todos usam os mesmos SNPs. A faixa de sensibilidade compara somente cenários com ambas as referências judaicas; omitir Ashkenazi é um controle de ajuste, não evidência de ausência dessa origem.'))
